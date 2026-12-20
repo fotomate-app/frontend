@@ -37,10 +37,28 @@ export class SearchEngine {
 
   clearInput = () => this.inputText.set('');
 
+  protected submit(event: Event, trigger: HTMLButtonElement): void {
+    if (event instanceof KeyboardEvent && event.isComposing) return;
+
+    event.preventDefault();
+    this.expanded.set(false);
+    this.changeDetector.detectChanges();
+    trigger.focus({ preventScroll: true });
+  }
+
   expand(searchInput: HTMLInputElement): void {
     this.expanded.set(true);
 
     this.changeDetector.detectChanges();
+    this.focusExpandedInput(searchInput);
+  }
+
+  protected focusExpandedInput(searchInput: HTMLInputElement): void {
+    // iOS Safari can pan to a fixed input as the keyboard opens despite preventScroll.
+    if (CSS.supports('-webkit-touch-callout', 'none') && !searchInput.matches(':focus')) {
+      searchInput.style.opacity = '0';
+      requestAnimationFrame(() => searchInput.style.removeProperty('opacity'));
+    }
     searchInput.focus({ preventScroll: true });
   }
 

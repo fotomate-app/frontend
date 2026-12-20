@@ -73,6 +73,24 @@ describe('NavBar', () => {
     query.mockRestore();
   });
 
+  it('collapses search on Enter and returns focus to the trigger', async () => {
+    const fixture = TestBed.createComponent(NavBar);
+    fixture.componentRef.setInput('state', minimalState);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const trigger = host.querySelector<HTMLButtonElement>('.search-trigger')!;
+    trigger.click();
+    await fixture.whenStable();
+
+    const input = host.querySelector<HTMLInputElement>('search-engine input')!;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true }));
+    expect(input.hidden).toBe(false);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await fixture.whenStable();
+    expect(input.hidden).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('keeps search open only for clicks on the input or clear button', async () => {
     const fixture = TestBed.createComponent(NavBar);
     const host = fixture.nativeElement as HTMLElement;
