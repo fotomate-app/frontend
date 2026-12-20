@@ -49,7 +49,7 @@ export function animateGallery(host: HTMLElement): (() => void) {
 
       const flip = Flip.to(finalState, {
         simple: true,
-        ease: 'expoScale(1, 5)',
+        ease: 'none',
       });
 
       ScrollTrigger.create({
@@ -57,7 +57,7 @@ export function animateGallery(host: HTMLElement): (() => void) {
         trigger: gallery,
         start: 'center center',
         end: '+=100%',
-        scrub: true,
+        scrub: 2,
         pin: wrapper,
       });
 
