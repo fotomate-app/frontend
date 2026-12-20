@@ -4,7 +4,7 @@
            [class.expanded]="expanded()"
            [class]="styleClass()"
       >
-        <button class="search-trigger"
+        <button class="search-trigger" #searchTrigger
                 [disabled]="expanded()"
                 [aria-label]="'Open search'"
                 (click)="expand(expandableSearchEngineInput)"
@@ -12,6 +12,8 @@
           <svg icon="search"></svg>
         </button>
         <input type="text" #expandableSearchEngineInput
+               enterkeyhint="search"
+               (keydown.enter)="submit($event, searchTrigger)"
                [hidden]="!expanded()"
                [(ngModel)]="inputText"
                [aria-label]="'Find a photographer'"
@@ -21,7 +23,7 @@
                 [hidden]="!expanded()"
                 [disabled]="emptyInput()"
                 [aria-label]="'Clear search'"
-                (click)="clearInput(); expandableSearchEngineInput.focus({ preventScroll: true })"
+                (click)="clearInput(); focusExpandedInput(expandableSearchEngineInput)"
         >
           <svg icon="clearStroke"></svg>
         </button>
