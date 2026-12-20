@@ -35,27 +35,13 @@
   <section class="immersion">
     <div class="gallery-wrapper">
       <div class="gallery">
-        <div class="gallery-item">
-          <img src="https://images.pexels.com/photos/32603009/pexels-photo-32603009.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="" />
-        </div>
-        <div class="gallery-item">
-          <img src="https://images.pexels.com/photos/11808132/pexels-photo-11808132.png?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="" />
-        </div>
-        <div class="gallery-item">
-          <img src="https://images.pexels.com/photos/6542060/pexels-photo-6542060.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="" />
-        </div>
-        <div class="gallery-item">
-          <img src="https://images.pexels.com/photos/7424224/pexels-photo-7424224.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920" alt="" />
-        </div>
-        <div class="gallery-item">
-          <img src="https://images.pexels.com/photos/26976587/pexels-photo-26976587.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="" />
-        </div>
-        <div class="gallery-item">
-          <img src="https://images.pexels.com/photos/20788959/pexels-photo-20788959.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="" />
-        </div>
-        <div class="gallery-item">
-          <img src="https://images.pexels.com/photos/4996857/pexels-photo-4996857.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="" />
-        </div>
+        @for (photo of galleryPhotos; track photo.src) {
+          <picture class="gallery-item">
+            <source media="(width < 48rem)" [attr.srcset]="photo.mobileSrcset" [attr.sizes]="photo.sizes" />
+            <source [attr.srcset]="photo.desktopSrcset" [attr.sizes]="photo.sizes" />
+            <img [ngSrc]="photo.src" alt="" fill loading="eager" disableOptimizedSrcset />
+          </picture>
+        }
       </div>
     </div>
     <div class="placeholder-content">
