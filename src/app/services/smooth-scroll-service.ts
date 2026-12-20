@@ -1,13 +1,12 @@
-import { afterNextRender, DestroyRef, DOCUMENT, inject, Service } from '@angular/core';
+import { afterNextRender, DestroyRef, inject, Service } from '@angular/core';
 import { gsap } from 'gsap';
-import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import { ScrollRestorationService } from './scroll-restoration-service';
 
 @Service()
 export class SmoothScrollService {
   constructor() {
-    const document = inject(DOCUMENT);
     const destroyRef = inject(DestroyRef);
     const scrollRestoration = inject(ScrollRestorationService);
 
@@ -15,44 +14,22 @@ export class SmoothScrollService {
       gsap.registerPlugin(ScrollTrigger);
       if (ScrollTrigger.isTouch === 1) return;
 
-      gsap.registerPlugin(ScrollSmoother);
       ScrollTrigger.clearScrollMemory('manual');
 
-      const navbar = document.querySelector<HTMLElement>('nav-bar');
       const media = gsap.matchMedia();
 
       media.add('(prefers-reduced-motion: no-preference)', () => {
-        const syncNavbar = (smoother: ScrollSmoother) => {
-          if (!navbar) return;
-          navbar.style.transform = navbar.dataset['navPosition'] === 'absolute'
-            ? `translateY(${-smoother.scrollTop()}px)`
-            : '';
-        };
+        const lenis = new Lenis({ lerp: 0.075, autoRaf: false });
+        const tick = (seconds: number) => lenis.raf(seconds * 1000);
 
-        const smoother = ScrollSmoother.create({
-          wrapper: '#smooth-wrapper',
-          content: '#smooth-content',
-          smooth: 1.5,
-          onUpdate: syncNavbar,
-        });
-
-        if (!smoother.smooth()) return;
-
-        const disconnect = scrollRestoration.connect(smoother, () => syncNavbar(smoother));
-        if (!navbar) return disconnect;
-
-        // The navbar can switch position even when scrolling has stopped.
-        const observer = new MutationObserver(() => syncNavbar(smoother));
-        observer.observe(navbar, { attributeFilter: ['data-nav-position'] });
-
-        navbar.setAttribute('data-sync-scroll', '');
-        syncNavbar(smoother);
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(tick);
+        const disconnect = scrollRestoration.connect(lenis);
 
         return () => {
           disconnect();
-          observer.disconnect();
-          navbar.removeAttribute('data-sync-scroll');
-          navbar.style.removeProperty('transform');
+          gsap.ticker.remove(tick);
+          lenis.destroy();
         };
       });
 

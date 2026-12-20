@@ -1,7 +1,3 @@
 <nav-bar [(state)]="navBarState" />
 
-<div id="smooth-wrapper">
-  <div id="smooth-content">
-    <router-outlet [routerOutletData]="{ navBarState }" />
-  </div>
-</div>
+<router-outlet [routerOutletData]="{ navBarState }" />
