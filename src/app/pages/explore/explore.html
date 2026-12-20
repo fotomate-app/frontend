@@ -1,0 +1,32 @@
+<section #optionsBar class="options-bar">
+  <span class="location">
+    <svg icon="arrowLocation"></svg>
+    <span>Nearby</span>
+  </span>
+  <button fButton class="filter-button">
+    <svg icon="filterSliders"></svg>
+    Filters
+  </button>
+</section>
+<section class="cards-section">
+  <div class="cards-wrapper">
+    <explore-card
+      [profileData]="data"
+      [photoURLs]="photoURLs"
+    />
+    <explore-card
+      [profileData]="data"
+      [photoURLs]="photoURLs"
+    />
+    <explore-card
+      [profileData]="data"
+      [photoURLs]="photoURLs"
+    />
+    <explore-card
+      [profileData]="data"
+      [photoURLs]="photoURLs"
+    />
+  </div>
+
+  <div class="placeholder"></div>
+</section>

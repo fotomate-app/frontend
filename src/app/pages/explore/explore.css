@@ -1,0 +1,84 @@
+:host {
+  display: block;
+
+  --base-p-x: max(1rem, 5%);
+  --offset: calc(var(--nav-height) + 2rem);
+
+  padding-block-start: var(--nav-height);
+  overflow-x: clip;
+
+  font-size: .875rem;
+
+  background-color: var(--color-canvas);
+}
+
+.options-bar {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  justify-content: space-between;
+
+  padding-inline: max(var(--base-p-x), (100% - 90rem) / 2);
+
+  padding-block: 2rem;
+  background-color: var(--color-canvas);
+
+  /* Cover the seam below the navbar when scrolling in Safari. */
+  box-shadow: 0 -1px 0 var(--color-canvas);
+}
+
+.location {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+
+  font-size: .9375rem;
+  font-weight: 600;
+
+  svg {
+    fill: var(--color-sky);
+
+    height: 1.25rem;
+    width: 1.25rem;
+  }
+}
+
+.filter-button {
+  gap: .5rem;
+  padding: .5rem 1rem;
+
+  font-weight: 600;
+
+  border-width: .0625rem;
+  border-color: var(--color-smoke);
+
+  color: var(--color-surface);
+  background-color: var(--color-raised);
+
+  svg {
+    fill: currentColor;
+
+    height: 1rem;
+    width: 1rem;
+  }
+}
+
+
+.cards-section {
+  isolation: isolate;
+  padding-inline: max(var(--base-p-x), (100% - 90rem) / 2);
+
+  @media (width < 64rem) {
+    padding-inline: max(var(--base-p-x), (100% - 45rem) / 2);
+  }
+}
+
+.cards-wrapper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 2.5rem;
+
+  padding-block-end: 4rem;
+}

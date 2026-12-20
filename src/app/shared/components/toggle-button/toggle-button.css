@@ -1,0 +1,65 @@
+@property --toggle-button-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.wrapper {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: fit-content;
+  padding: 0.1875rem;
+  border: 1px solid var(--color-surface);
+  border-radius: 9999px;
+  background-color: var(--color-background-15);
+
+  button {
+    padding: 6px 16px;
+    border-radius: inherit;
+  }
+
+  .active {
+    color: var(--color-background);
+  }
+
+  button:first-child {
+    anchor-name: --first;
+  }
+
+  button:last-child {
+    anchor-name: --last;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0.1875rem;
+    left: calc(
+      anchor(--first left) * (1 - var(--toggle-button-progress)) +
+      anchor(--last left) * var(--toggle-button-progress)
+    );
+    right: calc(
+      anchor(--first right) * (1 - var(--toggle-button-progress)) +
+      anchor(--last right) * var(--toggle-button-progress)
+    );
+    border-radius: inherit;
+    background-color: var(--color-surface);
+    pointer-events: none;
+  }
+
+  &.right-active {
+    --toggle-button-progress: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    & {
+      transition: --toggle-button-progress 220ms ease-in-out;
+    }
+
+    button {
+      transition: color 220ms ease-in-out;
+    }
+  }
+}

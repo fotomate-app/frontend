@@ -1,0 +1,110 @@
+import { vi } from 'vitest';
+import { provideRouter, Router } from '@angular/router';
+import { routes } from '../../../app.routes';
+import { TestBed } from '@angular/core/testing';
+import { defaultState, NavBar, NavBarState } from './nav-bar';
+
+describe('NavBar', () => {
+  beforeEach(() => {
+    const labelRoutes = routes
+      .filter(route => route.data)
+      .map(({ path, pathMatch, data }) => ({ path, pathMatch, data, children: [] }));
+    TestBed.configureTestingModule({ providers: [provideRouter(labelRoutes)] });
+  });
+
+  it('applies and clears the background color supplied through state', () => {
+    const fixture = TestBed.createComponent(NavBar);
+    const host = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('state', {
+      ...defaultState,
+      appearance: 'solid',
+      backgroundColor: 'navy',
+    });
+    fixture.detectChanges();
+    expect(host.dataset['navAppearance']).toBe('solid');
+    expect(host.style.backgroundColor).toBe('navy');
+
+    fixture.componentRef.setInput('state', defaultState);
+    fixture.detectChanges();
+    expect(host.dataset['navAppearance']).toBe('transparent');
+    expect(host.style.backgroundColor).toBe('');
+  });
+
+  it('updates the label when navigating between pages', async () => {
+    const fixture = TestBed.createComponent(NavBar);
+    fixture.componentRef.setInput('state', defaultState);
+    const router = TestBed.inject(Router);
+    const host = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    expect(host.querySelector('.active-route-label')?.textContent).toBe('Home');
+
+    await router.navigateByUrl('/explore');
+    fixture.detectChanges();
+    expect(host.querySelector('.active-route-label')?.textContent).toBe('Explore');
+  });
+
+  it('tracks open popovers when switching between shortcuts and account', () => {
+    const fixture = TestBed.createComponent(NavBar);
+    fixture.componentRef.setInput('state', defaultState);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const nav = fixture.componentInstance;
+    const shortcuts = host.querySelector('#shortcuts-popover')!;
+    const account = host.querySelector('#account-popover')!;
+    expect(nav.state().hasOpenPopover).toBe(false);
+
+    // jsdom does not implement the native popover API.
+    const query = vi.spyOn(host, 'querySelector');
+    query.mockReturnValueOnce(shortcuts);
+    shortcuts.dispatchEvent(new Event('toggle'));
+    expect(query).toHaveBeenCalledWith(':popover-open');
+    expect(nav.state().hasOpenPopover).toBe(true);
+
+    query.mockReturnValueOnce(account);
+    shortcuts.dispatchEvent(new Event('toggle'));
+    expect(nav.state().hasOpenPopover).toBe(true);
+
+    query.mockReturnValueOnce(null);
+    account.dispatchEvent(new Event('toggle'));
+    expect(nav.state().hasOpenPopover).toBe(false);
+    query.mockRestore();
+  });
+
+  it('collapses search when returning past the hero', () => {
+    const fixture = TestBed.createComponent(NavBar);
+    const nav = fixture.componentInstance;
+    const host = fixture.nativeElement as HTMLElement;
+    const minimal: NavBarState = {
+      ...defaultState,
+      type: 'minimal',
+      position: 'fixed',
+      expanded: false,
+    };
+
+    nav.state.set(minimal);
+    fixture.detectChanges();
+    expect(host.dataset['navType']).toBe('minimal');
+    expect(host.dataset['navPosition']).toBe('fixed');
+    expect(host.hasAttribute('data-nav-hidden')).toBe(false);
+    nav.state.set({ ...minimal, isHidden: true });
+    fixture.detectChanges();
+    expect(host.hasAttribute('data-nav-hidden')).toBe(true);
+    nav.state.set(minimal);
+    fixture.detectChanges();
+    expect(host.hasAttribute('data-nav-hidden')).toBe(false);
+    host.querySelector<HTMLButtonElement>('search-engine button')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('.nav-brand')).toBeNull();
+    expect(host.querySelector<HTMLInputElement>('search-engine input')?.hidden).toBe(false);
+
+    nav.state.set(defaultState);
+    fixture.detectChanges();
+    nav.state.set(minimal);
+    fixture.detectChanges();
+    expect(host.querySelector('.nav-brand')).toBeTruthy();
+    expect(host.querySelector<HTMLInputElement>('search-engine input')?.hidden).toBe(true);
+  });
+});

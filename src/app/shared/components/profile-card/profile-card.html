@@ -1,0 +1,25 @@
+<div class="wrapper">
+  <header>
+    <span class="img-wrapper">
+      <img [ngSrc]="data().ppURL" alt="" [fill]="true" />
+    </span>
+    <span class="identity">
+      <p>{{ data().name }}</p>
+      <p class="location">{{ data().location }}</p>
+    </span>
+  </header>
+  <main>
+    <svg icon="quoteFill" class="quote"></svg>
+    <p class="bio">{{ data().bio }}</p>
+    @if( data().verified ){
+      <div class="verification-status">
+        <svg icon="shieldTrustFill"></svg>
+        <span>Verified</span>
+      </div>
+    }
+    <div class="actions">
+      <button fButton [variant]="'primary'">Pricing</button>
+      <svg icon="bookmarkStroke" class="bookmark"></svg>
+    </div>
+  </main>
+</div>

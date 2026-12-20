@@ -1,0 +1,25 @@
+<div class="stack" [class.swiping]="dragX() !== 0">
+  @for (src of photoURLs(); track src; let i = $index) {
+    @if (isRendered(i)) {
+      <img
+        [inert]="i !== clampedIndex()"
+        (pointerdown)="onDown($event)"
+        (pointermove)="onMove($event)"
+        (pointerup)="onUp($event)"
+        (pointercancel)="resetDrag($event)"
+        (lostpointercapture)="onLostCapture($event)"
+        [ngSrc]="src"
+        [fill]="true"
+        [priority]="i < RENDER_WINDOW"
+        [alt]="src"
+        draggable="false"
+        [class.animated]="!dragging()"
+        [style.transform]="transform(i)"
+        [style.opacity]="opacity(i)"
+        [style.z-index]="zIndex(i)"
+      />
+    }
+  } @empty {
+    <div class="placeholder" aria-hidden="true"></div>
+  }
+</div>

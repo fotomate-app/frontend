@@ -1,0 +1,31 @@
+<profile-card [data]="profileData()"/>
+
+<div class="content">
+  <div class="header">
+    <div class="profile">
+      <span class="avatar">
+        <img [ngSrc]="profileData().ppURL" alt="" [fill]="true" />
+      </span>
+      <span class="details">
+        <p>{{ profileData().name }}</p>
+        <p class="location">{{ profileData().location }}</p>
+      </span>
+    </div>
+    <svg icon="bookmarkStroke"></svg>
+  </div>
+  <photo-stack
+    [currentCardIndex]="currentCardIndex()" [photoURLs]="photoURLs()"
+  />
+  <div class="footer">
+    <a fButton>Pricing</a>
+    <a class="folio-button" fButton [outline]="true">
+      <svg icon="arrowCircleStroke"></svg>
+      Portfolio
+    </a>
+  </div>
+</div>
+
+<a class="folio-link">
+  <svg icon="arrowCircleFill"></svg>
+  <span class="folio-label">Portfolio</span>
+</a>
