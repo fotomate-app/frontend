@@ -97,8 +97,8 @@ const baseState = {
   isHovered: false,
   isHidden: false,
   hasOpenPopover: false,
-  position: 'absolute'
-} satisfies NavBarBaseState
+  position: 'absolute',
+} satisfies Omit<NavBarBaseState, 'type'>;
 
 export const defaultState = {
   ...baseState,
@@ -112,12 +112,13 @@ export const minimalState = {
   appearance: 'transparent',
 } satisfies NavBarState;
 
-export type NavBarState = NavBarBaseState & NavBarType & NavBarAppearance;
+export type NavBarState = NavBarBaseState & NavBarAppearance;
 
 type NavBarOverrides = Partial<Pick<NavBarBaseState, 'position' | 'isHidden'>> &
   (NavBarAppearance | { appearance?: never });
 
 interface NavBarBaseState {
+  type: NavBarType;
   position: NavBarPosition;
   isHidden: boolean;
   hasOpenPopover: boolean;
@@ -126,9 +127,7 @@ interface NavBarBaseState {
 
 type NavBarPosition = 'fixed' | 'absolute' | 'sticky';
 
-interface NavBarType {
-  type: 'default' | 'minimal';
-}
+type NavBarType = 'default' | 'minimal';
 
 type NavBarAppearance =
   | { appearance: 'glass' }
