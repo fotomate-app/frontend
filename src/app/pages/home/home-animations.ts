@@ -67,9 +67,17 @@ export function animateGallery(host: HTMLElement): (() => void) {
 
   createGalleryTween();
 
-  view.addEventListener('resize', createGalleryTween);
+  let width = view.innerWidth;
+  const onResize = () => {
+    // Mobile browser chrome changes the viewport height while scrolling.
+    if (ScrollTrigger.isTouch === 1 && width === view.innerWidth) return;
+    width = view.innerWidth;
+    createGalleryTween();
+  };
+
+  view.addEventListener('resize', onResize);
   return () => {
-    view.removeEventListener('resize', createGalleryTween);
+    view.removeEventListener('resize', onResize);
     flipCtx?.revert();
   };
 }

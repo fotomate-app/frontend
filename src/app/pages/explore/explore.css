@@ -28,6 +28,11 @@
   box-shadow: 0 -1px 0 var(--color-canvas);
 }
 
+.sticky-options {
+  position: sticky;
+  top: var(--nav-height);
+}
+
 .location {
   display: flex;
   align-items: center;
