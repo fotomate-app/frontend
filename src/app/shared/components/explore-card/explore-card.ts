@@ -20,7 +20,7 @@ export class ExploreCard {
 export interface ProfileData {
   verified: boolean
   location: string
-  ppURL: string
+  avatarURL: string
   name: string
   bio: string
 }
