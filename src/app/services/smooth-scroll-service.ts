@@ -29,7 +29,7 @@ export class SmoothScrollService {
         const smoother = ScrollSmoother.create({
           wrapper: '#smooth-wrapper',
           content: '#smooth-content',
-          smooth: 2,
+          smooth: 1.5,
           smoothTouch: false,
           onUpdate: ScrollTrigger.isTouch === 1 ? undefined : syncNavbar,
         });
