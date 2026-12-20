@@ -17,8 +17,8 @@
     <search-engine
       [type]="'button'"
       [class.w-full]="expanded()"
-      [isExpanded]="expanded()"
-      (isExpandedChange)="setExpanded($event)"
+      [expanded]="expanded()"
+      (expandedChange)="$event ? expandSearchEngine() : collapseSearchEngine()"
     />
   }
   @if (!expanded()) {

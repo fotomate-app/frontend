@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 import { provideRouter, Router } from '@angular/router';
 import { routes } from '../../../app.routes';
 import { TestBed } from '@angular/core/testing';
-import { defaultState, NavBar, NavBarState } from './nav-bar';
+import { defaultState, minimalState, NavBar, NavBarState } from './nav-bar';
 
 describe('NavBar', () => {
   beforeEach(() => {
@@ -73,6 +73,37 @@ describe('NavBar', () => {
     query.mockRestore();
   });
 
+  it('keeps search open only for clicks on the input or clear button', async () => {
+    const fixture = TestBed.createComponent(NavBar);
+    const host = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('state', minimalState);
+    fixture.detectChanges();
+    const trigger = host.querySelector<HTMLButtonElement>('.search-trigger')!;
+    const input = host.querySelector<HTMLInputElement>('search-engine input')!;
+    trigger.click();
+    await fixture.whenStable();
+    input.click();
+    input.value = 'Paris';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(input.hidden).toBe(false);
+
+    host.querySelector('.clear-search svg')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await fixture.whenStable();
+    expect(input.value).toBe('');
+    expect(input.hidden).toBe(false);
+
+    host.querySelector<HTMLElement>('.expandable')!.click();
+    await fixture.whenStable();
+    expect(input.hidden).toBe(true);
+
+    trigger.click();
+    await fixture.whenStable();
+    document.body.click();
+    await fixture.whenStable();
+    expect(input.hidden).toBe(true);
+  });
+
   it('collapses search when returning past the hero', () => {
     const fixture = TestBed.createComponent(NavBar);
     const nav = fixture.componentInstance;
@@ -81,7 +112,7 @@ describe('NavBar', () => {
       ...defaultState,
       type: 'minimal',
       position: 'fixed',
-      expanded: false,
+      searchEngineExpanded: false,
     };
 
     nav.state.set(minimal);

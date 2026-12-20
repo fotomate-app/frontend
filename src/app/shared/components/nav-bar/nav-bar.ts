@@ -47,7 +47,7 @@ export class NavBar {
 
   protected readonly expanded = computed(() => {
     const state = this.state();
-    return state.type === 'minimal' && state.expanded;
+    return state.type === 'minimal' && state.searchEngineExpanded;
   });
 
   protected syncPopoverState(): void {
@@ -64,12 +64,16 @@ export class NavBar {
       .forEach((popover) => popover.hidePopover());
   }
 
-  setExpanded(value: boolean): void {
-    this.state.update((s) => ({
-      ...s,
-      expanded: value,
-      hasOpenPopover: !value && s.hasOpenPopover,
-    }));
+  expandSearchEngine(): void {
+    this.state.update((state) =>
+      state.type === 'minimal' ? { ...state, searchEngineExpanded: true, hasOpenPopover: false } : state,
+    );
+  }
+
+  collapseSearchEngine(): void {
+    this.state.update((state) =>
+      state.type === 'minimal' ? { ...state, searchEngineExpanded: false } : state,
+    );
   }
 
   setHover(): void {
@@ -123,8 +127,8 @@ export const defaultState = {
 export const minimalState = {
   ...baseState,
   type: 'minimal',
-  expanded: false,
   appearance: 'transparent',
+  searchEngineExpanded: false,
 } satisfies NavBarState;
 
 export type NavBarState = NavBarBaseState & NavBarType & NavBarAppearance;
@@ -141,7 +145,7 @@ interface NavBarBaseState {
 
 type NavBarPosition = 'fixed' | 'absolute' | 'sticky';
 
-type NavBarType = { type: 'default' } | { type: 'minimal'; expanded: boolean };
+type NavBarType = { type: 'default' } | { type: 'minimal'; searchEngineExpanded: boolean };
 
 type NavBarAppearance =
   | { appearance: 'glass' }

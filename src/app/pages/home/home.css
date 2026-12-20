@@ -27,7 +27,7 @@ header {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
 
-  min-height: 100svh;
+  min-height: 100vh;
 
   padding-block: var(--nav-offset);
   padding-inline: calc((100% - var(--width)) / 2);
@@ -230,7 +230,7 @@ section.immersion {
 .placeholder-content {
   display: grid;
   place-items: center;
-  min-height: 100svh;
+  min-height: 100vh;
   padding-inline: var(--base-p-x);
   text-align: center;
   font-weight: 700;
