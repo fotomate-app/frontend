@@ -1,11 +1,8 @@
 <div class="wrapper">
   @if (type() === 'button') {
-      <!-- The search button and input already provide keyboard access. -->
-      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
       <div class="expandable" #expandableSearchEngineRef
            [class.expanded]="isExpanded()"
            [class]="styleClass()"
-           (click)="focusExpandedInput($event, expandableSearchEngineInput)"
       >
         <button class="search-trigger"
                 [aria-label]="'Open search'"
@@ -23,7 +20,7 @@
                 [hidden]="!isExpanded()"
                 [disabled]="emptyInput()"
                 [aria-label]="'Clear search'"
-                (click)="clearInput(); expandableSearchEngineInput.focus()"
+                (click)="clearInput(); expandableSearchEngineInput.focus({ preventScroll: true })"
         >
           <svg icon="clearStroke"></svg>
         </button>

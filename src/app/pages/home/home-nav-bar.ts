@@ -51,6 +51,16 @@ export class HomeNavBar {
 
   private setupScrollEvents() {
     const hideOnScrollTimer = this.createHideTimer();
+    const aboveImmersion = signal(true);
+
+    // Keyboard scrolling can cross the boundary while the user is typing.
+    effect(() => {
+      if (!aboveImmersion()) return;
+      const state = this.navBarState();
+      if (state.type === 'minimal' && !state.expanded) {
+        setDefaultNavBar(this.navBarState);
+      }
+    }, { injector: this.injector });
 
     const keepVisibleOnImmersionEnterTimer = gsap
       .delayedCall(2, () => {
@@ -64,6 +74,9 @@ export class HomeNavBar {
       start: 'top top',
       end: 'max',
       onEnter: () => {
+        aboveImmersion.set(false);
+        const state = this.navBarState();
+        if (state.type === 'minimal' && state.expanded) return;
         setMinimalNavBar(this.navBarState, { position: 'fixed', appearance: 'glass' });
         this.keepNavBarVisible.set(true);
         keepVisibleOnImmersionEnterTimer.restart(true);
@@ -71,7 +84,7 @@ export class HomeNavBar {
       onLeaveBack: () => {
         keepVisibleOnImmersionEnterTimer.pause();
         this.keepNavBarVisible.set(false);
-        setDefaultNavBar(this.navBarState);
+        aboveImmersion.set(true);
       },
       onUpdate: ({ direction }) => {
         if (!this.canHideNavBar()) return;
