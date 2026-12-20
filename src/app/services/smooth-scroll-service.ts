@@ -12,7 +12,10 @@ export class SmoothScrollService {
     const scrollRestoration = inject(ScrollRestorationService);
 
     afterNextRender(() => {
-      gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+      gsap.registerPlugin(ScrollTrigger);
+      if (ScrollTrigger.isTouch === 1) return;
+
+      gsap.registerPlugin(ScrollSmoother);
       ScrollTrigger.clearScrollMemory('manual');
 
       const navbar = document.querySelector<HTMLElement>('nav-bar');
@@ -30,8 +33,7 @@ export class SmoothScrollService {
           wrapper: '#smooth-wrapper',
           content: '#smooth-content',
           smooth: 1.5,
-          smoothTouch: false,
-          onUpdate: ScrollTrigger.isTouch === 1 ? undefined : syncNavbar,
+          onUpdate: syncNavbar,
         });
 
         if (!smoother.smooth()) return;

@@ -44,8 +44,14 @@ export class Explore {
   ];
 
   private pinOptionsBar(): void {
+    const bar = this.optionsBar().nativeElement;
+    if (ScrollTrigger.isTouch === 1) {
+      bar.classList.add('sticky-options');
+      return;
+    }
+
     const pin = ScrollTrigger.create({
-      pin: this.optionsBar().nativeElement,
+      pin: bar,
       pinSpacing: false,
       start: 0,
       end: 'max',

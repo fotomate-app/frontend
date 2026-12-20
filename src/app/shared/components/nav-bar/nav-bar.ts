@@ -58,6 +58,7 @@ export class NavBar {
   }
 
   protected closeOpenPopovers(): void {
+    if (!this.state().hasOpenPopover) return;
     this.document
       .querySelectorAll<HTMLElement>(':popover-open')
       .forEach((popover) => popover.hidePopover());
