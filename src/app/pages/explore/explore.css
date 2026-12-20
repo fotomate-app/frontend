@@ -6,6 +6,7 @@
 
   padding-block-start: var(--nav-height);
   overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
 
   font-size: .875rem;
 
