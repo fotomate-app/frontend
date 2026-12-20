@@ -68,11 +68,6 @@
   position: absolute;
 }
 
-:host([data-nav-position='absolute'][data-sync-scroll]) {
-  position: fixed;
-  inset-block-start: 0;
-}
-
 :host([data-nav-hidden]):not(:focus-within) {
   translate: 0 calc(-100% - 1rem);
 }
