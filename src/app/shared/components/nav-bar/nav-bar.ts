@@ -1,13 +1,12 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, ElementRef, inject, model, type WritableSignal } from '@angular/core';
-import { SearchEngine } from '../search-engine/search-engine';
 import { ToggleButton } from '../toggle-button/toggle-button';
 import { ThemeService } from '../../../services/theme-service';
 import { ROUTER_OUTLET_DATA, Router, RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon';
 
 @Component({
-  imports: [Icon, SearchEngine, ToggleButton, RouterLink],
+  imports: [Icon, ToggleButton, RouterLink],
   selector: 'nav-bar',
   host: {
     role: 'navigation',
@@ -45,11 +44,6 @@ export class NavBar {
     return state.appearance === 'solid' ? state.backgroundColor : undefined;
   });
 
-  protected readonly expanded = computed(() => {
-    const state = this.state();
-    return state.type === 'minimal' && state.searchEngineExpanded;
-  });
-
   protected syncPopoverState(): void {
     const hasOpenPopover = !!this.host.nativeElement.querySelector(':popover-open');
     this.state.update((state) =>
@@ -62,18 +56,6 @@ export class NavBar {
     this.document
       .querySelectorAll<HTMLElement>(':popover-open')
       .forEach((popover) => popover.hidePopover());
-  }
-
-  expandSearchEngine(): void {
-    this.state.update((state) =>
-      state.type === 'minimal' ? { ...state, searchEngineExpanded: true, hasOpenPopover: false } : state,
-    );
-  }
-
-  collapseSearchEngine(): void {
-    this.state.update((state) =>
-      state.type === 'minimal' ? { ...state, searchEngineExpanded: false } : state,
-    );
   }
 
   setHover(): void {
@@ -99,7 +81,7 @@ export function setDefaultNavBar(
 
 export function setMinimalNavBar(
   navBarState: WritableSignal<NavBarState>,
-  overrides: NavBarOverrides & { expanded?: boolean } = {},
+  overrides: NavBarOverrides = {},
 ) {
   navBarState.set({ ...minimalState, ...overrides, type: 'minimal' });
 }
@@ -128,7 +110,6 @@ export const minimalState = {
   ...baseState,
   type: 'minimal',
   appearance: 'transparent',
-  searchEngineExpanded: false,
 } satisfies NavBarState;
 
 export type NavBarState = NavBarBaseState & NavBarType & NavBarAppearance;
@@ -145,7 +126,7 @@ interface NavBarBaseState {
 
 type NavBarPosition = 'fixed' | 'absolute' | 'sticky';
 
-type NavBarType = { type: 'default' } | { type: 'minimal'; searchEngineExpanded: boolean };
+type NavBarType = { type: 'default' | 'minimal' };
 
 type NavBarAppearance =
   | { appearance: 'glass' }

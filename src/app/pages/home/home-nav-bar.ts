@@ -31,7 +31,6 @@ export class HomeNavBar {
     return (
       !this.keepNavBarVisible() &&
       state.position === 'fixed' &&
-      !(state.type === 'minimal' && state.searchEngineExpanded) &&
       !state.hasOpenPopover &&
       !state.isHovered
     );
