@@ -126,7 +126,9 @@ interface NavBarBaseState {
 
 type NavBarPosition = 'fixed' | 'absolute' | 'sticky';
 
-type NavBarType = { type: 'default' | 'minimal' };
+interface NavBarType {
+  type: 'default' | 'minimal';
+}
 
 type NavBarAppearance =
   | { appearance: 'glass' }
