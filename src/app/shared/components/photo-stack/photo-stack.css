@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+
+.stack {
+  --snap-duration: 300ms;
+
+  /* Keep the stack above the sticky options bar until the photos settle. */
+  z-index: 0;
+  transition: z-index 0s var(--snap-duration);
+
+  &.swiping {
+    z-index: 2;
+    transition-delay: 0s;
+  }
+
+  container-type: inline-size;
+  position: relative;
+  margin-inline: auto;
+  aspect-ratio: 2 / 3;
+  width: 55%;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img,
+.placeholder {
+  border-radius: 10cqw;
+  background-color: oklch(26.9% 0 none);
+}
+
+img {
+  object-fit: cover;
+  will-change: transform;
+}
+
+img.animated {
+  transition-property: transform, opacity;
+  transition-duration: var(--snap-duration);
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+}

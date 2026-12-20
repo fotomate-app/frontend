@@ -1,3 +1,200 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/eb-garamond';
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  overscroll-behavior-y: none;
+  scrollbar-width: none;
+}
+
+body {
+  --page-min-width: 320px;
+  --page-max-width: 2560px;
+
+  min-inline-size: var(--page-min-width);
+  overflow-inline: hidden;
+
+
+  svg {
+    fill: currentColor;
+  }
+
+  button {
+    user-select: none;
+  }
+
+  a:hover, button:hover {
+    cursor: pointer;
+  }
+
+}
+
+:focus-visible {
+  outline: 4px solid var(--color-indigo-light-5);
+  outline-offset: 16px;
+}
+
+.no-select {
+  user-select: none;
+}
+
+@theme {
+
+  /* Breakpoints */
+  --breakpoint-md: 640px;
+  --breakpoint-xl: 1280px;
+
+
+  /* Static font sizes */
+  --text-sm: 0.75rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+  --text-3xl: 3.75rem;
+
+
+  /* Responsive font sizes */
+  --fluid-text-base: clamp(0.875rem, 0.25vw + 0.8125rem, 1rem);
+  --fluid-text-md: clamp(1rem, 0.5vw + 0.875rem, 1.25rem);
+  --fluid-text-lg: clamp(1.25rem, 1vw + 1rem, 1.75rem);
+  --fluid-text-xl: clamp(1.75rem, 1.5vw + 1.375rem, 2.5rem);
+  --fluid-text-2xl: clamp(2.5rem, 2.5vw + 1.875rem, 3.75rem);
+  --fluid-text-3xl: clamp(3.75rem, 4vw + 2.75rem, 5.75rem);
+
+
+  /* Font variables */
+  --font-sans: 'DM Sans Variable', sans-serif;
+  --font-eb-garamond: 'EB Garamond Variable', serif;
+
+
+  /* Theme-aware colors */
+  --color-surface: light-dark(var(--color-black), var(--color-white));
+  --color-background: light-dark(var(--color-white), var(--color-black));
+  --color-raised: light-dark(var(--color-gray-light-4), var(--color-gray-dark-4));
+  --color-canvas: light-dark(var(--color-off-white), var(--color-off-black));
+  --color-smoke: light-dark(var(--color-gray-dark-1), var(--color-gray-light-1));
+  --color-background-15: color-mix(in oklab, var(--color-background) 15%, transparent);
+
+  --color-dark-gray: #242424;
+  --color-mid-gray: #6E6E73;
+  --color-light-gray: #909090;
+  --color-blue-trust: #007BFF;
+  --color-blue-indigo: #009FD9;
+
+
+  /* Color palettes */
+  --color-white: #FFF;
+  --color-off-white: #F8F6F4;
+  --color-gray-light-4: #DFDDDB;
+  --color-gray-light-3: #C6C4C3;
+  --color-gray-light-2: #AEACAB;
+  --color-gray-light-1: #969594;
+  --color-gray: #7F7E7D;
+  --color-gray-dark-1: #696867;
+  --color-gray-dark-2: #535352;
+  --color-gray-dark-3: #3F3E3E;
+  --color-gray-dark-4: #2B2B2B;
+  --color-off-black: #191919;
+  --color-black: #000;
+
+
+  --color-brown-light-5: #F9EEEC;
+  --color-brown-light-4: #EECFC9;
+  --color-brown-light-3: #E2B0A6;
+  --color-brown-light-2: #D79284;
+  --color-brown-light-1: #C76754;
+  --color-brown: #C1543E;
+  --color-brown-dark-1: #9E4533;
+  --color-brown-dark-2: #7B3628;
+  --color-brown-dark-3: #59271D;
+  --color-brown-dark-4: #361811;
+  --color-brown-dark-5: #130806;
+
+
+  --color-maroon-light-5: #A65633;
+  --color-maroon-light-4: #964E2F;
+  --color-maroon-light-3: #86472B;
+  --color-maroon-light-2: #773F27;
+  --color-maroon-light-1: #673823;
+  --color-maroon: #59311F;
+  --color-maroon-dark-1: #4A2A1B;
+  --color-maroon-dark-2: #3C2317;
+  --color-maroon-dark-3: #2F1C14;
+  --color-maroon-dark-4: #22150F;
+  --color-maroon-dark-5: #150D08;
+
+
+  --color-pink-light-5: #F9EBEE;
+  --color-pink-light-4: #EEC8D0;
+  --color-pink-light-3: #E3A5B2;
+  --color-pink-light-2: #D98293;
+  --color-pink-light-1: #CE5F75;
+  --color-pink: #C33C57;
+  --color-pink-dark-1: #A6334A;
+  --color-pink-dark-2: #7D2638;
+  --color-pink-dark-3: #5A1C28;
+  --color-pink-dark-4: #371118;
+  --color-pink-dark-5: #140609;
+
+
+  --color-green-light-5: #EBF9F6;
+  --color-green-light-4: #C8EEE7;
+  --color-green-light-3: #A5E3D7;
+  --color-green-light-2: #82D9C7;
+  --color-green-light-1: #5FCEB8;
+  --color-green: #3CC3A8;
+  --color-green-dark-1: #33A68F;
+  --color-green-dark-2: #267D6C;
+  --color-green-dark-3: #1C5A4D;
+  --color-green-dark-4: #11372F;
+  --color-green-dark-5: #061411;
+
+
+  --color-blue-light-5: #E6F8FF;
+  --color-blue-light-4: #B8ECFF;
+  --color-blue-light-3: #8AE0FF;
+  --color-blue-light-2: #5CD3FF;
+  --color-blue-light-1: #2EC7FF;
+  --color-blue: #00BBFF;
+  --color-blue-dark-1: #009FD9;
+  --color-blue-dark-2: #0078A3;
+  --color-blue-dark-3: #005675;
+  --color-blue-dark-4: #003447;
+  --color-blue-dark-5: #00131A;
+
+
+  --color-sky-light-5: #E6F6FF;
+  --color-sky-light-4: #B8E6FF;
+  --color-sky-light-3: #8AD6FF;
+  --color-sky-light-2: #5CC6FF;
+  --color-sky-light-1: #2EB6FF;
+  --color-sky: #00A6FF;
+  --color-sky-dark-1: #0088D1;
+  --color-sky-dark-2: #006AA3;
+  --color-sky-dark-3: #00598A;
+  --color-sky-dark-4: #002E47;
+  --color-sky-dark-5: #00111A;
+
+
+  --color-indigo-light-5: #007BFF;
+  --color-indigo-light-4: #126FE5;
+  --color-indigo-light-3: #1A64CC;
+  --color-indigo-light-2: #1E58B3;
+  --color-indigo-light-1: #204D9A;
+  --color-indigo: #204283;
+  --color-indigo-dark-1: #1F386C;
+  --color-indigo-dark-2: #1C2D56;
+  --color-indigo-dark-3: #192441;
+  --color-indigo-dark-4: #141A2D;
+  --color-indigo-dark-5: #0E101A;
+
+
+}

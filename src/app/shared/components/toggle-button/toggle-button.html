@@ -1,0 +1,6 @@
+<div class="wrapper" [class.right-active]="active() === 'right'">
+  <button (click)="toggleLeft()" [class.active]="active() === 'left'"
+  >{{ textLeft() }}</button>
+  <button (click)="toggleRight()" [class.active]="active() === 'right'"
+  >{{ textRight() }}</button>
+</div>

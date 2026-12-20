@@ -1,0 +1,90 @@
+@if (!expanded()) {
+  <span class="nav-brand no-select" role="link" aria-label="Fotomate home"
+        [routerLink]="['/']"
+  >
+    @if (state().type === 'default') {
+      <svg icon="fotomateLogoName" viewBox="0 0 544 128"></svg>
+    } @else if (state().type === 'minimal') {
+      <svg icon="fotomateLogo" viewBox="0 0 256 256"></svg>
+    }
+  </span>
+}
+<span class="nav-actions" [class.w-full]="expanded()">
+  @if (state().type === 'default') {
+    <span class="active-route-label no-select">{{ activeRouteName() }}</span>
+  }
+  @if(state().type ==='minimal') {
+    <search-engine
+      [type]="'button'"
+      [class.w-full]="expanded()"
+      [isExpanded]="expanded()"
+      (isExpandedChange)="setExpanded($event)"
+    />
+  }
+  @if (!expanded()) {
+    <button aria-label="Shortcuts" popovertarget="shortcuts-popover">
+      <svg icon="appsStroke"></svg>
+    </button>
+    <button aria-label="Account" popovertarget="account-popover">
+      <svg icon="userFill"></svg>
+    </button>
+    <div popover (toggle)="syncPopoverState()" class="popover shortcuts-popover no-select" id="shortcuts-popover"
+    >
+      <span class="title">Shortcuts</span>
+      <div class="shortcuts-links">
+        <a class="link">
+          <svg icon="explore"></svg>
+          <p>Explore</p>
+        </a>
+        <a class="link">
+          <svg icon="bookings"></svg>
+          <p>Bookings</p>
+        </a>
+        <a class="link">
+          <svg icon="messages"></svg>
+          <p>Chats</p>
+        </a>
+        <a class="link">
+          <svg icon="arrow-square"></svg>
+          <p>For pros</p>
+        </a>
+        <a class="link">
+          <svg icon="resources"></svg>
+          <p>Resources</p>
+        </a>
+        <a class="link">
+          <svg icon="help"></svg>
+          <p>Help</p>
+        </a>
+      </div>
+      <div class="shortcuts-popover-actions">
+        <toggle-button
+          [active]="activeTheme() === 'light' ? 'left' : 'right'"
+          (activeChange)="toggleTheme()"
+          [textLeft]="'Light'"
+          [textRight]="'Dark'"
+        />
+        <div>EN</div>
+        <div>USD</div>
+      </div>
+
+    </div>
+    <div popover (toggle)="syncPopoverState()" class="popover account-popover" id="account-popover">
+      <span class="title no-select">Account</span>
+      <div class="user-details">
+        <span class="profile-picture no-select">
+          <img src="https://images.pexels.com/photos/39977023/pexels-photo-39977023.jpeg" alt="">
+        </span>
+        <span class="details">
+          <p class="name">Paul Vernier</p>
+          <p class="email">paul.vernier&#64;gmail.com</p>
+        </span>
+      </div>
+      <div class="account-popover-actions no-select">
+        <button>Favorites</button>
+        <button>Manage my account</button>
+        <button class="sign-out">Sign out</button>
+      </div>
+    </div>
+  }
+</span>

@@ -1,0 +1,233 @@
+:host {
+  --base-p-x: 1rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-height);
+  z-index: 10;
+
+  color: var(--color-surface);
+  anchor-name: --popover-anchor;
+
+  font-size: var(--fluid-text-base);
+}
+
+:host([data-nav-type='default']) {
+  --max-width: 105rem;
+  --p-x: max(var(--base-p-x), (100% - var(--max-width)) / 2);
+
+  width: 100%;
+  min-width: var(--page-min-width);
+  padding-inline: max(2%, var(--p-x));
+
+  .active-route-label {
+    display: none;
+
+    @media (width >= 40rem) {
+      display: block;
+      color: var(--color-brown);
+      font-size: var(--fluid-text-base);
+      font-weight: 600;
+    }
+  }
+
+  .popover {
+    right: calc(anchor(right) + var(--p-x));
+  }
+
+}
+
+:host([data-nav-type='minimal']) {
+  inset-inline: 0;
+  margin-inline: auto;
+  inset-block-start: 1rem;
+
+  width: min(100% - var(--base-p-x) * 2, 60rem);
+  min-width: calc(var(--page-min-width) - 2 * var(--base-p-x));
+  padding-inline: var(--base-p-x);
+
+  border-color: #7b7b7b;
+  border-width: .0625rem;
+  border-radius: 9999px;
+}
+
+:host([data-nav-appearance='glass']) {
+  backdrop-filter: blur(24px);
+}
+
+:host([data-nav-position='fixed']) {
+  position: fixed;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate 300ms ease-out;
+  }
+}
+
+:host([data-nav-position='absolute']) {
+  position: absolute;
+}
+
+:host([data-nav-position='absolute'][data-sync-scroll]) {
+  position: fixed;
+  inset-block-start: 0;
+}
+
+:host([data-nav-hidden]):not(:focus-within) {
+  translate: 0 calc(-100% - 1rem);
+}
+
+
+.nav-brand, .nav-actions {
+  display: flex;
+  align-items: center;
+}
+
+.nav-brand {
+  cursor: pointer;
+}
+
+.nav-brand > svg {
+  height: 1.75rem;
+}
+
+.nav-actions {
+  gap: clamp(2rem, 10vw, 4rem);
+}
+
+button[popovertarget] > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+
+.popover {
+  inset: auto;
+
+  position-anchor: --popover-anchor;
+  top: anchor(bottom);
+  right: anchor(right);
+
+  width: clamp(288px, 100vw - 2rem, 20rem);
+  margin-block-start: .75rem;
+  padding: 1rem;
+
+  border-radius: 24px;
+  border-width: .0625rem;
+  border-color: var(--color-smoke);
+
+  background-color: transparent;
+  backdrop-filter: blur(48px);
+  box-shadow: 0 0 24px rgb(0 0 0 / 15%);
+
+  opacity: 0;
+
+  transition: opacity 300ms, display 300ms, overlay 300ms;
+  transition-behavior: allow-discrete;
+}
+
+.popover:popover-open {
+  opacity: 1;
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.popover > .title {
+  font-size: var(--fluid-text-md);
+  font-weight: 600;
+  margin-bottom: 2rem;
+}
+
+
+.shortcuts-popover {
+  display: none;
+  flex-direction: column;
+}
+
+.shortcuts-popover:popover-open {
+  display: flex;
+}
+
+.shortcuts-links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 3rem;
+  gap: 2rem;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .375rem;
+}
+
+.link svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.shortcuts-popover-actions {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+
+.account-popover {
+  display: none;
+  flex-direction: column;
+}
+
+.account-popover:popover-open {
+  display: flex;
+}
+
+.user-details {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2rem;
+  gap: .5rem;
+
+}
+
+.profile-picture {
+  --size: 4.5rem;
+  height: var(--size);
+  width: var(--size);
+  border-radius: calc(var(--size) / 2);
+  overflow: clip;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.name {
+    font-size: var(--fluid-text-md);
+  }
+
+.email {
+    color: var(--color-smoke);
+  }
+
+.account-popover-actions {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.account-popover-actions > button {
+  text-align: center;
+  padding-block: .5rem;
+  border-radius: 9999px;
+  border-width: .0625rem;
+  border-color: var(--color-smoke);
+}
+
+.account-popover-actions > button.sign-out {
+  color: var(--color-background);
+  background-color: var(--color-surface);
+  border-color: var(--color-surface);
+}
