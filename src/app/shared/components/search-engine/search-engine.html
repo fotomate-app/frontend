@@ -1,23 +1,24 @@
 <div class="wrapper">
   @if (type() === 'button') {
-      <div class="expandable" #expandableSearchEngineRef
-           [class.expanded]="isExpanded()"
+      <div class="expandable"
+           [class.expanded]="expanded()"
            [class]="styleClass()"
       >
         <button class="search-trigger"
+                [disabled]="expanded()"
                 [aria-label]="'Open search'"
                 (click)="expand(expandableSearchEngineInput)"
         >
           <svg icon="search"></svg>
         </button>
         <input type="text" #expandableSearchEngineInput
-               [hidden]="!isExpanded()"
+               [hidden]="!expanded()"
                [(ngModel)]="inputText"
                [aria-label]="'Find a photographer'"
                [placeholder]="'Find a photographer'"
         >
-        <button class="clear-search"
-                [hidden]="!isExpanded()"
+        <button class="clear-search" #clearButton
+                [hidden]="!expanded()"
                 [disabled]="emptyInput()"
                 [aria-label]="'Clear search'"
                 (click)="clearInput(); expandableSearchEngineInput.focus({ preventScroll: true })"

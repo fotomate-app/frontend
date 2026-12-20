@@ -27,7 +27,7 @@ export class SearchEngine {
   type = input<'button' | 'default'>('default');
   styleClass = input<string>('');
 
-  isExpanded = model(false);
+  expanded = model(false);
 
   inputText = signal<string>('');
 
@@ -38,32 +38,38 @@ export class SearchEngine {
   clearInput = () => this.inputText.set('');
 
   expand(searchInput: HTMLInputElement): void {
-    this.isExpanded.set(true);
-    // Reveal and focus within the same tap so iOS can open the keyboard.
+    this.expanded.set(true);
+
     this.changeDetector.detectChanges();
     searchInput.focus({ preventScroll: true });
   }
 
-  readonly expandableRef
-    = viewChild<ElementRef<HTMLDivElement>>('expandableSearchEngineRef');
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('expandableSearchEngineInput');
+  private readonly clearButton = viewChild<ElementRef<HTMLButtonElement>>('clearButton');
 
-  private readonly collapseOnOutsideClick = effect((onCleanup) => {
-    const expandable = this.expandableRef()?.nativeElement;
-    if (!expandable || !this.isExpanded()) {
-      return;
-    }
+  constructor() {
+    effect((onCleanup) => {
+      const expanded = this.expanded();
+      const searchInput = this.searchInput()?.nativeElement;
+      const clearButton = this.clearButton()?.nativeElement;
 
-    const unlisten = this.renderer.listen(
-      'document',
-      'click',
-      (event: MouseEvent) => {
-        if (!event.composedPath().includes(expandable)) {
-          this.isExpanded.set(false);
-        }
-      },
-      { capture: true },
-    );
+      if (!searchInput || !clearButton || !expanded) {
+        return;
+      }
 
-    onCleanup(unlisten);
-  });
+      const unlisten = this.renderer.listen(
+        'document',
+        'click',
+        (event: MouseEvent) => {
+          const path = event.composedPath();
+          if (!path.includes(searchInput) && !path.includes(clearButton)) {
+            this.expanded.set(false);
+          }
+        },
+        { capture: true },
+      );
+
+      onCleanup(unlisten);
+    });
+  }
 }
