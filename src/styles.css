@@ -9,6 +9,7 @@
 }
 
 html {
+  background-color: var(--color-canvas);
   overscroll-behavior-y: none;
   scrollbar-width: none;
 }

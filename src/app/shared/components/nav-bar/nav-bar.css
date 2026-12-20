@@ -126,6 +126,11 @@ button[popovertarget] > svg {
   transition-behavior: allow-discrete;
 }
 
+/* Keep the blur on the menu without a viewport-sized layer behind it. */
+.popover::backdrop {
+  display: none;
+}
+
 .popover:popover-open {
   opacity: 1;
   @starting-style {
