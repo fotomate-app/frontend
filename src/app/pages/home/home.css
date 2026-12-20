@@ -23,8 +23,6 @@ header {
   position: relative;
   z-index: 10;
 
-  background-color: var(--color-canvas);
-
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
@@ -154,15 +152,13 @@ svg[icon="triangle"] {
 
 section.immersion {
   isolation: isolate;
-
-  background-color: var(--color-background);
 }
 
 .gallery-wrapper {
   position: relative;
 
   width: 100%;
-  height: 100vh;
+  height: 100svh;
 
   display: flex;
   align-items: center;
@@ -237,6 +233,4 @@ section.immersion {
 
 footer {
   height: 100svh;
-
-  background-color: var(--color-canvas);
 }
