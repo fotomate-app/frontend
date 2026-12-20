@@ -10,6 +10,7 @@
   input {
     min-width: 0;
     flex: 1;
+    font-size: max(1em, 16px);
 
     &:focus {
       outline: 0;
