@@ -1,11 +1,10 @@
 import {
-  afterNextRender,
+  ChangeDetectorRef,
   Component,
   computed,
   effect,
   ElementRef,
   inject,
-  Injector,
   input,
   model,
   Renderer2,
@@ -23,7 +22,7 @@ import { Icon } from '../icon/icon';
 })
 export class SearchEngine {
   private readonly renderer = inject(Renderer2);
-  private readonly injector = inject(Injector);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   type = input<'button' | 'default'>('default');
   styleClass = input<string>('');
@@ -40,13 +39,9 @@ export class SearchEngine {
 
   expand(searchInput: HTMLInputElement): void {
     this.isExpanded.set(true);
-    afterNextRender(() => searchInput.focus(), { injector: this.injector });
-  }
-
-  protected focusExpandedInput(event: MouseEvent, searchInput: HTMLInputElement): void {
-    if (this.isExpanded() && event.target === event.currentTarget) {
-      searchInput.focus();
-    }
+    // Reveal and focus within the same tap so iOS can open the keyboard.
+    this.changeDetector.detectChanges();
+    searchInput.focus({ preventScroll: true });
   }
 
   readonly expandableRef

@@ -96,6 +96,7 @@ describe('NavBar', () => {
     fixture.detectChanges();
     expect(host.hasAttribute('data-nav-hidden')).toBe(false);
     host.querySelector<HTMLButtonElement>('search-engine button')!.click();
+    expect(document.activeElement).toBe(host.querySelector('search-engine input'));
     fixture.detectChanges();
     expect(host.querySelector('.nav-brand')).toBeNull();
     expect(host.querySelector<HTMLInputElement>('search-engine input')?.hidden).toBe(false);
