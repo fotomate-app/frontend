@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, computed, input, model, signal } from '@angular/core';
+import { Component, computed, input, OnDestroy, model, signal } from '@angular/core';
 
 @Component({
   imports: [NgOptimizedImage],
@@ -7,8 +7,9 @@ import { Component, computed, input, model, signal } from '@angular/core';
   styleUrl: './photo-stack.css',
   templateUrl: './photo-stack.html',
 })
-export class PhotoStack {
+export class PhotoStack implements OnDestroy {
   photoURLs = input<string[]>([]);
+  infinite = input(true);
   showPrevious = input(true);
   currentCardIndex = model<number>(0);
 
@@ -18,52 +19,139 @@ export class PhotoStack {
   });
 
   private readonly activePointer = signal<number | null>(null);
-  readonly dragging = computed<boolean>(() => this.activePointer() !== null);
+  private readonly wheelDragging = signal(false);
+  readonly dragging = computed(() => this.activePointer() !== null || this.wheelDragging());
   dragX = signal<number>(0);
 
-  private readonly SIDE_X = 26;
-  private readonly SIDE_Y = 1.2;
-  private readonly SIDE_ROT = 15;
-  private readonly SIDE_SCALE = 0.9;
-  private readonly SIDE_OPACITY = 0.3;
-  protected readonly RENDER_WINDOW = 2;
-  private readonly DRAG_TILT = 0.04;
+  private wheelTimer?: ReturnType<typeof setTimeout>;
+  private wheelDistance = 0;
+  private lastWheelTime = 0;
+  private lastWheelSpeed = 0;
+  private peakWheelSpeed = 0;
 
   private startX = 0;
   private threshold = 0;
 
-  hasPrev = computed(() => this.clampedIndex() > 0);
-  hasNext = computed(() => this.clampedIndex() < this.photoURLs().length - 1);
+  private readonly sideX = 26;
+  private readonly sideY = 1.2;
+  private readonly sideRot = 15;
+  private readonly sideScale = 0.9;
+  private readonly sideOpacity = 0.3;
+  protected readonly renderWindow = 2;
+  private readonly dragTilt = 0.04;
+
+  private readonly looping = computed(() => this.infinite() && this.photoURLs().length > 1);
+  hasPrev = computed(() => this.looping() || this.clampedIndex() > 0);
+  hasNext = computed(() => this.looping() || this.clampedIndex() < this.photoURLs().length - 1);
+
+  private cardOffset(i: number): number {
+    const offset = i - this.clampedIndex();
+    if (!this.looping()) return offset;
+
+    // Use the nearest side, preferring the next preview for a two-photo loop.
+    const count = this.photoURLs().length;
+    if (offset <= -count / 2) return offset + count;
+    if (offset > count / 2) return offset - count;
+    return offset;
+  }
 
   isRendered(i: number): boolean {
-    return Math.abs(i - this.clampedIndex()) <= this.RENDER_WINDOW;
+    return Math.abs(this.cardOffset(i)) <= this.renderWindow;
   }
 
   transform(i: number): string {
-    const offset = i - this.clampedIndex();
+    const offset = this.cardOffset(i);
 
     if (offset === 0) {
       const x = this.dragX();
-      return `translateX(${x}px) rotate(${x * this.DRAG_TILT}deg)`;
+      return `translateX(${x}px) rotate(${x * this.dragTilt}deg)`;
     }
 
     const side = offset < 0 ? -1 : 1;
     return (
-      `translate(${side * this.SIDE_X}%, ${this.SIDE_Y}%) ` +
-      `rotate(${side * this.SIDE_ROT}deg) ` +
-      `scale(${this.SIDE_SCALE})`
+      `translate(${side * this.sideX}%, ${this.sideY}%) ` +
+      `rotate(${side * this.sideRot}deg) ` +
+      `scale(${this.sideScale})`
     );
   }
 
   opacity(i: number): number {
-    const offset = i - this.clampedIndex();
+    const offset = this.cardOffset(i);
     if (offset === 0) return 1;
     if (offset < 0 && !this.showPrevious()) return 0;
-    return Math.abs(offset) === 1 ? this.SIDE_OPACITY : 0;
+    return Math.abs(offset) === 1 ? this.sideOpacity : 0;
   }
 
   zIndex(i: number): number {
-    return 10 - Math.abs(i - this.clampedIndex());
+    return 10 - Math.abs(this.cardOffset(i));
+  }
+
+  onWheel(e: WheelEvent) {
+    if (
+      this.activePointer() !== null ||
+      this.photoURLs().length < 2 ||
+      e.ctrlKey ||
+      Math.abs(e.deltaX) <= Math.abs(e.deltaY)
+    )
+      return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const width = (e.currentTarget as HTMLElement).offsetWidth;
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? width : 1;
+    const dx = -e.deltaX * unit;
+    const speed = Math.abs(dx);
+    const restart = !this.wheelDragging() && this.isNewSwipe(dx, e.timeStamp);
+    this.lastWheelTime = e.timeStamp;
+    this.lastWheelSpeed = speed;
+
+    if (this.wheelTimer === undefined || restart) {
+      this.peakWheelSpeed = 0;
+      this.threshold = width * 0.25;
+      this.wheelDistance = 0;
+      this.wheelDragging.set(true);
+    }
+
+    this.peakWheelSpeed = Math.max(this.peakWheelSpeed, speed);
+    clearTimeout(this.wheelTimer);
+    this.wheelTimer = setTimeout(() => {
+      this.wheelTimer = undefined;
+      this.endWheelDrag();
+    }, 150);
+    if (!this.wheelDragging()) return;
+
+    this.wheelDistance += dx;
+    if (Math.abs(this.wheelDistance) > this.threshold) {
+      this.endWheelDrag();
+      this.applySwipe(this.wheelDistance);
+    } else {
+      this.updateDrag(this.wheelDistance);
+    }
+  }
+
+  private isNewSwipe(dx: number, time: number): boolean {
+    const speed = Math.abs(dx);
+    if (speed < 4) return false;
+    if (dx * this.wheelDistance < 0 || time - this.lastWheelTime >= 65) return true;
+
+    // A flick can still be accelerating when it crosses the card threshold.
+    // Wait for a clear slowdown before accepting another burst in that direction.
+    return (
+      this.lastWheelSpeed <= this.peakWheelSpeed * 0.6 &&
+      speed >= this.lastWheelSpeed * 1.5 &&
+      speed - this.lastWheelSpeed >= 3
+    );
+  }
+
+  private endWheelDrag() {
+    if (!this.wheelDragging()) return;
+    this.wheelDragging.set(false);
+    this.dragX.set(0);
+  }
+
+  ngOnDestroy() {
+    clearTimeout(this.wheelTimer);
   }
 
   onDown(e: PointerEvent) {
@@ -77,7 +165,10 @@ export class PhotoStack {
 
   onMove(e: PointerEvent) {
     if (e.pointerId !== this.activePointer()) return;
-    let dx = e.clientX - this.startX;
+    this.updateDrag(e.clientX - this.startX);
+  }
+
+  private updateDrag(dx: number) {
     if ((dx > 0 && !this.hasPrev()) || (dx < 0 && !this.hasNext())) dx *= 0.3;
     this.dragX.set(dx);
   }
@@ -89,10 +180,18 @@ export class PhotoStack {
   private finishDrag(e: PointerEvent, dx: number) {
     if (e.pointerId !== this.activePointer()) return;
     this.resetDrag(e);
+    this.applySwipe(dx);
+  }
 
-    if (dx < -this.threshold && this.hasNext()) this.currentCardIndex.set(this.clampedIndex() + 1);
-    else if (dx > this.threshold && this.hasPrev())
-      this.currentCardIndex.set(this.clampedIndex() - 1);
+  private applySwipe(dx: number) {
+    if (Math.abs(dx) <= this.threshold) return;
+    const index = this.clampedIndex();
+    const last = this.photoURLs().length - 1;
+    if (dx < 0 && this.hasNext()) {
+      this.currentCardIndex.set(index === last ? 0 : index + 1);
+    } else if (dx > 0 && this.hasPrev()) {
+      this.currentCardIndex.set(index === 0 ? last : index - 1);
+    }
   }
 
   resetDrag(e: PointerEvent) {
