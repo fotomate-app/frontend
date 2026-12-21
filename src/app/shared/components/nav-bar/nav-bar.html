@@ -11,13 +11,17 @@
   @if (state().type === 'default') {
     <span class="active-route-label no-select">{{ activeRouteName() }}</span>
   }
-  <button aria-label="Shortcuts" popovertarget="shortcuts-popover">
+  <button aria-label="Shortcuts" #shortcutsTrigger popovertarget="shortcuts-popover"
+          [attr.aria-expanded]="activePopover() === shortcuts"
+          (click)="togglePopover($event, shortcuts, shortcutsTrigger)">
     <svg icon="appsStroke"></svg>
   </button>
-  <button aria-label="Account" popovertarget="account-popover">
+  <button aria-label="Account" #accountTrigger popovertarget="account-popover"
+          [attr.aria-expanded]="activePopover() === account"
+          (click)="togglePopover($event, account, accountTrigger)">
     <svg icon="userFill"></svg>
   </button>
-  <div popover (toggle)="syncPopoverState()" class="popover shortcuts-popover no-select" id="shortcuts-popover"
+  <div animatedPopover #shortcuts="animatedPopover" class="popover shortcuts-popover no-select" id="shortcuts-popover"
   >
     <span class="title">Quick Menu</span>
     <div class="shortcuts-links">
@@ -65,7 +69,7 @@
       </span>
     </div>
   </div>
-  <div popover (toggle)="syncPopoverState()" class="popover account-popover" id="account-popover">
+  <div animatedPopover #account="animatedPopover" class="popover account-popover" id="account-popover">
     <span class="title no-select">Account</span>
     <div class="user-details">
       <span class="profile-picture no-select">

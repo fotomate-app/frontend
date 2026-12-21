@@ -114,23 +114,6 @@ button[popovertarget] > svg {
   background-color: transparent;
   backdrop-filter: blur(48px);
   box-shadow: 0 0 24px rgb(0 0 0 / 15%);
-
-  opacity: 0;
-
-  transition: opacity 300ms, display 300ms, overlay 300ms;
-  transition-behavior: allow-discrete;
-}
-
-/* Keep the blur on the menu without a viewport-sized layer behind it. */
-.popover::backdrop {
-  display: none;
-}
-
-.popover:popover-open {
-  opacity: 1;
-  @starting-style {
-    opacity: 0;
-  }
 }
 
 .popover > .title {

@@ -46,31 +46,77 @@ describe('NavBar', () => {
     expect(host.querySelector('.active-route-label')?.textContent).toBe('Explore');
   });
 
-  it('tracks open popovers when switching between shortcuts and account', () => {
+  it('keeps the panel open through the fade and cancels stale dismissals', () => {
     const fixture = TestBed.createComponent(NavBar);
     fixture.componentRef.setInput('state', defaultState);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    const nav = fixture.componentInstance;
-    const shortcuts = host.querySelector('#shortcuts-popover')!;
-    const account = host.querySelector('#account-popover')!;
-    expect(nav.state().hasOpenPopover).toBe(false);
+    const trigger = host.querySelector<HTMLButtonElement>('[popovertarget="shortcuts-popover"]')!;
+    const panel = host.querySelector<HTMLElement>('#shortcuts-popover')!;
+    const animations: { cancel: () => void; onfinish?: () => void }[] = [];
+    let open = false;
+    Object.assign(panel, {
+      matches: () => open,
+      showPopover: () => open = true,
+      hidePopover: () => open = false,
+      animate: () => {
+        const animation = { cancel: vi.fn() };
+        animations.push(animation);
+        return animation;
+      },
+    });
+    panel.style.opacity = '0.5';
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    try {
+      trigger.click();
+      panel.click();
+      expect(fixture.componentInstance.state().hasOpenPopover).toBe(true);
+      document.body.click();
+      expect(open).toBe(true);
+      const exit = animations.at(-1)!;
+      trigger.click();
+      expect(exit.cancel).toHaveBeenCalled();
+      exit.onfinish?.();
+      expect(open).toBe(true);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(document.activeElement).toBe(trigger);
+      expect(fixture.componentInstance.state().hasOpenPopover).toBe(false);
+      animations.at(-1)!.onfinish?.();
+      expect(open).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
-    // jsdom does not implement the native popover API.
-    const query = vi.spyOn(host, 'querySelector');
-    query.mockReturnValueOnce(shortcuts);
-    shortcuts.dispatchEvent(new Event('toggle'));
-    expect(query).toHaveBeenCalledWith(':popover-open');
-    expect(nav.state().hasOpenPopover).toBe(true);
-
-    query.mockReturnValueOnce(account);
-    shortcuts.dispatchEvent(new Event('toggle'));
-    expect(nav.state().hasOpenPopover).toBe(true);
-
-    query.mockReturnValueOnce(null);
-    account.dispatchEvent(new Event('toggle'));
-    expect(nav.state().hasOpenPopover).toBe(false);
-    query.mockRestore();
+  it('switches panels and closes on scroll immediately with reduced motion', () => {
+    const fixture = TestBed.createComponent(NavBar);
+    fixture.componentRef.setInput('state', defaultState);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const [shortcuts, account] = Array.from(host.querySelectorAll<HTMLButtonElement>('[popovertarget]'));
+    const open = new Set<HTMLElement>();
+    for (const panel of host.querySelectorAll<HTMLElement>('.popover')) {
+      Object.assign(panel, {
+        matches: () => open.has(panel),
+        showPopover: () => open.add(panel),
+        hidePopover: () => open.delete(panel),
+      });
+    }
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    try {
+      shortcuts.click();
+      expect(open.size).toBe(1);
+      account.click();
+      fixture.detectChanges();
+      expect([...open].map(panel => panel.id)).toEqual(['account-popover']);
+      expect(shortcuts.getAttribute('aria-expanded')).toBe('false');
+      expect(account.getAttribute('aria-expanded')).toBe('true');
+      document.dispatchEvent(new Event('scroll'));
+      expect(open.size).toBe(0);
+      expect(fixture.componentInstance.state().hasOpenPopover).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('updates visibility and keeps the brand in the minimal navbar', () => {
