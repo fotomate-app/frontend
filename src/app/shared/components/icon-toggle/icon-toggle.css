@@ -1,0 +1,25 @@
+:host {
+  display: inline-flex;
+}
+
+button {
+  --toggle-padding: .25rem;
+  --toggle-radius: 9999px;
+  box-sizing: border-box;
+  width: var(--size, 1rem);
+  height: var(--size, 1rem);
+  padding: var(--toggle-padding);
+  border-radius: var(--toggle-radius);
+}
+
+svg {
+  --icon-size: 100%;
+  fill: currentColor;
+}
+
+.active {
+  --color: var(--color-background);
+  --background-color: var(--color-surface);
+  color: var(--color, black);
+  background-color: var(--background-color, white);
+}

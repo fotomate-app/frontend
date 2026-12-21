@@ -1,6 +1,26 @@
 <div class="wrapper" [class.right-active]="active() === 'right'">
-  <button (click)="toggleLeft()" [class.active]="active() === 'left'"
-  >{{ textLeft() }}</button>
-  <button (click)="toggleRight()" [class.active]="active() === 'right'"
-  >{{ textRight() }}</button>
+  <button
+    type="button"
+    (click)="toggleLeft()"
+    [attr.aria-pressed]="active() === 'left'"
+    [attr.aria-label]="textLeft()"
+  >
+    @if (iconLeft(); as icon) {
+      <svg [icon]="icon"></svg>
+    } @else {
+      {{ textLeft() }}
+    }
+  </button>
+  <button
+    type="button"
+    (click)="toggleRight()"
+    [attr.aria-pressed]="active() === 'right'"
+    [attr.aria-label]="textRight()"
+  >
+    @if (iconRight(); as icon) {
+      <svg [icon]="icon"></svg>
+    } @else {
+      {{ textRight() }}
+    }
+  </button>
 </div>

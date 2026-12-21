@@ -60,8 +60,7 @@
       position: absolute;
       top: 0;
       right: 0;
-      width: 2rem;
-      height: 2rem;
+      --icon-size: 2rem;
     }
 
     .verification-status {
@@ -70,8 +69,7 @@
       gap: 0.5rem;
 
       svg {
-        width: 1.25rem;
-        height: 1.25rem;
+        --icon-size: 1.25rem;
         color: var(--color-indigo-light-5);
       }
 
@@ -87,8 +85,7 @@
       font-weight: 600;
 
       .bookmark {
-        width: 1.75rem;
-        height: 1.75rem;
+        --icon-size: 1.75rem;
       }
 
       > * {

@@ -98,8 +98,7 @@ svg {
 }
 
 .header svg {
-  width: 1.75rem;
-  height: 1.75rem;
+  --icon-size: 1.75rem;
 }
 
 .footer {
@@ -117,8 +116,7 @@ svg {
   padding-right: 1rem;
 
   svg {
-    width: 1.125rem;
-    height: 1.125rem;
+    --icon-size: 1.125rem;
   }
 }
 
@@ -137,8 +135,7 @@ svg {
   }
 
   svg {
-    width: 2rem;
-    height: 2rem;
+    --icon-size: 2rem;
   }
 }
 
