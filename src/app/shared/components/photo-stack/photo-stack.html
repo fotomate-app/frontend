@@ -1,4 +1,9 @@
-<div class="stack" [class.swiping]="dragX() !== 0">
+<div
+  class="stack"
+  [class.next-only]="!showPrevious()"
+  [class.swiping]="dragX() !== 0"
+  (wheel)="onWheel($event)"
+>
   @for (src of photoURLs(); track src; let i = $index) {
     @if (isRendered(i)) {
       <img
@@ -10,7 +15,7 @@
         (lostpointercapture)="onLostCapture($event)"
         [ngSrc]="src"
         [fill]="true"
-        [priority]="i < RENDER_WINDOW"
+        [priority]="i < renderWindow"
         [alt]="src"
         draggable="false"
         [class.animated]="!dragging()"

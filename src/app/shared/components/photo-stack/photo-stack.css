@@ -21,6 +21,14 @@
   margin-inline: auto;
   aspect-ratio: 2 / 3;
   width: 55%;
+
+  /* The tilted next photo extends about 37% of a card width to the right. */
+  &.next-only {
+    width: 71%;
+    margin-left: 1.4%;
+    margin-right: auto;
+  }
+
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
