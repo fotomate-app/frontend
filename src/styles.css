@@ -2,7 +2,7 @@
 
 @import 'tailwindcss';
 @import 'lenis/dist/lenis.css';
-@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/noto-sans-lisu';
 @import '@fontsource-variable/eb-garamond';
 
 * {
@@ -22,10 +22,6 @@ body {
   min-inline-size: var(--page-min-width);
   overflow-inline: hidden;
 
-
-  svg {
-    fill: currentColor;
-  }
 
   button {
     user-select: none;
@@ -73,7 +69,7 @@ body {
 
 
   /* Font variables */
-  --font-sans: 'DM Sans Variable', sans-serif;
+  --font-sans: 'Noto Sans Lisu Variable', sans-serif;
   --font-eb-garamond: 'EB Garamond Variable', serif;
 
 

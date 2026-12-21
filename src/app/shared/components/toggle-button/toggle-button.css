@@ -19,7 +19,12 @@
     border-radius: inherit;
   }
 
-  .active {
+  svg {
+    --icon-size: 1.25rem;
+    fill: currentColor;
+  }
+
+  button[aria-pressed="true"] {
     color: var(--color-background);
   }
 

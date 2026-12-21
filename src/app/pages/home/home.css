@@ -29,13 +29,12 @@ header {
 
   min-height: 100vh;
 
-  padding-block: var(--nav-offset);
+  padding-block-start: var(--nav-offset);
   padding-inline: calc((100% - var(--width)) / 2);
+  padding-block-end: calc(var(--nav-offset) + 100lvh - 100svh);
 
   @media (width < 80rem) {
     grid-template-columns: minmax(0, 1fr);
-    /* Reserve the height gained when the browser toolbar retracts. */
-    padding-block-end: calc(var(--nav-offset) + 100lvh - 100svh);
   }
 }
 
@@ -93,8 +92,9 @@ search-engine {
   }
 
   svg {
-    width: 4%;
-    height: 4%;
+    --icon-size: 4%;
+    height: auto;
+    aspect-ratio: 1;
 
     fill: currentColor;
   }

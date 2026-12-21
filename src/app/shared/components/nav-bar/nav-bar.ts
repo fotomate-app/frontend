@@ -1,12 +1,12 @@
-import { DOCUMENT } from '@angular/common';
-import { Component, computed, ElementRef, inject, model, type WritableSignal } from '@angular/core';
-import { ToggleButton } from '../toggle-button/toggle-button';
+import { DOCUMENT, NgOptimizedImage } from '@angular/common';
+import { Component, computed, ElementRef, inject, model, signal, type WritableSignal } from '@angular/core';
 import { ThemeService } from '../../../services/theme-service';
 import { ROUTER_OUTLET_DATA, Router, RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon';
+import { iconToggle } from '../icon-toggle/icon-toggle';
 
 @Component({
-  imports: [Icon, ToggleButton, RouterLink],
+  imports: [Icon, RouterLink, iconToggle, NgOptimizedImage],
   selector: 'nav-bar',
   host: {
     role: 'navigation',
@@ -38,6 +38,29 @@ export class NavBar {
 
   activeTheme = this.themeService.active;
   toggleTheme = this.themeService.toggleTheme;
+
+  isDarkTheme = computed(() => this.activeTheme() === 'dark')
+
+
+  protected readonly locales = [
+    { label: 'English', code: 'EN', flag: 'gb' },
+    { label: 'Français', code: 'FR', flag: 'fr' },
+    { label: 'Deutsch', code: 'DE', flag: 'de' },
+    { label: 'Español', code: 'ES', flag: 'es' },
+    { label: 'Italiano', code: 'IT', flag: 'it' },
+  ];
+  protected readonly locale = signal(this.locales[0]);
+
+  protected readonly currency = signal('GBP');
+  protected readonly currencySymbol = computed(() => {
+    const currency = this.currency();
+    const symbol = new Intl.NumberFormat('en', {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'narrowSymbol',
+    }).formatToParts(0).find(part => part.type === 'currency')?.value;
+    return symbol === currency ? undefined : symbol;
+  });
 
   protected readonly backgroundColor = computed(() => {
     const state = this.state();

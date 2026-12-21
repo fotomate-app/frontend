@@ -45,8 +45,7 @@
   svg {
     fill: var(--color-sky);
 
-    height: 1.25rem;
-    width: 1.25rem;
+    --icon-size: 1.25rem;
   }
 }
 
@@ -65,8 +64,7 @@
   svg {
     fill: currentColor;
 
-    height: 1rem;
-    width: 1rem;
+    --icon-size: 1rem;
   }
 }
 

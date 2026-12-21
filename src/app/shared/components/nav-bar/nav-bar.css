@@ -83,7 +83,8 @@
 }
 
 .nav-brand > svg {
-  height: 1.75rem;
+  --icon-size: 1.75rem;
+  width: auto;
 }
 
 .nav-actions {
@@ -91,8 +92,7 @@
 }
 
 button[popovertarget] > svg {
-  width: 1.25rem;
-  height: 1.25rem;
+  --icon-size: 1.5rem;
 }
 
 
@@ -149,11 +149,15 @@ button[popovertarget] > svg {
   display: flex;
 }
 
-.shortcuts-links {
+.shortcuts-links,
+.shortcuts-popover-actions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-bottom: 3rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2rem;
+}
+
+.shortcuts-links {
+  margin-bottom: 2.5rem;
 }
 
 .link {
@@ -164,16 +168,63 @@ button[popovertarget] > svg {
 }
 
 .link svg {
-  width: 2.5rem;
-  height: 2.5rem;
+  --icon-size: 1.75rem;
 }
 
 .shortcuts-popover-actions {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
+  position: relative;
+  place-items: center;
+  padding-top: 1.5rem;
+  padding-bottom: 1rem;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    inset-inline: 3rem;
+    justify-self: stretch;
+    height: 1px;
+    background-color: color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+}
+.shortcuts-popover-actions icon-toggle {
+  --size: 2.25rem;
 }
 
+.regional-preferences {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: .625rem;
+  width: max-content;
+}
+
+.regional-preferences::before {
+  content: '';
+  grid-area: 1 / 2;
+  width: 1px;
+  height: 1.125rem;
+  background-color: color-mix(in srgb, currentColor 32%, transparent);
+}
+
+
+.accessibility svg {
+  --icon-size: 2.25rem;
+}
+
+.flag {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+}
+
+.currency-symbol {
+  font-size: 1.5rem;
+  line-height: 1;
+  font-weight: 500;
+}
 
 .account-popover {
   display: none;
@@ -230,4 +281,5 @@ button[popovertarget] > svg {
   color: var(--color-background);
   background-color: var(--color-surface);
   border-color: var(--color-surface);
+  margin-bottom: 1rem;
 }

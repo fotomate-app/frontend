@@ -19,7 +19,7 @@
   </button>
   <div popover (toggle)="syncPopoverState()" class="popover shortcuts-popover no-select" id="shortcuts-popover"
   >
-    <span class="title">Shortcuts</span>
+    <span class="title">Quick Menu</span>
     <div class="shortcuts-links">
       <a class="link">
         <svg icon="explore"></svg>
@@ -47,14 +47,22 @@
       </a>
     </div>
     <div class="shortcuts-popover-actions">
-      <toggle-button
-        [active]="activeTheme() === 'light' ? 'left' : 'right'"
+      <icon-toggle
+        icon="lightDark"
+        label="Light theme"
+        [active]="!isDarkTheme()"
         (activeChange)="toggleTheme()"
-        [textLeft]="'Light'"
-        [textRight]="'Dark'"
       />
-      <div>EN</div>
-      <div>USD</div>
+      <span class="regional-preferences">
+        <img class="flag" [ngSrc]="'flags/' + locale().flag + '.svg'"
+             width="24" height="24" [alt]="locale().label">
+        <span class="currency-symbol" role="img" [attr.aria-label]="currency()">
+          {{ currencySymbol() ?? currency() }}
+        </span>
+      </span>
+      <span class="accessibility" role="img" aria-label="Accessibility">
+        <svg icon="accessibility"></svg>
+      </span>
     </div>
   </div>
   <div popover (toggle)="syncPopoverState()" class="popover account-popover" id="account-popover">

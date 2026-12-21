@@ -19,7 +19,7 @@ export class SmoothScrollService {
       const media = gsap.matchMedia();
 
       media.add('(prefers-reduced-motion: no-preference)', () => {
-        const lenis = new Lenis({ lerp: 0.075, autoRaf: false });
+        const lenis = new Lenis({ lerp: 0.15, autoRaf: false });
         const tick = (seconds: number) => lenis.raf(seconds * 1000);
 
         lenis.on('scroll', ScrollTrigger.update);
