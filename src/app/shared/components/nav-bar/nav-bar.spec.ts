@@ -51,8 +51,8 @@ describe('NavBar', () => {
     fixture.componentRef.setInput('state', defaultState);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    const trigger = host.querySelector<HTMLButtonElement>('[popovertarget="shortcuts-popover"]')!;
-    const panel = host.querySelector<HTMLElement>('#shortcuts-popover')!;
+    const trigger = host.querySelector<HTMLButtonElement>('[aria-label="Shortcuts"]')!;
+    const panel = host.querySelector<HTMLElement>('#nav-popover')!;
     const animations: { cancel: () => void; onfinish?: () => void }[] = [];
     let open = false;
     Object.assign(panel, {
@@ -88,6 +88,52 @@ describe('NavBar', () => {
     }
   });
 
+  it('keeps the glass visible while switching and returns focus to the latest trigger', () => {
+    const fixture = TestBed.createComponent(NavBar);
+    fixture.componentRef.setInput('state', defaultState);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const [shortcuts, account] = host.querySelectorAll<HTMLButtonElement>('[popovertarget]');
+    const panel = host.querySelector<HTMLElement>('#nav-popover')!;
+    const [quickMenu, accountMenu] = panel.querySelectorAll<HTMLElement>('.panel-content');
+    const visibleMenu = () => panel.querySelector('.panel-content:not([hidden])');
+    const showPopover = vi.fn();
+    const hidePopover = vi.fn();
+    const animate = vi.fn(() => ({ cancel: vi.fn() }));
+    const fadeContent = vi.fn();
+    Object.assign(panel, { showPopover, hidePopover, animate, matches: () => false });
+    for (const menu of [quickMenu, accountMenu]) Object.assign(menu, { animate: fadeContent });
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    try {
+      shortcuts.click();
+      fixture.detectChanges();
+      expect(visibleMenu()).toBe(quickMenu);
+      expect(accountMenu.hidden).toBe(true);
+      account.click();
+      fixture.detectChanges();
+      expect(visibleMenu()).toBe(accountMenu);
+      expect(quickMenu.hidden).toBe(true);
+      expect(panel.getAttribute('aria-labelledby')).toBe('account-title');
+      expect(showPopover).toHaveBeenCalledTimes(1);
+      expect(hidePopover).not.toHaveBeenCalled();
+      expect(animate).toHaveBeenCalledTimes(2);
+      expect(animate).toHaveBeenLastCalledWith(
+        [expect.objectContaining({ height: expect.any(String) }), expect.anything()],
+        expect.objectContaining({ duration: 180 }),
+      );
+      shortcuts.click();
+      fixture.detectChanges();
+      expect(visibleMenu()).toBe(quickMenu);
+      expect(accountMenu.hidden).toBe(true);
+      expect(panel.getAttribute('aria-labelledby')).toBe('shortcuts-title');
+      expect(fadeContent).not.toHaveBeenCalled();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(document.activeElement).toBe(shortcuts);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('switches panels and closes on scroll immediately with reduced motion', () => {
     const fixture = TestBed.createComponent(NavBar);
     fixture.componentRef.setInput('state', defaultState);
@@ -108,7 +154,8 @@ describe('NavBar', () => {
       expect(open.size).toBe(1);
       account.click();
       fixture.detectChanges();
-      expect([...open].map(panel => panel.id)).toEqual(['account-popover']);
+      expect([...open]).toEqual([host.querySelector('#nav-popover')]);
+      expect(host.querySelector('.panel-content:not([hidden]) .title')?.textContent).toBe('Account');
       expect(shortcuts.getAttribute('aria-expanded')).toBe('false');
       expect(account.getAttribute('aria-expanded')).toBe('true');
       document.dispatchEvent(new Event('scroll'));

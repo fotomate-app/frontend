@@ -106,28 +106,25 @@ button[popovertarget] > svg {
   padding: 1rem;
 
   border-radius: 24px;
-  border-width: .0625rem;
-  border-color: var(--color-smoke);
+  border: 1px solid rgb(255 255 255 / 20%);
 
-  background-color: transparent;
-  backdrop-filter: blur(48px);
-  box-shadow: 0 0 24px rgb(0 0 0 / 15%);
+  background-color: color-mix(in srgb, var(--color-canvas) 65%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 8px 32px rgb(0 0 0 / 12%),
+    inset 0 1px 0 rgb(255 255 255 / 15%);
 }
 
-.popover > .title {
+.panel-content > .title {
   font-size: var(--text-md);
   font-weight: 600;
   margin-bottom: 2rem;
 }
 
 
-.shortcuts-popover {
-  display: none;
-  flex-direction: column;
-}
-
-.shortcuts-popover:popover-open {
+.panel-content:not([hidden]) {
   display: flex;
+  flex-direction: column;
 }
 
 .shortcuts-links,
@@ -205,15 +202,6 @@ button[popovertarget] > svg {
   font-size: 1.5rem;
   line-height: 1;
   font-weight: 500;
-}
-
-.account-popover {
-  display: none;
-  flex-direction: column;
-}
-
-.account-popover:popover-open {
-  display: flex;
 }
 
 .user-details {

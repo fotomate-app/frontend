@@ -1,10 +1,12 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, computed, inject, model, signal, type WritableSignal } from '@angular/core';
+import { Component, computed, inject, model, signal, viewChild, type WritableSignal } from '@angular/core';
 import { AnimatedPopover } from '../../directives/animated-popover';
 import { ThemeService } from '../../../services/theme-service';
 import { ROUTER_OUTLET_DATA, Router, RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon';
 import { iconToggle } from '../icon-toggle/icon-toggle';
+
+type NavPanel = 'shortcuts' | 'account';
 
 @Component({
   imports: [AnimatedPopover, Icon, RouterLink, iconToggle, NgOptimizedImage],
@@ -67,39 +69,41 @@ export class NavBar {
     return state.appearance === 'solid' ? state.backgroundColor : undefined;
   });
 
-  protected readonly activePopover = signal<AnimatedPopover | null>(null);
+  private readonly popover = viewChild.required(AnimatedPopover);
+  // Keep the last content mounted during the closing fade.
+  protected readonly panelContent = signal<NavPanel>('shortcuts');
+  protected readonly activePanel = computed(() => this.state().hasOpenPopover ? this.panelContent() : null);
 
-  protected togglePopover(event: MouseEvent, panel: AnimatedPopover, trigger: HTMLButtonElement): void {
-    // Keep the native trigger association, but control when the top layer changes.
+  protected togglePopover(event: MouseEvent, panel: NavPanel, trigger: HTMLButtonElement): void {
     event.preventDefault();
-    const current = this.activePopover();
+    const current = this.activePanel();
     if (current === panel) {
       this.closePopover();
       return;
     }
-    current?.close();
-    panel.show(trigger);
-    this.activePopover.set(panel);
+    this.panelContent.set(panel);
+    if (current) {
+      this.popover().switchContent(trigger);
+      return;
+    }
+    this.popover().show(trigger);
     this.state.update(state => ({ ...state, hasOpenPopover: true }));
   }
 
   protected onDocumentClick(event: MouseEvent): void {
-    const panel = this.activePopover();
-    if (panel && !panel.contains(event)) this.closePopover();
+    if (this.activePanel() && !this.popover().contains(event)) this.closePopover();
   }
 
   protected onEscape(event: Event): void {
-    if (!event.defaultPrevented && this.activePopover()) {
+    if (!event.defaultPrevented && this.activePanel()) {
       event.preventDefault();
       this.closePopover(true);
     }
   }
 
   protected closePopover(restoreFocus = false): void {
-    const panel = this.activePopover();
-    if (!panel) return;
-    panel.close(restoreFocus);
-    this.activePopover.set(null);
+    if (!this.activePanel()) return;
+    this.popover().close(restoreFocus);
     this.state.update(state => ({ ...state, hasOpenPopover: false }));
   }
 

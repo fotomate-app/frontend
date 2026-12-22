@@ -11,79 +11,80 @@
   @if (state().type === 'default') {
     <span class="active-route-label no-select">{{ activeRouteName() }}</span>
   }
-  <button aria-label="Shortcuts" #shortcutsTrigger popovertarget="shortcuts-popover"
-          [attr.aria-expanded]="activePopover() === shortcuts"
-          (click)="togglePopover($event, shortcuts, shortcutsTrigger)">
+  <button aria-label="Shortcuts" #shortcutsTrigger popovertarget="nav-popover"
+          [attr.aria-expanded]="activePanel() === 'shortcuts'"
+          (click)="togglePopover($event, 'shortcuts', shortcutsTrigger)">
     <svg icon="appsStroke"></svg>
   </button>
-  <button aria-label="Account" #accountTrigger popovertarget="account-popover"
-          [attr.aria-expanded]="activePopover() === account"
-          (click)="togglePopover($event, account, accountTrigger)">
+  <button aria-label="Account" #accountTrigger popovertarget="nav-popover"
+          [attr.aria-expanded]="activePanel() === 'account'"
+          (click)="togglePopover($event, 'account', accountTrigger)">
     <svg icon="userFill"></svg>
   </button>
-  <div animatedPopover #shortcuts="animatedPopover" class="popover shortcuts-popover no-select" id="shortcuts-popover"
-  >
-    <span class="title">Quick Menu</span>
-    <div class="shortcuts-links">
-      <a class="link">
-        <svg icon="explore"></svg>
-        <p>Explore</p>
-      </a>
-      <a class="link">
-        <svg icon="bookings"></svg>
-        <p>Bookings</p>
-      </a>
-      <a class="link">
-        <svg icon="messages"></svg>
-        <p>Chats</p>
-      </a>
-      <a class="link">
-        <svg icon="arrow-square"></svg>
-        <p>For pros</p>
-      </a>
-      <a class="link">
-        <svg icon="resources"></svg>
-        <p>Resources</p>
-      </a>
-      <a class="link">
-        <svg icon="help"></svg>
-        <p>Help</p>
-      </a>
-    </div>
-    <div class="shortcuts-popover-actions">
-      <icon-toggle
-        icon="lightDark"
-        label="Light theme"
-        [active]="!isDarkTheme()"
-        (activeChange)="toggleTheme()"
-      />
-      <span class="regional-preferences">
-        <img class="flag" [ngSrc]="'flags/' + locale().flag + '.svg'"
-             width="24" height="24" [alt]="locale().label">
-        <span class="currency-symbol" role="img" [attr.aria-label]="currency()">
-          {{ currencySymbol() ?? currency() }}
+  <div animatedPopover class="popover" id="nav-popover" [attr.aria-labelledby]="panelContent() + '-title'">
+    <div class="panel-content no-select" [hidden]="panelContent() !== 'shortcuts'">
+      <span id="shortcuts-title" class="title">Quick Menu</span>
+      <div class="shortcuts-links">
+        <a class="link">
+          <svg icon="explore"></svg>
+          <p>Explore</p>
+        </a>
+        <a class="link">
+          <svg icon="bookings"></svg>
+          <p>Bookings</p>
+        </a>
+        <a class="link">
+          <svg icon="messages"></svg>
+          <p>Chats</p>
+        </a>
+        <a class="link">
+          <svg icon="arrow-square"></svg>
+          <p>For pros</p>
+        </a>
+        <a class="link">
+          <svg icon="resources"></svg>
+          <p>Resources</p>
+        </a>
+        <a class="link">
+          <svg icon="help"></svg>
+          <p>Help</p>
+        </a>
+      </div>
+      <div class="shortcuts-popover-actions">
+        <icon-toggle
+          icon="lightDark"
+          label="Light theme"
+          [active]="!isDarkTheme()"
+          (activeChange)="toggleTheme()"
+        />
+        <span class="regional-preferences">
+          <img class="flag" [ngSrc]="'flags/' + locale().flag + '.svg'"
+               width="24" height="24" [alt]="locale().label">
+          <span class="currency-symbol" role="img" [attr.aria-label]="currency()">
+            {{ currencySymbol() ?? currency() }}
+          </span>
         </span>
-      </span>
-      <span class="accessibility" role="img" aria-label="Accessibility">
-        <svg icon="accessibility"></svg>
-      </span>
+        <span class="accessibility" role="img" aria-label="Accessibility">
+          <svg icon="accessibility"></svg>
+        </span>
+      </div>
     </div>
-  </div>
-  <div animatedPopover #account="animatedPopover" class="popover account-popover" id="account-popover">
-    <span class="title no-select">Account</span>
-    <div class="user-details">
-      <span class="profile-picture no-select">
-        <img src="https://images.pexels.com/photos/39977023/pexels-photo-39977023.jpeg" alt="">
-      </span>
-      <span class="details">
-        <p class="name">Paul Vernier</p>
-        <p class="email">paul.vernier&#64;gmail.com</p>
-      </span>
-    </div>
-    <div class="account-popover-actions no-select">
-      <button>Favorites</button>
-      <button>Manage my account</button>
-      <button class="sign-out">Sign out</button>
+    <div class="panel-content" [hidden]="panelContent() !== 'account'">
+      <span id="account-title" class="title no-select">Account</span>
+      <div class="user-details">
+        <span class="profile-picture no-select">
+          <img src="https://images.pexels.com/photos/39977023/pexels-photo-39977023.jpeg" alt="">
+        </span>
+        <span class="details">
+          <p class="name">Paul Vernier</p>
+          <p class="email">paul.vernier&#64;gmail.com</p>
+        </span>
+      </div>
+      <div class="account-popover-actions no-select">
+        <button>Favorites</button>
+        <button>Manage my account</button>
+        <button class="sign-out">Sign out</button>
+      </div>
     </div>
   </div>
 </span>

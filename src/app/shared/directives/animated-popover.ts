@@ -1,4 +1,4 @@
-import { Directive, ElementRef, inject, OnDestroy } from '@angular/core';
+import { afterNextRender, Injector, Directive, ElementRef, inject, OnDestroy } from '@angular/core';
 
 @Directive({
   selector: '[animatedPopover]',
@@ -7,6 +7,8 @@ import { Directive, ElementRef, inject, OnDestroy } from '@angular/core';
 })
 export class AnimatedPopover implements OnDestroy {
   private readonly panel = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+  private resize?: Animation;
   private animation?: Animation;
   private trigger?: HTMLButtonElement;
 
@@ -21,6 +23,22 @@ export class AnimatedPopover implements OnDestroy {
     const reopening = this.panel.matches(':popover-open');
     if (!reopening) this.panel.showPopover({ source: trigger });
     this.fade(reopening ? getComputedStyle(this.panel).opacity : '0', 1);
+  }
+
+  switchContent(trigger: HTMLButtonElement): void {
+    this.trigger = trigger;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const from = this.panel.getBoundingClientRect().height;
+    this.resize?.cancel();
+    afterNextRender(() => {
+      if (this.trigger !== trigger || this.panel.inert) return;
+      const to = this.panel.getBoundingClientRect().height;
+      this.resize = this.panel.animate(
+        [{ height: from + 'px', overflow: 'clip' }, { height: to + 'px', overflow: 'clip' }],
+        { duration: 180, easing: 'ease-out' },
+      );
+    }, { injector: this.injector });
   }
 
   close(restoreFocus = false): void {
@@ -56,6 +74,7 @@ export class AnimatedPopover implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.resize?.cancel();
     this.animation?.cancel();
     this.animation = undefined;
   }
