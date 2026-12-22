@@ -1,5 +1,6 @@
 /*** You can add global styles to this file, and also import other style files *******/
 
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..800&family=Noto+Sans+Lisu:wght@400..700&display=swap');
 @import 'tailwindcss';
 @import 'lenis/dist/lenis.css';
 
@@ -126,8 +127,8 @@ body {
 
   /***************************** Font variables ********************************/
 
-  --font-sans: 'Noto Sans Lisu Variable', sans-serif;
-  --font-eb-garamond: 'EB Garamond Variable', serif;
+  --font-sans: 'Noto Sans Lisu', sans-serif;
+  --font-eb-garamond: 'EB Garamond', serif;
 
 
   /*************************** Theme-aware colors ******************************/
@@ -144,6 +145,7 @@ body {
   --color-light-gray: #909090;
   --color-blue-trust: #007BFF;
   --color-blue-indigo: #009FD9;
+  --color-blue-accent: #0060DF;
 
 
   /***************************** Color palettes ********************************/
@@ -161,6 +163,10 @@ body {
   --color-gray-dark-4: #2B2B2B;
   --color-off-black: #191919;
   --color-black: #000;
+
+
+  --color-navy: #101f30;
+  --color-navy-dark: #101318;
 
 
   --color-brown-light-5: #F9EEEC;
