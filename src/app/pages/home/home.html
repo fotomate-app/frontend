@@ -1,27 +1,27 @@
 <header class="hero">
   <div class="hero-content">
-    <h1 class="motto no-select">The right photographer <br> for every moment.</h1>
+    <h1 class="motto">The right photographer <br> for every moment.</h1>
     <search-engine/>
     <button fButton routerLink="/explore">Explore</button>
   </div>
   <div class="hero-collage">
     <div class="top-left">
-      <img [ngSrc]="'https://images.pexels.com/photos/10339372/pexels-photo-10339372.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200'" alt=""
+      <img draggable="false" [ngSrc]="'https://images.pexels.com/photos/10339372/pexels-photo-10339372.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200'" alt=""
            [fill]="true" [priority]="true"
       />
     </div>
     <div class="bottom-left">
-      <img [ngSrc]="'https://images.pexels.com/photos/10679202/pexels-photo-10679202.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200'" alt=""
+      <img draggable="false" [ngSrc]="'https://images.pexels.com/photos/10679202/pexels-photo-10679202.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200'" alt=""
            [fill]="true" [priority]="true"
       />
     </div>
     <div class="top-right">
-      <img [ngSrc]="'https://images.pexels.com/photos/37017491/pexels-photo-37017491.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200'" alt=""
+      <img draggable="false" [ngSrc]="'https://images.pexels.com/photos/37017491/pexels-photo-37017491.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200'" alt=""
            [fill]="true" [priority]="true"
       />
     </div>
     <div class="bottom-right">
-      <img [ngSrc]="'https://images.pexels.com/photos/20030844/pexels-photo-20030844.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200'" alt=""
+      <img draggable="false" [ngSrc]="'https://images.pexels.com/photos/20030844/pexels-photo-20030844.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200'" alt=""
            [fill]="true" [priority]="true"
       />
     </div>
@@ -38,13 +38,13 @@
         @for (photo of galleryPhotos; track photo.src) {
           <picture class="gallery-item">
             <source [attr.srcset]="photo.srcset" [attr.sizes]="photo.sizes" />
-            <img [ngSrc]="photo.src" alt="" decoding="async" [fill]="true"
-                 [disableOptimizedSrcset]="true" />
+            <img draggable="false" [ngSrc]="photo.src" alt="" decoding="async" [fill]="true"
+                 [disableOptimizedSrcset]="true"/>
           </picture>
         }
       </div>
     </div>
-    <h2 class="placeholder-content">Still cooking. <br> More drops soon.</h2>
+    <h2 class="placeholder-content">Stay ready. <br> More drops soon.</h2>
   </section>
 </main>
 

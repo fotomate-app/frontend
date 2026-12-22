@@ -7,24 +7,15 @@ import { noop } from 'rxjs';
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
 
 export function animateHero(): void {
-  const split = SplitText.create('.hero .motto', { type: 'words' });
+  const split = SplitText.create('.hero .motto', { type: 'words', mask: 'words' });
 
-  gsap
-    .timeline()
-    .from(split.words, {
-      x: 100,
-      opacity: 0,
-      duration: 1,
-      ease: 'sine.out',
-      stagger: 0.2,
+  gsap.from(split.words, {
+      yPercent: 100,
+      duration: .5,
+      ease: 'power3.out',
+      stagger: 0.05,
       onComplete: () => split.revert(),
     })
-    .fromTo(
-      '.hero .hero-collage img',
-      { scale: 0.8, opacity: 0 },
-      { scale: 1, opacity: 1, duration: 2, stagger: 0.2 },
-      0,
-    );
 }
 
 export function animateGallery(host: HTMLElement): (() => void) {
@@ -56,8 +47,8 @@ export function animateGallery(host: HTMLElement): (() => void) {
         animation: flip,
         trigger: gallery,
         start: 'center center',
-        end: '+=100%',
-        scrub: .5,
+        end: '+=60%',
+        scrub: 2,
         pin: wrapper,
       });
 
