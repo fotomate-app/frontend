@@ -1,5 +1,5 @@
 import { Service } from '@angular/core';
-import { BehaviorSubject, map, Observable, tap, timer } from 'rxjs';
+import { BehaviorSubject, Observable, of, tap } from 'rxjs';
 import { mockPhotographers } from './photographers.mock';
 
 export interface PhotoPreview {
@@ -35,8 +35,7 @@ export class PhotographerService {
   readonly photographers$ = this.photographersSubject.asObservable();
 
   getExplorePhotographers(): Observable<PhotographerExplore[]> {
-    return timer(400).pipe(
-      map(() => structuredClone(mockPhotographers)),
+    return of(structuredClone(mockPhotographers)).pipe(
       tap((photographers) => this.photographersSubject.next(photographers)),
     );
   }
