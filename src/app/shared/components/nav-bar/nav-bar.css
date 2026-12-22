@@ -185,21 +185,8 @@ button[popovertarget] > svg {
   --size: 2.25rem;
 }
 
-.regional-preferences {
-  display: grid;
-  grid-template-columns: 1fr 1px 1fr;
-  align-items: center;
-  justify-items: center;
-  gap: .625rem;
-  width: max-content;
-}
-
-.regional-preferences::before {
-  content: '';
-  grid-area: 1 / 2;
-  width: 1px;
-  height: 1.125rem;
-  background-color: color-mix(in srgb, currentColor 32%, transparent);
+.regional-preferences svg {
+  --icon-size: 2.25rem;
 }
 
 

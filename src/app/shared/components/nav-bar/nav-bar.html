@@ -42,7 +42,7 @@
           <p>For pros</p>
         </a>
         <a class="link">
-          <svg icon="resources"></svg>
+          <svg icon="book"></svg>
           <p>Resources</p>
         </a>
         <a class="link">
@@ -58,11 +58,7 @@
           (activeChange)="toggleTheme()"
         />
         <span class="regional-preferences">
-          <img class="flag" [ngSrc]="'flags/' + locale().flag + '.svg'"
-               width="24" height="24" [alt]="locale().label">
-          <span class="currency-symbol" role="img" [attr.aria-label]="currency()">
-            {{ currencySymbol() ?? currency() }}
-          </span>
+          <svg icon="translate"/>
         </span>
         <span class="accessibility" role="img" aria-label="Accessibility">
           <svg icon="accessibility"></svg>
