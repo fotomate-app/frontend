@@ -2,8 +2,6 @@
 
 @import 'tailwindcss';
 @import 'lenis/dist/lenis.css';
-@import '@fontsource-variable/noto-sans-lisu';
-@import '@fontsource-variable/eb-garamond';
 
 * {
   box-sizing: border-box;
