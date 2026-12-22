@@ -1,8 +1,8 @@
 :host {
   display: block;
 
-  --base-p-x: max(1rem, 5%);
-  --width: calc(min(105rem, 100%) - 2 * var(--base-p-x));
+  --explore-p-x: max(1rem, 5%);
+  --width: calc(min(105rem, 100%) - 2 * var(--explore-p-x));
 
   max-width: var(--page-max-width);
   margin-inline: auto;
@@ -13,7 +13,6 @@
   overflow: clip;
 
   color: var(--color-surface);
-  font-size: var(--text-base);
   line-height: 1.5;
 }
 
@@ -67,7 +66,7 @@ search-engine {
   width: 100%;
   max-width: 30rem;
 
-  font-size: var(--fluid-text-base);
+  font-size: var(--text-ui);
 }
 
 .hero-collage {
@@ -233,7 +232,7 @@ section.immersion {
   display: grid;
   place-items: center;
   min-height: 100vh;
-  padding-inline: var(--base-p-x);
+  padding-inline: var(--explore-p-x);
   text-align: center;
   font-weight: 700;
 }
