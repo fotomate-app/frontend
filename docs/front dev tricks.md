@@ -154,3 +154,51 @@ Le changement a corrigé le rendu observé. La cause exacte de l’ancien probl�
 1. Désactiver le cache dans les outils de développement et recharger la page.
 2. Dans l’onglet Réseau, filtrer sur les polices et vérifier que les fichiers demandés sur `fonts.gstatic.com` se chargent correctement.
 3. Inspecter un texte de chaque famille et vérifier la police réellement utilisée dans le panneau des polices rendues. Inclure des caractères accentués dans le test. La valeur CSS de `font-family` indique seulement les familles demandées.
+
+## 6. Afficher un avatar rond sans avertissement NG02952
+
+Sur [Explore](../src/app/pages/explore/explore.ts), les deux avatars existent dans le DOM. Selon la largeur de la fenêtre, `display: none` masque l’un des deux. En mode `fill`, Angular peut alors mesurer une hauteur nulle, même si le conteneur utilise `position: relative`.
+
+Sans `fill`, `NgOptimizedImage` vérifie les proportions déclarées dans le HTML et celles de l’élément rendu. La photo actuelle mesure 150 × 100 px. Avec `object-fit: cover`, une balise `img` carrée déclenche encore NG02952, même si la photo semble bien cadrée.
+
+### 6.1 Recadrer la photo dans le conteneur
+
+Déclarer les dimensions de la source dans [explore-card.html](../src/app/shared/components/explore-card/explore-card.html). Le nom du profil figure déjà à côté de la photo, d’où le texte alternatif vide.
+
+```html
+<span class="avatar">
+  <img [ngSrc]="profileData().avatarURL" alt="" width="150" height="100" />
+</span>
+```
+
+Dans [explore-card.css](../src/app/shared/components/explore-card/explore-card.css), centrer la photo et masquer ce qui dépasse du cercle. La largeur automatique conserve les proportions. Les règles `flex: none` et `max-width: none` empêchent la photo de rétrécir à la largeur du conteneur.
+
+```css
+.avatar {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+}
+
+.avatar img {
+  flex: none;
+  width: auto;
+  max-width: none;
+  height: 100%;
+}
+```
+
+[profile-card.css](../src/app/shared/components/profile-card/profile-card.css) applique le même principe à `.img-wrapper` avec un diamètre de 3,75 rem. Ce réglage convient aux photos au format paysage. Pour une photo verticale, adapter les attributs aux dimensions de la source, fixer la largeur à 100 %, laisser la hauteur automatique et centrer verticalement avec `align-items: center`.
+
+### 6.2 Vérifier dans Chrome
+
+Recharger `/explore` en mode développement à chaque largeur et vérifier que la console ne signale aucun NG02952. Avec une taille de police racine de 16 px, les dimensions mesurées dans Chrome sont les suivantes.
+
+| Largeur de fenêtre | Image visible avant recadrage | Diamètre du cercle |
+| --- | --- | --- |
+| 800 px | 72 × 48 px | 48 px |
+| 1 440 px | 90 × 60 px | 60 px |
