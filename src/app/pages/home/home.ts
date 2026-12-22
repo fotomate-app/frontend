@@ -14,7 +14,7 @@ import { HomeNavBar } from './home-nav-bar';
 import { animateHero, animateGallery } from './home-animations';
 import { Icon } from '../../shared/components/icon/icon';
 
-function galleryPhoto(path: string, center = false) {
+function image(path: string, center = false) {
   const url = `https://images.pexels.com/photos/${path}?auto=compress&cs=tinysrgb&w=`;
   const widths = center ? [640, 800, 960, 1200] : [640, 800, 960];
 
@@ -37,13 +37,13 @@ export class Home {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly galleryPhotos = [
-    galleryPhoto('32603009/pexels-photo-32603009.jpeg'),
-    galleryPhoto('11808132/pexels-photo-11808132.png'),
-    galleryPhoto('6542060/pexels-photo-6542060.jpeg'),
-    galleryPhoto('7424224/pexels-photo-7424224.jpeg', true),
-    galleryPhoto('26976587/pexels-photo-26976587.jpeg'),
-    galleryPhoto('20788959/pexels-photo-20788959.jpeg'),
-    galleryPhoto('4996857/pexels-photo-4996857.jpeg'),
+    image('32603009/pexels-photo-32603009.jpeg'),
+    image('11808132/pexels-photo-11808132.png'),
+    image('6542060/pexels-photo-6542060.jpeg'),
+    image('12286955/pexels-photo-12286955.jpeg', true),
+    image('26976587/pexels-photo-26976587.jpeg'),
+    image('20788959/pexels-photo-20788959.jpeg'),
+    image('4996857/pexels-photo-4996857.jpeg'),
   ];
 
   constructor() {
