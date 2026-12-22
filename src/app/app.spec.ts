@@ -24,6 +24,22 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
+  it('removes the backdrop when the navigation popover closes', async () => {
+    const fixture = TestBed.createComponent(App);
+    const host = fixture.nativeElement as HTMLElement;
+    const state = fixture.componentInstance.navBarState;
+    await fixture.whenStable();
+    expect(host.querySelector('.popover-backdrop')).toBeNull();
+
+    state.update(value => ({ ...value, hasOpenPopover: true }));
+    await fixture.whenStable();
+    expect(host.querySelectorAll('.popover-backdrop')).toHaveLength(1);
+
+    state.update(value => ({ ...value, hasOpenPopover: false }));
+    await fixture.whenStable();
+    expect(host.querySelector('.popover-backdrop')).toBeNull();
+  });
+
   it('should mount PhotoStack when navigating to Explore', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

@@ -1,3 +1,8 @@
 <nav-bar [(state)]="navBarState" />
 
+@if (navBarState().hasOpenPopover) {
+  <div class="popover-backdrop" aria-hidden="true"
+       animate.enter="backdrop-enter" animate.leave="backdrop-leave"></div>
+}
+
 <router-outlet [routerOutletData]="{ navBarState }" />

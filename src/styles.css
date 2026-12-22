@@ -18,6 +18,10 @@ html:has(photo-stack:hover) {
   overscroll-behavior-x: none;
 }
 
+:root {
+  --popover-backdrop-filter: brightness(40%) saturate(50%) grayscale(70%);
+}
+
 body {
   --page-min-width: 320px;
   --page-max-width: 2560px;
