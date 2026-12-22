@@ -3,6 +3,7 @@
 @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..800&family=Noto+Sans+Lisu:wght@400..700&display=swap');
 @import 'tailwindcss';
 @import 'lenis/dist/lenis.css';
+@import './app/shared/directives/button.directive.css' layer(components);
 
 * {
   box-sizing: border-box;
