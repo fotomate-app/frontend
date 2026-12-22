@@ -1,3 +1,5 @@
+import { filter, firstValueFrom } from 'rxjs';
+import { PhotographerService } from './webservices/photographer-service';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
@@ -47,6 +49,9 @@ describe('App', () => {
     expect(compiled.querySelector('photo-stack')).toBeNull();
 
     await TestBed.inject(Router).navigateByUrl('/explore');
+    await firstValueFrom(TestBed.inject(PhotographerService).photographers$.pipe(
+      filter(photographers => photographers.length > 0),
+    ));
     await fixture.whenStable();
     expect(compiled.querySelector('photo-stack img')).not.toBeNull();
   });
