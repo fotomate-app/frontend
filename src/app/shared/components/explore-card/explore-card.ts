@@ -4,6 +4,7 @@ import { PhotoStack } from '../photo-stack/photo-stack';
 import { ProfileCard } from '../profile-card/profile-card';
 import { ButtonDirective } from '../../directives/button.directive';
 import { Icon } from '../icon/icon';
+import { PhotographerExplore } from '../../../webservices/photographer-service';
 
 @Component({
   imports: [Icon, NgOptimizedImage, PhotoStack, ProfileCard, ButtonDirective],
@@ -12,15 +13,7 @@ import { Icon } from '../icon/icon';
   templateUrl: './explore-card.html',
 })
 export class ExploreCard {
-  photoURLs = input.required<string[]>();
+  data = input.required<PhotographerExplore>()
   currentCardIndex = input<number>(0);
-  profileData = input.required<ProfileData>();
-}
 
-export interface ProfileData {
-  verified: boolean
-  location: string
-  avatarURL: string
-  name: string
-  bio: string
 }

@@ -1,20 +1,32 @@
-import { afterNextRender, Component, inject } from '@angular/core';
-import { ExploreCard, ProfileData } from '../../shared/components/explore-card/explore-card';
+import { WheelTrace } from '../../shared/directives/wheel-trace';
+import { WheelPanel } from './wheel-panel';
+import { afterNextRender, Component, inject, isDevMode } from '@angular/core';
+import { ExploreCard } from '../../shared/components/explore-card/explore-card';
 import { ButtonDirective } from '../../shared/directives/button.directive';
 import { defaultState, injectNavBarState } from '../../shared/components/nav-bar/nav-bar';
 import { Icon } from '../../shared/components/icon/icon';
+import { PhotographerService } from '../../webservices/photographer-service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
-  imports: [Icon, ExploreCard, ButtonDirective],
+  providers: [WheelTrace],
+  imports: [WheelPanel, Icon, ExploreCard, ButtonDirective],
   selector: 'app-explore',
   styleUrl: './explore.css',
   templateUrl: './explore.html',
 })
 export class Explore {
+  protected readonly trace = inject(WheelTrace);
   private readonly navBarState = injectNavBarState();
+  private readonly photographerService = inject(PhotographerService);
+
+  readonly photographers = toSignal(this.photographerService.photographers$, { requireSync: true });
 
   constructor() {
     afterNextRender(() => {
+      if (isDevMode()) {
+        this.trace.enabled.set(new URLSearchParams(location.search).has('wheelDebug'));
+      }
       this.navBarState.set({
         ...defaultState,
         position: 'fixed',
@@ -22,20 +34,7 @@ export class Explore {
         backgroundColor: '',
       });
     });
+
+    this.photographerService.getExplorePhotographers().subscribe();
   }
-
-  data: ProfileData = {
-    verified: true,
-    avatarURL:
-      'https://images.pexels.com/photos/14817520/pexels-photo-14817520.jpeg?auto=compress&cs=tinysrgb&w=150',
-    name: 'Anthony Richardson',
-    location: 'Paris, France',
-    bio: 'I help you celebrate your precious moments with a unique signature.\n\nFeel free to dive into my portfolio.',
-  };
-
-  photoURLs = [
-    'https://images.pexels.com/photos/31261862/pexels-photo-31261862.jpeg?auto=compress&cs=tinysrgb&w=1200',
-    'https://images.pexels.com/photos/28871475/pexels-photo-28871475.jpeg?auto=compress&cs=tinysrgb&w=1200',
-    'https://images.pexels.com/photos/3754270/pexels-photo-3754270.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  ];
 }

@@ -45,7 +45,7 @@
   font-weight: 600;
 
   svg {
-    fill: var(--color-sky);
+    fill: var(--color-blue);
 
     --icon-size: 1.25rem;
   }

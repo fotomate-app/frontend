@@ -67,3 +67,7 @@ img.animated {
   position: absolute;
   inset: 0;
 }
+
+:host(.no-transitions) {
+  --snap-duration: 0ms;
+}
