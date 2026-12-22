@@ -57,7 +57,7 @@ export function animateGallery(host: HTMLElement): (() => void) {
         trigger: gallery,
         start: 'center center',
         end: '+=100%',
-        scrub: 2,
+        scrub: .5,
         pin: wrapper,
       });
 
