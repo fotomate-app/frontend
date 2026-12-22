@@ -2,9 +2,17 @@
   display: flex;
   align-items: center;
 
-  @media (width >= 64rem) {
+  @media (width >= 80rem) {
+    --min-card-height: 600px;
+    --photo-stack-width: 0.58;
+    --photo-stack-aspect-ratio: 2/3;
+    --card-height: max(var(--min-card-height), var(--available-height));
+
     display: grid;
-    grid-template-columns: 2fr 4fr auto;
+    grid-template-columns: minmax(0, 0.464fr) minmax(0, 1fr) auto;
+    /* 0.464 ==> 0.8 × --photo-stack-width */
+
+    min-height: var(--min-card-height);
     gap: 24px;
   }
 }
@@ -12,38 +20,62 @@
 
 
 profile-card {
-  display: none;
+  @media (width < 80rem) {
+    display: none;
+  }
 
-  @media (width >= 64rem) {
-    display: block;
+  @media (width >= 80rem) {
     justify-self: center;
-
-    width: 100%;
-    max-width: 24rem;
+    max-width: calc(var(--card-height) * 2 / 3 * 0.8);
   }
 }
 
 
 .content {
+  --controls-gap: 1.5rem;
+
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--controls-gap);
 
   width: 100%;
+
+  @media (width < 80rem) {
+    --footer-height: 2.5rem;
+
+    position: relative;
+    anchor-scope: --photo;
+
+    container-type: inline-size;
+    justify-content: center;
+
+    min-height: 480px;
+    max-height: var(--available-height);
+    padding-bottom: calc(var(--controls-gap) + var(--footer-height));
+  }
+
+  @media (width < 80rem) and (height < 30rem) {
+    --controls-gap: 0.5rem;
+  }
+
+  @media (width >= 80rem) {
+    justify-self: center;
+    max-width: calc(var(--card-height) * var(--photo-stack-aspect-ratio) / var(--photo-stack-width));
+  }
 }
 
 .header,
 .footer {
   display: flex;
 
-  @media (width >= 64rem) {
+  @media (width >= 80rem) {
     display: none;
   }
 }
 
 .header > svg,
 .footer > a {
-  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: scale 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @media (hover: hover) {
@@ -55,6 +87,7 @@ profile-card {
 }
 
 .header {
+  flex: none;
   justify-content: space-between;
   align-items: center;
 }
@@ -101,18 +134,48 @@ svg {
   --icon-size: 1.75rem;
 }
 
-.footer {
-  justify-content: space-evenly;
+photo-stack {
+  @media (width < 80rem) {
+    --stack-share: 0.74;
 
-  font-weight: 600;
+    anchor-name: --photo;
+
+    /* Center the full stack, including the tilted preview on the right. */
+    left: 50%;
+    translate: calc(-50% / var(--stack-share));
+
+    /* Start at 74% width in 2:3, then shrink to fit between the controls. */
+    flex: 0 1 calc(100cqw * var(--stack-share) * 3 / 2);
+    align-self: flex-start;
+
+    width: auto;
+    min-height: 6rem;
+  }
 }
 
-.folio-button {
+.footer {
+  position: absolute;
+  bottom: 0;
+  left: anchor(--photo left);
+
+  align-items: center;
+  gap: 1rem;
+
+  height: var(--footer-height);
+
+  font-weight: 600;
+
+  svg {
+    --icon-size: 1.5rem;
+  }
+}
+
+.folio-btn {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 
-  padding-left: 0.5rem;
+  padding-left: 1rem;
   padding-right: 1rem;
 
   svg {
@@ -130,7 +193,7 @@ svg {
   font-weight: 600;
   cursor: pointer;
 
-  @media (width >= 64rem) {
+  @media (width >= 80rem) {
     display: flex;
   }
 

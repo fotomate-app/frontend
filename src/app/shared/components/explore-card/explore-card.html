@@ -11,19 +11,19 @@
         <p class="location">{{ profileData().location }}</p>
       </span>
     </div>
-    <svg icon="bookmarkStroke"></svg>
+
   </div>
   <photo-stack
     [currentCardIndex]="currentCardIndex()"
     [photoURLs]="photoURLs()"
-    [showPrevious]="showPrevious()"
   />
   <div class="footer">
-    <a fButton>Pricing</a>
-    <a class="folio-button" fButton [outline]="true">
-      <svg icon="arrowCircleStroke"></svg>
-      Portfolio
-    </a>
+<!--    <svg icon="bookmarkStroke"></svg>-->
+      <button class="folio-btn" fButton>Pricing</button>
+      <button class="folio-btn" fButton [outline]="true">
+        Portfolio
+        <svg icon="arrow-sharp"></svg>
+      </button>
   </div>
 </div>
 

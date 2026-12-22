@@ -1,4 +1,4 @@
-.wrapper {
+:host {
   position: relative;
 
   display: flex;
@@ -39,7 +39,7 @@
       font-weight: 600;
 
       .location {
-        color: var(--color-smoke);
+        color: var(--color-muted);
       }
     }
   }

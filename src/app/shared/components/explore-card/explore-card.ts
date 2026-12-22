@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { PhotoStack } from '../photo-stack/photo-stack';
 import { ProfileCard } from '../profile-card/profile-card';
@@ -12,18 +12,6 @@ import { Icon } from '../icon/icon';
   templateUrl: './explore-card.html',
 })
 export class ExploreCard {
-  protected readonly showPrevious = signal(true);
-
-  constructor() {
-    const desktop = globalThis.matchMedia?.('(width >= 64rem)');
-    if (!desktop) return;
-
-    const syncLayout = () => this.showPrevious.set(desktop.matches);
-    syncLayout();
-    desktop.addEventListener('change', syncLayout);
-    inject(DestroyRef).onDestroy(() => desktop.removeEventListener('change', syncLayout));
-  }
-
   photoURLs = input.required<string[]>();
   currentCardIndex = input<number>(0);
   profileData = input.required<ProfileData>();
