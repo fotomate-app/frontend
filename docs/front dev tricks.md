@@ -149,9 +149,28 @@ Avec cet import, Angular récupère la feuille Google Fonts pendant la compilati
 
 Le changement a corrigé le rendu observé. La cause exacte de l’ancien problème reste à confirmer. Les noms avec le suffixe `Variable` correspondaient bien aux anciennes déclarations locales et celles-ci utilisaient déjà `font-display: swap`. Cette option permet d’afficher une police de secours pendant le chargement, puis de la remplacer dès que la police demandée est disponible.
 
-### 5.2 Vérifier le rendu
+### 5.2 Éviter le changement de police au premier affichage dans Safari
 
-1. Désactiver le cache dans les outils de développement et recharger la page.
+Dans Safari, le texte changeait brièvement de police sur Vercel. Le problème se reproduisait aussi en local avec la compilation de production, mais pas avec `ng serve`.
+
+Avec `inlineCritical` activé, le HTML prérendu de l’accueil et d’Explore contenait les noms des polices. Les dix règles `@font-face` restaient dans la feuille globale, chargée en différé avec `media="print"` puis appliquée à l’écran. Safari pouvait donc afficher le texte avec une police de secours avant même de découvrir les fichiers WOFF2.
+
+Dans [angular.json](../angular.json), la configuration de production fixe `optimization.styles.inlineCritical` à `false`. Le navigateur attend désormais la feuille globale avant le premier rendu. Le changement de police a disparu lors du test dans Safari. La minification du CSS et les optimisations des scripts et des polices restent actives.
+
+En contrepartie, le téléchargement du CSS peut retarder le premier affichage. Les fichiers WOFF2 se chargent toujours séparément et `font-display: swap` autorise encore un changement de police si leur téléchargement est lent.
+
+### 5.3 Vérifier le rendu en production
+
+Pour reproduire en local la compilation utilisée sur Vercel, lancer les commandes suivantes à la racine du projet.
+
+```bash
+npm run build -- --output-mode=static
+npx serve dist/fotomate/browser
+```
+
+Dans `dist/fotomate/browser/index.html` et `dist/fotomate/browser/explore/index.html`, vérifier que le lien vers `styles-….css` utilise `rel="stylesheet"` sans `media="print"`.
+
+1. Ouvrir l’adresse indiquée par `serve` dans Safari et désactiver le cache dans l’inspecteur web. Recharger directement `/` puis `/explore` et vérifier que le texte garde la même police dès le premier affichage.
 2. Dans l’onglet Réseau, filtrer sur les polices et vérifier que les fichiers demandés sur `fonts.gstatic.com` se chargent correctement.
 3. Inspecter un texte de chaque famille et vérifier la police réellement utilisée dans le panneau des polices rendues. Inclure des caractères accentués dans le test. La valeur CSS de `font-family` indique seulement les familles demandées.
 
