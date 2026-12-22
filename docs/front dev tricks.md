@@ -51,3 +51,75 @@ input.focus({ preventScroll: true });
 ```
 
 **Sur iPhone**, cette option s’applique uniquement à cet appel. Elle ne désactive pas le défilement lors d’un appui direct sur le champ. Safari peut aussi déplacer la zone visible à l’ouverture du clavier virtuel. Vérifier sur l’appareil que le champ et le curseur restent visibles une fois le clavier ouvert.
+
+## 4. Garder le fond du popover stable pendant un changement de thème sur Safari
+
+Sur Safari, quand on changeait de thème depuis le menu des raccourcis, la page derrière le popover s’éclaircissait ou s’assombrissait par à-coups. **Le filtre doit rester constant pendant que la page change de thème.** On anime son intensité uniquement à l’ouverture et à la fermeture du menu.
+
+### 4.1 Comment fonctionne une View Transition
+
+Dans [ThemeService](../src/app/services/theme-service.ts), le changement de thème tient dans cet appel.
+
+```ts
+this.document.startViewTransition(() => this.switchTheme());
+```
+
+1. Le navigateur capture l’état visible de la page avant le changement.
+2. Il exécute la fonction passée à `startViewTransition`. Ici, `switchTheme()` met à jour le thème et l’attribut `data-theme` de la racine du document.
+3. Le navigateur crée une couche temporaire au-dessus de la page. Par défaut, il réalise un fondu entre l’image figée de l’ancien état et la vue en direct du nouvel état.
+4. À la fin de l’animation, il retire cette couche. La page affiche déjà le nouveau thème.
+
+Si l’API est indisponible ou si l’utilisateur préfère réduire les animations, le service appelle directement `switchTheme()`.
+
+Par défaut, la page forme un groupe nommé `root`. Donner un `view-transition-name` à un élément permet au navigateur de le traiter séparément. Chaque nom doit être unique parmi les éléments visibles au moment de chaque capture. Voici les pseudo-éléments créés pour le voile qui assombrit la page.
+
+```text
+::view-transition
+└── ::view-transition-group(popover-backdrop)
+    └── ::view-transition-image-pair(popover-backdrop)
+        ├── ::view-transition-old(popover-backdrop)
+        └── ::view-transition-new(popover-backdrop)
+```
+
+Le groupe contrôle la position et les dimensions de l’élément. La paire contient les deux vues qui participent au fondu. Cette distinction permet de garder le groupe visible tout en masquant ses deux vues. Voir [le guide MDN sur les View Transitions](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using).
+
+### 4.2 Appliquer le filtre une seule fois
+
+Dans [app.css](../src/app/app.css), le voile possède son propre nom et utilise un filtre partagé.
+
+```css
+.popover-backdrop {
+  view-transition-name: popover-backdrop;
+  backdrop-filter: var(--popover-backdrop-filter);
+}
+```
+
+Le nom seul laissait encore un à-coup sur Safari. Le filtre dépend des pixels visibles derrière le voile, qui changent déjà pendant le fondu de la page. Dans [styles.css](../src/styles.css), on applique donc le filtre directement au groupe pendant toute la transition.
+
+```css
+:root {
+  --popover-backdrop-filter: brightness(40%) saturate(50%) grayscale(70%);
+}
+
+::view-transition-group(popover-backdrop) {
+  animation: none;
+  backdrop-filter: var(--popover-backdrop-filter);
+  pointer-events: none;
+}
+
+::view-transition-image-pair(popover-backdrop) {
+  display: none;
+}
+```
+
+- `animation: none` maintient le groupe en place. Les vues de la page continuent leur fondu de 150 ms.
+- `display: none` masque uniquement la paire. Masquer le groupe supprimerait aussi le filtre qu’il porte.
+- La variable partagée garantit le même rendu quand le groupe temporaire prend le relais du voile, puis disparaît. Pour ajuster l’effet, modifier cette variable dans `:root`.
+
+La [barre de navigation](../src/app/shared/components/nav-bar/nav-bar.css) et le popover ont aussi leurs propres groupes (`open-nav` ou `glass-nav` pour la barre, `nav-popover` pour le menu). Ils restent ainsi au-dessus du voile pendant le changement de thème.
+
+### 4.3 Vérifier sur Safari
+
+1. Sur Explore, ouvrir le menu des raccourcis au-dessus d’une photo colorée.
+2. Alterner entre les thèmes clair et sombre en gardant le menu ouvert. Observer la photo pendant le fondu et juste après. Elle doit rester assombrie et désaturée, sans flash. Le flou du menu doit rester visible.
+3. Répéter avec la barre minimale sur l’accueil. Fermer le menu et vérifier que la photo retrouve progressivement ses couleurs et sa luminosité.

@@ -12,6 +12,10 @@
 }
 
 :host:has(button[popovertarget][aria-expanded='true']) {
+  &:not([data-nav-appearance='glass']) {
+    view-transition-name: open-nav;
+  }
+
   :is(.nav-brand, .active-route-label, button[popovertarget]) {
     color: var(--color-white);
   }
@@ -57,6 +61,7 @@
 }
 
 :host([data-nav-appearance='glass']) {
+  view-transition-name: glass-nav;
   backdrop-filter: blur(24px);
 }
 
@@ -127,6 +132,10 @@ button[popovertarget] > svg {
   margin-bottom: 2rem;
 }
 
+
+.popover:popover-open {
+  view-transition-name: nav-popover;
+}
 
 .panel-content:not([hidden]) {
   display: flex;
