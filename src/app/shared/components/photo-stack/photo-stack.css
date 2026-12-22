@@ -1,37 +1,41 @@
 :host {
-  display: block;
-  min-width: 0;
-  flex: 1;
-}
+  --snap-duration: 0ms;
 
-.stack {
-  --snap-duration: 300ms;
+  @media (prefers-reduced-motion: no-preference) {
+    --snap-duration: 300ms;
+  }
+
+  display: block;
+  position: relative;
+  container-type: inline-size;
+  flex: none;
+  min-width: 0;
+  width: 58%;
+  aspect-ratio: 2 / 3;
+  margin-inline: auto;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
 
   /* Keep the stack above the sticky options bar until the photos settle. */
   z-index: 0;
   transition: z-index 0s var(--snap-duration);
+}
 
-  &.swiping {
-    z-index: 2;
-    transition-delay: 0s;
+:host(.swiping) {
+  z-index: 2;
+  transition-delay: 0s;
+}
+
+@media (width < 80rem) {
+  :host {
+    width: 74%;
+    margin-left: 0;
   }
 
-  container-type: inline-size;
-  position: relative;
-  margin-inline: auto;
-  aspect-ratio: 2 / 3;
-  width: 55%;
-
-  /* The tilted next photo extends about 37% of a card width to the right. */
-  &.next-only {
-    width: 71%;
-    margin-left: 1.4%;
-    margin-right: auto;
+  img.previous {
+    visibility: hidden;
   }
-
-  touch-action: pan-y;
-  -webkit-user-select: none;
-  user-select: none;
 }
 
 img,
@@ -43,6 +47,14 @@ img,
 img {
   object-fit: cover;
   will-change: transform;
+  -webkit-touch-callout: none;
+}
+
+@media (any-pointer: coarse) {
+  /* Let the stack handle touches without opening the image menu on long press. */
+  img {
+    pointer-events: none;
+  }
 }
 
 img.animated {

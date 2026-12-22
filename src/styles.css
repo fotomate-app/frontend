@@ -13,6 +13,11 @@ html {
   scrollbar-width: none;
 }
 
+/* Keep horizontal trackpad swipes over photos from navigating browser history. */
+html:has(photo-stack:hover) {
+  overscroll-behavior-x: none;
+}
+
 body {
   --page-min-width: 320px;
   --page-max-width: 2560px;
