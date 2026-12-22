@@ -5,14 +5,27 @@
 
 
 
+.popover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  backdrop-filter: var(--popover-backdrop-filter);
+}
 
+@media (prefers-reduced-motion: no-preference) {
+  .backdrop-enter {
+    animation: fade-backdrop 150ms ease-out both;
+  }
 
+  .backdrop-leave {
+    animation: fade-backdrop 150ms ease-out reverse both;
+  }
+}
 
-
-
-
-
-
+@keyframes fade-backdrop {
+  from { backdrop-filter: brightness(100%) saturate(100%) grayscale(0%); }
+}
 
 
 .play-item {

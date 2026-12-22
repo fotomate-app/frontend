@@ -11,6 +11,12 @@
   anchor-name: --popover-anchor;
 }
 
+:host:has(button[popovertarget][aria-expanded='true']) {
+  :is(.nav-brand, .active-route-label, button[popovertarget]) {
+    color: var(--color-white);
+  }
+}
+
 :host([data-nav-type='default']) {
   --max-width: 105rem;
   --p-x: max(var(--explore-p-x), (100% - var(--max-width)) / 2);
