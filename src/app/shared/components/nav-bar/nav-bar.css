@@ -11,6 +11,13 @@
   anchor-name: --popover-anchor;
 }
 
+.nav-brand,
+.active-route-label,
+a {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 :host:has(button[popovertarget][aria-expanded='true']) {
   &:not([data-nav-appearance='glass']) {
     view-transition-name: open-nav;
