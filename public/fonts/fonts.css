@@ -1,0 +1,15 @@
+@font-face {
+  font-family: 'Noto Sans Lisu Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('./noto-sans-lisu.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'EB Garamond Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 800;
+  src: url('./eb-garamond.woff2') format('woff2');
+}

@@ -28,16 +28,6 @@
               {
                 "glob": "**/*",
                 "input": "public"
-              },
-              {
-                "glob": "inter-latin-wght-normal.woff2",
-                "input": "node_modules/@fontsource-variable/inter/files",
-                "output": "fonts"
-              },
-              {
-                "glob": "amarante-latin-400-normal.woff2",
-                "input": "node_modules/@fontsource/amarante/files",
-                "output": "fonts"
               }
             ],
             "styles": ["src/styles.css"],
