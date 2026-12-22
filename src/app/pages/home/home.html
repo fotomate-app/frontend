@@ -37,15 +37,14 @@
       <div class="gallery">
         @for (photo of galleryPhotos; track photo.src) {
           <picture class="gallery-item">
-            <source media="(width < 48rem)" [attr.srcset]="photo.mobileSrcset" [attr.sizes]="photo.sizes" />
-            <source [attr.srcset]="photo.desktopSrcset" [attr.sizes]="photo.sizes" />
-            <img [ngSrc]="photo.src" alt="" [fill]="true"
+            <source [attr.srcset]="photo.srcset" [attr.sizes]="photo.sizes" />
+            <img [ngSrc]="photo.src" alt="" decoding="async" [fill]="true"
                  [disableOptimizedSrcset]="true" />
           </picture>
         }
       </div>
     </div>
-    <h2 class="placeholder-content">Elevate your style</h2>
+    <h2 class="placeholder-content">Still cooking. <br> More drops soon.</h2>
   </section>
 </main>
 

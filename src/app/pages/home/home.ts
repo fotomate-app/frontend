@@ -14,16 +14,14 @@ import { HomeNavBar } from './home-nav-bar';
 import { animateHero, animateGallery } from './home-animations';
 import { Icon } from '../../shared/components/icon/icon';
 
-function galleryPhoto(path: string, sizes = '50vw') {
+function galleryPhoto(path: string, center = false) {
   const url = `https://images.pexels.com/photos/${path}?auto=compress&cs=tinysrgb&w=`;
-  const srcset = (widths: number[]) =>
-    widths.map((width) => `${url}${width} ${width}w`).join(', ');
+  const widths = center ? [640, 800, 960, 1200] : [640, 800, 960];
 
   return {
-    src: `${url}1200`,
-    sizes,
-    mobileSrcset: srcset([240, 320, 480, 640, 800, 960, 1200]),
-    desktopSrcset: srcset([480, 640, 800, 960, 1200, 1440, 1920, 2560]),
+    src: url + (center ? 1200 : 960),
+    sizes: center ? '100vw' : '50vw',
+    srcset: widths.map((width) => `${url}${width} ${width}w`).join(', '),
   };
 }
 
@@ -42,7 +40,7 @@ export class Home {
     galleryPhoto('32603009/pexels-photo-32603009.jpeg'),
     galleryPhoto('11808132/pexels-photo-11808132.png'),
     galleryPhoto('6542060/pexels-photo-6542060.jpeg'),
-    galleryPhoto('7424224/pexels-photo-7424224.jpeg', '100vw'),
+    galleryPhoto('7424224/pexels-photo-7424224.jpeg', true),
     galleryPhoto('26976587/pexels-photo-26976587.jpeg'),
     galleryPhoto('20788959/pexels-photo-20788959.jpeg'),
     galleryPhoto('4996857/pexels-photo-4996857.jpeg'),
