@@ -16,6 +16,16 @@ export class ThemeService {
   }
 
   readonly toggleTheme = () => {
+    const view = this.document.defaultView;
+    if (this.document.startViewTransition && view?.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      this.document.startViewTransition(() => this.switchTheme());
+      return;
+    }
+
+    this.switchTheme();
+  };
+
+  private switchTheme(): void {
     this._active.update(theme => theme === 'light' ? 'dark' : 'light');
     this.applyTheme(this.active());
     try {
@@ -23,7 +33,7 @@ export class ThemeService {
     } catch {
       // Keep the selection for this page when storage is blocked.
     }
-  };
+  }
 
   private applyTheme(theme: Theme): void {
     this.document.documentElement.setAttribute('data-theme', theme);

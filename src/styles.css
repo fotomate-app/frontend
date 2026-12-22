@@ -22,6 +22,34 @@ html:has(photo-stack:hover) {
   --popover-backdrop-filter: brightness(40%) saturate(50%) grayscale(70%);
 }
 
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(open-nav),
+::view-transition-group(glass-nav),
+::view-transition-group(nav-popover) {
+  animation-duration: 150ms;
+  animation-timing-function: ease-in-out;
+}
+
+/* Filter the changing page once, without cross-fading two full-screen backdrops. */
+::view-transition-group(popover-backdrop) {
+  animation: none;
+  backdrop-filter: var(--popover-backdrop-filter);
+  pointer-events: none;
+}
+
+::view-transition-image-pair(popover-backdrop) {
+  display: none;
+}
+
+::view-transition-group(glass-nav) {
+  border-radius: 9999px;
+}
+
+::view-transition-group(nav-popover) {
+  border-radius: 24px;
+}
+
 body {
   --page-min-width: 320px;
   --page-max-width: 2560px;
