@@ -72,7 +72,7 @@ body {
 }
 
 :focus-visible {
-  outline: 4px solid var(--color-indigo-light-5);
+  outline: 4px solid var(--color-blue-light--);
   outline-offset: 16px;
 }
 
@@ -221,17 +221,17 @@ body {
   --color-green-dark-5: #061411;
 
 
-  --color-blue-light-5: #E6F8FF;
-  --color-blue-light-4: #B8ECFF;
-  --color-blue-light-3: #8AE0FF;
-  --color-blue-light-2: #5CD3FF;
-  --color-blue-light-1: #2EC7FF;
-  --color-blue: #00BBFF;
-  --color-blue-dark-1: #009FD9;
-  --color-blue-dark-2: #0078A3;
-  --color-blue-dark-3: #005675;
-  --color-blue-dark-4: #003447;
-  --color-blue-dark-5: #00131A;
+  --color-cyan-light-5: #E6F8FF;
+  --color-cyan-light-4: #B8ECFF;
+  --color-cyan-light-3: #8AE0FF;
+  --color-cyan-light-2: #5CD3FF;
+  --color-cyan-light-1: #2EC7FF;
+  --color-cyan: #00BBFF;
+  --color-cyan-dark-1: #009FD9;
+  --color-cyan-dark-2: #0078A3;
+  --color-cyan-dark-3: #005675;
+  --color-cyan-dark-4: #003447;
+  --color-cyan-dark-5: #00131A;
 
 
   --color-sky-light-5: #E6F6FF;
@@ -247,7 +247,20 @@ body {
   --color-sky-dark-5: #00111A;
 
 
-  --color-indigo-light-5: #007BFF;
+  --color-blue-light-5: #E6F2FF;
+  --color-blue-light-4: #B8DAFF;
+  --color-blue-light-3: #8AC2FF;
+  --color-blue-light-2: #5CABFF;
+  --color-blue-light-1: #2E93FF;
+  --color-blue: #007BFF;
+  --color-blue-dark-1: #0065D1;
+  --color-blue-dark-2: #004FA3;
+  --color-blue-dark-3: #00428A;
+  --color-blue-dark-4: #002247;
+  --color-blue-dark-5: #000C1A;
+
+
+  --color-indigo-light: #126FE5;
   --color-indigo-light-4: #126FE5;
   --color-indigo-light-3: #1A64CC;
   --color-indigo-light-2: #1E58B3;
@@ -258,6 +271,18 @@ body {
   --color-indigo-dark-3: #192441;
   --color-indigo-dark-4: #141A2D;
   --color-indigo-dark-5: #0E101A;
+
+  --color-yellow-light-5: #FFFAE8;
+  --color-yellow-light-4: #FFF0BA;
+  --color-yellow-light-3: #FFE184;
+  --color-yellow-light-2: #FFD150;
+  --color-yellow-light-1: #FFBF24;
+  --color-yellow: #dfae6b;
+  --color-yellow-dark-1: #D99100;
+  --color-yellow-dark-2: #B57605;
+  --color-yellow-dark-3: #885608;
+  --color-yellow-dark-4: #573508;
+  --color-yellow-dark-5: #291804;
 
 
 }
