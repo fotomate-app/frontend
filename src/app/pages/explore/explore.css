@@ -1,45 +1,47 @@
 :host {
   display: block;
 
-  --base-p-x: max(1rem, 5%);
-  --offset: calc(var(--nav-height) + 2rem);
-
-  padding-block-start: var(--nav-height);
   overflow-x: clip;
-  touch-action: pan-y pinch-zoom;
 
-  font-size: .875rem;
+  --explore-p-x: max(1rem, 5%);
+  --options-bar-padding: 2rem;
+  --options-bar-content-height: 2.5rem;
+  --options-bar-height: calc(2 * var(--options-bar-padding) + var(--options-bar-content-height));
+  --card-bottom-space: 2rem;
+
+  @media (width < 80rem) and (height < 30rem) {
+    --options-bar-padding: 0.5rem;
+    --card-bottom-space: 0.5rem;
+  }
+
+  touch-action: pan-y pinch-zoom;
 
   background-color: var(--color-canvas);
 }
 
+
+
 .options-bar {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 1;
 
   display: flex;
   justify-content: space-between;
 
-  padding-inline: max(var(--base-p-x), (100% - 90rem) / 2);
+  padding-inline: max(var(--explore-p-x), (100% - 90rem) / 2);
+  padding-block-start: calc(var(--nav-bar-height) + var(--options-bar-padding));
+  padding-block-end: var(--options-bar-padding);
 
-  padding-block: 2rem;
   background-color: var(--color-canvas);
-
-  /* Cover the seam below the navbar when scrolling in Safari. */
-  box-shadow: 0 -1px 0 var(--color-canvas);
-}
-
-.sticky-options {
-  position: sticky;
-  top: var(--nav-height);
 }
 
 .location {
   display: flex;
   align-items: center;
+  font-size: var(--text-base);
   gap: .5rem;
 
-  font-size: .9375rem;
   font-weight: 600;
 
   svg {
@@ -49,7 +51,8 @@
   }
 }
 
-.filter-button {
+.filters-button {
+  min-height: var(--options-bar-content-height);
   gap: .5rem;
   padding: .5rem 1rem;
 
@@ -69,20 +72,23 @@
 }
 
 
+
 .cards-section {
   isolation: isolate;
-  padding-inline: max(var(--base-p-x), (100% - 90rem) / 2);
-
-  @media (width < 64rem) {
-    padding-inline: max(var(--base-p-x), (100% - 45rem) / 2);
-  }
+  padding-inline: max(var(--explore-p-x), (100% - 90rem) / 2);
 }
 
 .cards-wrapper {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 2.5rem;
+  gap: 4rem 4rem;
 
   padding-block-end: 4rem;
+
+  --available-height: calc(100svh - var(--nav-bar-height) - var(--options-bar-height) - var(--card-bottom-space));
+
+  @media (40rem <= width < 80rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
