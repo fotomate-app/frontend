@@ -123,3 +123,34 @@ La [barre de navigation](../src/app/shared/components/nav-bar/nav-bar.css) et le
 1. Sur Explore, ouvrir le menu des raccourcis au-dessus d’une photo colorée.
 2. Alterner entre les thèmes clair et sombre en gardant le menu ouvert. Observer la photo pendant le fondu et juste après. Elle doit rester assombrie et désaturée, sans flash. Le flou du menu doit rester visible.
 3. Répéter avec la barre minimale sur l’accueil. Fermer le menu et vérifier que la photo retrouve progressivement ses couleurs et sa luminosité.
+
+## 5. Charger Noto Sans Lisu et EB Garamond avec Google Fonts
+
+Dans [styles.css](../src/styles.css), placer l’import Google Fonts avant Tailwind et Lenis. Les règles `@import` doivent précéder les règles de style que ces feuilles peuvent produire.
+
+```css
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..800&family=Noto+Sans+Lisu:wght@400..700&display=swap');
+@import 'tailwindcss';
+@import 'lenis/dist/lenis.css';
+```
+
+Dans le bloc `@theme` existant, reprendre les noms de famille déclarés par Google Fonts, sans le suffixe `Variable`.
+
+```css
+--font-sans: 'Noto Sans Lisu', sans-serif;
+--font-eb-garamond: 'EB Garamond', serif;
+```
+
+### 5.1 Pourquoi le rendu a changé
+
+Auparavant, [index.html](../src/index.html) préchargeait deux fichiers WOFF2 et chargeait séparément [fonts.css](../public/fonts/fonts.css). Le préchargement lance le téléchargement. Seules les règles `@font-face` de la feuille séparée associaient ces fichiers aux noms utilisés par Tailwind. Même si les deux téléchargements réussissaient, une feuille CSS indisponible ou un caractère absent du fichier local pouvait donc entraîner l’utilisation d’une police de secours.
+
+Avec cet import, Angular récupère la feuille Google Fonts pendant la compilation de production et intègre ses règles `@font-face` au CSS global. Pour chaque famille, ces règles indiquent les graisses disponibles et les plages de caractères (`unicode-range`). Le navigateur télécharge depuis `fonts.gstatic.com` les fichiers nécessaires au texte affiché. La compilation doit donc pouvoir joindre `fonts.googleapis.com`.
+
+Le changement a corrigé le rendu observé. La cause exacte de l’ancien problème reste à confirmer. Les noms avec le suffixe `Variable` correspondaient bien aux anciennes déclarations locales et celles-ci utilisaient déjà `font-display: swap`. Cette option permet d’afficher une police de secours pendant le chargement, puis de la remplacer dès que la police demandée est disponible.
+
+### 5.2 Vérifier le rendu
+
+1. Désactiver le cache dans les outils de développement et recharger la page.
+2. Dans l’onglet Réseau, filtrer sur les polices et vérifier que les fichiers demandés sur `fonts.gstatic.com` se chargent correctement.
+3. Inspecter un texte de chaque famille et vérifier la police réellement utilisée dans le panneau des polices rendues. Inclure des caractères accentués dans le test. La valeur CSS de `font-family` indique seulement les familles demandées.
