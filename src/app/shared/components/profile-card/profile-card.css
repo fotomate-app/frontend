@@ -8,7 +8,6 @@
   padding: 24px;
   border-width: 1px;
   border-radius: 24px;
-  user-select: none;
   aspect-ratio: calc(2/3);
   border-color: var(--color-smoke);
   background-color: var(--color-raised);
@@ -92,9 +91,15 @@
       > * {
         transition: scale 200ms cubic-bezier(0.4, 0, 0.2, 1);
 
-        &:hover {
+        &:active {
           scale: 1.05;
-          cursor: pointer;
+        }
+
+        @media (hover: hover) {
+          &:hover {
+            scale: 1.05;
+            cursor: pointer;
+          }
         }
       }
     }

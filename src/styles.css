@@ -61,11 +61,6 @@ body {
   min-inline-size: var(--page-min-width);
   overflow-inline: hidden;
 
-
-  button {
-    user-select: none;
-  }
-
   a:hover, button:hover {
     cursor: pointer;
   }
@@ -73,12 +68,18 @@ body {
 }
 
 :focus-visible {
-  outline: 4px solid var(--color-blue-light--);
+  outline: 4px solid var(--color-blue);
   outline-offset: 16px;
 }
 
-.no-select {
+button,
+img {
+  -webkit-user-select: none;
   user-select: none;
+}
+
+img {
+  -webkit-touch-callout: none;
 }
 
 @theme static {

@@ -1,4 +1,4 @@
-<span class="nav-brand no-select" role="link" aria-label="Fotomate home"
+<span class="nav-brand" role="link" aria-label="Fotomate home"
       [routerLink]="['/']"
 >
   @if (state().type === 'default') {
@@ -9,7 +9,7 @@
 </span>
 <span class="nav-actions">
   @if (state().type === 'default') {
-    <span class="active-route-label no-select">{{ activeRouteName() }}</span>
+    <span class="active-route-label">{{ activeRouteName() }}</span>
   }
   <button aria-label="Shortcuts" #shortcutsTrigger popovertarget="nav-popover"
           [attr.aria-expanded]="activePanel() === 'shortcuts'"
@@ -22,7 +22,7 @@
     <svg icon="userFill"></svg>
   </button>
   <div animatedPopover class="popover" id="nav-popover" [attr.aria-labelledby]="panelContent() + '-title'">
-    <div class="panel-content no-select" [hidden]="panelContent() !== 'shortcuts'">
+    <div class="panel-content" [hidden]="panelContent() !== 'shortcuts'">
       <span id="shortcuts-title" class="title">Quick Menu</span>
       <div class="shortcuts-links">
         <a class="link">
@@ -66,17 +66,17 @@
       </div>
     </div>
     <div class="panel-content" [hidden]="panelContent() !== 'account'">
-      <span id="account-title" class="title no-select">Account</span>
+      <span id="account-title" class="title">Account</span>
       <div class="user-details">
-        <span class="profile-picture no-select">
-          <img src="https://images.pexels.com/photos/39977023/pexels-photo-39977023.jpeg" alt="">
+        <span class="profile-picture">
+          <img draggable="false" src="https://images.pexels.com/photos/39977023/pexels-photo-39977023.jpeg" alt="">
         </span>
         <span class="details">
           <p class="name">Paul Vernier</p>
           <p class="email">paul.vernier&#64;gmail.com</p>
         </span>
       </div>
-      <div class="account-popover-actions no-select">
+      <div class="account-popover-actions">
         <button>Favorites</button>
         <button>Manage my account</button>
         <button class="sign-out">Sign out</button>
