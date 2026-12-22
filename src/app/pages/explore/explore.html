@@ -10,27 +10,16 @@
 </section>
 <section class="cards-section">
   <div class="cards-wrapper">
-    <explore-card
-      [profileData]="data"
-      [photoURLs]="photoURLs"
-    />
-    <explore-card
-      [profileData]="data"
-      [photoURLs]="photoURLs"
-    />
-    <explore-card
-      [profileData]="data"
-      [photoURLs]="photoURLs"
-    />
-    <explore-card
-      [profileData]="data"
-      [photoURLs]="photoURLs"
-    />
-    <explore-card
-      [profileData]="data"
-      [photoURLs]="photoURLs"
-    />
+    @for (photographer of photographers(); track photographer.id) {
+      <explore-card [data]="photographer"/>
+    }
   </div>
-
   <div class="placeholder"></div>
 </section>
+
+
+
+
+@if (trace.enabled()) {
+  <app-wheel-panel />
+}

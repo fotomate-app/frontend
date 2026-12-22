@@ -22,12 +22,13 @@
 
     .img-wrapper {
       position: relative;
+      overflow: hidden;
+      border-radius: 50%;
       width: 3.75rem;
       height: 3.75rem;
       flex-shrink: 0;
 
       img {
-        border-radius: 50%;
         object-fit: cover;
       }
     }
@@ -70,7 +71,7 @@
 
       svg {
         --icon-size: 1.25rem;
-        color: var(--color-indigo-light-5);
+        color: var(--color-blue);
       }
 
       p {

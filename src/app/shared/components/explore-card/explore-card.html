@@ -1,21 +1,21 @@
-<profile-card [data]="profileData()"/>
+<profile-card [data]="data()"/>
 
 <div class="content">
   <div class="header">
     <div class="profile">
       <span class="avatar">
-        <img [ngSrc]="profileData().avatarURL" alt="avatar" [fill]="true" />
+        <img [ngSrc]="data().avatarURL" alt="" fill />
       </span>
       <span class="details">
-        <p>{{ profileData().name }}</p>
-        <p class="location">{{ profileData().location }}</p>
+        <p>{{ data().name }}</p>
+        <p class="location">{{ data().location }}</p>
       </span>
     </div>
 
   </div>
   <photo-stack
     [currentCardIndex]="currentCardIndex()"
-    [photoURLs]="photoURLs()"
+    [photos]="data().featuredPhotos"
   />
   <div class="footer">
 <!--    <svg icon="bookmarkStroke"></svg>-->

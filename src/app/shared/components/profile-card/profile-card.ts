@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { ButtonDirective } from '../../directives/button.directive';
-import { ProfileData } from '../explore-card/explore-card';
+import { PhotographerSummary } from '../../../webservices/photographer-service';
 import { Icon } from '../icon/icon';
 
 @Component({
@@ -11,5 +11,5 @@ import { Icon } from '../icon/icon';
   templateUrl: './profile-card.html',
 })
 export class ProfileCard {
-  data = input.required<ProfileData>();
+  data = input.required<PhotographerSummary>();
 }

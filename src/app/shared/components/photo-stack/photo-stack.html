@@ -1,11 +1,11 @@
-@for (src of photoURLs(); track src; let i = $index) {
+@for (photo of photos(); track photo; let i = $index) {
   @if (isRendered(i)) {
     <img
       [inert]="i !== clampedIndex()"
-      [ngSrc]="src"
+      [ngSrc]="photo.url"
       [fill]="true"
-      [priority]="i < renderWindow"
-      [alt]="src"
+      [priority]="i < renderWindow + 1"
+      [alt]="photo.alt"
       draggable="false"
       [class.previous]="cardOffset(i) === -1"
       [class.animated]="!dragging()"
