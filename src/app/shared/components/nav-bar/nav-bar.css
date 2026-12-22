@@ -1,10 +1,10 @@
 :host {
-  --base-p-x: 1rem;
+  --explore-p-x: 1rem;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: var(--nav-height);
+  height: var(--nav-bar-height);
   z-index: 10;
 
   color: var(--color-surface);
@@ -13,7 +13,7 @@
 
 :host([data-nav-type='default']) {
   --max-width: 105rem;
-  --p-x: max(var(--base-p-x), (100% - var(--max-width)) / 2);
+  --p-x: max(var(--explore-p-x), (100% - var(--max-width)) / 2);
 
   width: 100%;
   min-width: var(--page-min-width);
@@ -41,9 +41,9 @@
   margin-inline: auto;
   inset-block-start: 1rem;
 
-  width: min(100% - var(--base-p-x) * 2, 60rem);
-  min-width: calc(var(--page-min-width) - 2 * var(--base-p-x));
-  padding-inline: var(--base-p-x);
+  width: min(100% - var(--explore-p-x) * 2, 60rem);
+  min-width: calc(var(--page-min-width) - 2 * var(--explore-p-x));
+  padding-inline: var(--explore-p-x);
 
   border-color: #7b7b7b;
   border-width: .0625rem;

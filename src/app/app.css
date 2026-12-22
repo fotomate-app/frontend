@@ -1,6 +1,6 @@
 :host {
-  --nav-height: 3.25rem;
-  --nav-offset: calc(var(--nav-height) + .5rem);
+  --nav-bar-height: 3.25rem;
+  --nav-offset: calc(var(--nav-bar-height) + .5rem);
 }
 
 
