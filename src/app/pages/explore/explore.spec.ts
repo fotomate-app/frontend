@@ -1,46 +1,45 @@
-import { afterEach, vi } from 'vitest';
 import { signal } from '@angular/core';
-import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ROUTER_OUTLET_DATA } from '@angular/router';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import { defaultState } from '../../shared/components/nav-bar/nav-bar';
+import { PhotographerExplore, PhotographerService } from '../../webservices/photographer-service';
+import { mockPhotographers } from '../../webservices/photographers.mock';
 import { Explore } from './explore';
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
-it.each([1, 2, 4, 5])('prioritizes all %i initially visible cards across pagination', async visible => {
-  const bounds = HTMLElement.prototype.getBoundingClientRect;
-  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-    if (!this.matches('explore-card')) return bounds.call(this);
-    const index = Array.from(this.parentElement!.children).indexOf(this);
-    const top = window.innerHeight + (index - visible) * 10;
-    return new DOMRect(0, top, 300, 500);
-  });
+it.each([1, 2, 4, 5])('renders %i photographers and prioritizes their initial photos', async count => {
+  const photographers = new BehaviorSubject<PhotographerExplore[]>([]);
   TestBed.configureTestingModule({
-    deferBlockBehavior: DeferBlockBehavior.Manual,
-    providers: [{ provide: ROUTER_OUTLET_DATA, useValue: signal({ navBarState: signal(defaultState) }) }],
+    providers: [
+      { provide: ROUTER_OUTLET_DATA, useValue: signal({ navBarState: signal(defaultState) }) },
+      {
+        provide: PhotographerService,
+        useValue: {
+          photographers$: photographers.asObservable(),
+          getExplorePhotographers: () => EMPTY,
+        },
+      },
+    ],
   });
   const fixture = TestBed.createComponent(Explore);
   const root = fixture.nativeElement as HTMLElement;
-  fixture.detectChanges();
-  fixture.detectChanges();
-  expect(root.querySelectorAll('explore-card')).toHaveLength(5);
-  const button = root.querySelector<HTMLButtonElement>('.cards-section > button')!;
-  button.click();
-  fixture.detectChanges();
-  expect(await fixture.getDeferBlocks()).toHaveLength(5);
-  button.click();
-  fixture.detectChanges();
-  expect(root.contains(button)).toBe(false);
-  for (const block of await fixture.getDeferBlocks()) {
-    await block.render(DeferBlockState.Complete);
-  }
-  expect(root.querySelectorAll('explore-card')).toHaveLength(15);
-  const stacks = root.querySelectorAll('photo-stack');
-  stacks.forEach((stack, index) => {
-    const expected = index >= visible ? 0 : visible > 3 ? 2 : 3;
-    expect(stack.querySelectorAll('img[fetchpriority="high"]')).toHaveLength(expected);
-    expect(stack.querySelector('img')?.getAttribute('loading')).toBe(index < visible ? 'eager' : 'lazy');
+  await fixture.whenStable();
+  expect(root.querySelectorAll('explore-card')).toHaveLength(0);
+
+  const results = mockPhotographers.slice(0, count);
+  photographers.next(results);
+  await fixture.whenStable();
+
+  const cards = root.querySelectorAll('explore-card');
+  expect(cards).toHaveLength(count);
+  cards.forEach((card, index) => {
+    const photographer = results[index];
+    expect(card.textContent).toContain(photographer.name);
+    const images = card.querySelectorAll('photo-stack img');
+    expect(images[0].getAttribute('alt')).toBe(photographer.featuredPhotos[0].alt);
+    expect(card.querySelectorAll('photo-stack img[fetchpriority="high"]')).toHaveLength(3);
+    images.forEach((image, i) => {
+      expect(image.getAttribute('loading')).toBe(i < 3 ? 'eager' : 'lazy');
+    });
   });
 });
