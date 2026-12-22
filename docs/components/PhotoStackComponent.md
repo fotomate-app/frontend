@@ -30,7 +30,7 @@ The user swipes horizontally to move through the photos.
 | Input          | Type       | Default  | Description                                                                                                          |
 |----------------|------------|----------|----------------------------------------------------------------------------------------------------------------------|
 | `images`       | `string[]` | required | Ordered array of image URLs.                                                                                         |
-| `showPrevious` | `boolean`  | `true`   | Whether to display the previous card. <br/> Set it to `false` on narrow screens to give the current photo more room. |
+| `showPrevious` | `boolean`  | `true`   | Below 64rem, CSS hides the previous preview. Set to `false` to hide it at every width. |
 
 | Model              | Type     | Description                                                                                                                                 |
 | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |

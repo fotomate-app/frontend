@@ -1,30 +1,19 @@
-<div
-  class="stack"
-  [class.next-only]="!showPrevious()"
-  [class.swiping]="dragX() !== 0"
-  (wheel)="onWheel($event)"
->
-  @for (src of photoURLs(); track src; let i = $index) {
-    @if (isRendered(i)) {
-      <img
-        [inert]="i !== clampedIndex()"
-        (pointerdown)="onDown($event)"
-        (pointermove)="onMove($event)"
-        (pointerup)="onUp($event)"
-        (pointercancel)="resetDrag($event)"
-        (lostpointercapture)="onLostCapture($event)"
-        [ngSrc]="src"
-        [fill]="true"
-        [priority]="i < renderWindow"
-        [alt]="src"
-        draggable="false"
-        [class.animated]="!dragging()"
-        [style.transform]="transform(i)"
-        [style.opacity]="opacity(i)"
-        [style.z-index]="zIndex(i)"
-      />
-    }
-  } @empty {
-    <div class="placeholder" aria-hidden="true"></div>
+@for (src of photoURLs(); track src; let i = $index) {
+  @if (isRendered(i)) {
+    <img
+      [inert]="i !== clampedIndex()"
+      [ngSrc]="src"
+      [fill]="true"
+      [priority]="i < renderWindow"
+      [alt]="src"
+      draggable="false"
+      [class.previous]="cardOffset(i) === -1"
+      [class.animated]="!dragging()"
+      [style.transform]="transform(i)"
+      [style.opacity]="opacity(i)"
+      [style.z-index]="zIndex(i)"
+    />
   }
-</div>
+} @empty {
+  <div class="placeholder" aria-hidden="true"></div>
+}
