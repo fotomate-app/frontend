@@ -1,4 +1,4 @@
-/* You can add global styles to this file, and also import other style files */
+/*** You can add global styles to this file, and also import other style files *******/
 
 @import 'tailwindcss';
 @import 'lenis/dist/lenis.css';
@@ -16,6 +16,8 @@ html {
 body {
   --page-min-width: 320px;
   --page-max-width: 2560px;
+
+  @apply text-ui;
 
   min-inline-size: var(--page-min-width);
   overflow-inline: hidden;
@@ -40,25 +42,44 @@ body {
   user-select: none;
 }
 
+@theme static {
+  /***************************** Text hierarchy ********************************/
+
+  --color-primary: var(--color-surface);
+  --color-secondary: color-mix(in oklch, var(--color-smoke), var(--color-surface) 35%);
+  --color-muted: color-mix(in oklch, var(--color-smoke), var(--color-surface) 15%);
+
+
+  /****************************** Hover states *********************************/
+
+  --color-smoke-hover: color-mix(in oklch, var(--color-smoke), var(--color-surface) 50%);
+  --color-surface-hover: color-mix(in oklch, var(--color-surface), var(--color-background) 15%);
+  --color-background-hover: color-mix(in oklch, var(--color-background), var(--color-surface) 6%);
+  --color-canvas-hover: color-mix(in oklch, var(--color-canvas), var(--color-surface) 6%);
+  --color-raised-hover: color-mix(in oklch, var(--color-raised), var(--color-surface) 6%);
+}
+
 @theme {
 
-  /* Breakpoints */
+  /****************************** Breakpoints **********************************/
+
   --breakpoint-md: 640px;
   --breakpoint-xl: 1280px;
 
 
-  /* Static font sizes */
-  --text-sm: 0.75rem;
-  --text-base: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.25rem;
+  /*************************** Static font sizes *******************************/
+
+  --text-base: 1rem;
+  --text-md: 1.125rem;
   --text-xl: 1.75rem;
   --text-2xl: 2.5rem;
   --text-3xl: 3.75rem;
 
 
-  /* Responsive font sizes */
-  --fluid-text-base: clamp(0.875rem, 0.25vw + 0.8125rem, 1rem);
+  /************************* Responsive font sizes *****************************/
+
+  --text-ui: clamp(0.875rem, 0.15625vw + 0.8125rem, 0.9375rem);
+
   --fluid-text-md: clamp(1rem, 0.5vw + 0.875rem, 1.25rem);
   --fluid-text-lg: clamp(1.25rem, 1vw + 1rem, 1.75rem);
   --fluid-text-xl: clamp(1.75rem, 1.5vw + 1.375rem, 2.5rem);
@@ -66,12 +87,14 @@ body {
   --fluid-text-3xl: clamp(3.75rem, 4vw + 2.75rem, 5.75rem);
 
 
-  /* Font variables */
+  /***************************** Font variables ********************************/
+
   --font-sans: 'Noto Sans Lisu Variable', sans-serif;
   --font-eb-garamond: 'EB Garamond Variable', serif;
 
 
-  /* Theme-aware colors */
+  /*************************** Theme-aware colors ******************************/
+
   --color-surface: light-dark(var(--color-black), var(--color-white));
   --color-background: light-dark(var(--color-white), var(--color-black));
   --color-raised: light-dark(var(--color-gray-light-4), var(--color-gray-dark-4));
@@ -86,7 +109,8 @@ body {
   --color-blue-indigo: #009FD9;
 
 
-  /* Color palettes */
+  /***************************** Color palettes ********************************/
+
   --color-white: #FFF;
   --color-off-white: #F8F6F4;
   --color-gray-light-4: #DFDDDB;

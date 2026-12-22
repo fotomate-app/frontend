@@ -9,8 +9,6 @@
 
   color: var(--color-surface);
   anchor-name: --popover-anchor;
-
-  font-size: var(--fluid-text-base);
 }
 
 :host([data-nav-type='default']) {
@@ -27,7 +25,7 @@
     @media (width >= 40rem) {
       display: block;
       color: var(--color-brown);
-      font-size: var(--fluid-text-base);
+      font-size: var(--text-base);
       font-weight: 600;
     }
   }
@@ -117,7 +115,7 @@ button[popovertarget] > svg {
 }
 
 .popover > .title {
-  font-size: var(--fluid-text-md);
+  font-size: var(--text-md);
   font-weight: 600;
   margin-bottom: 2rem;
 }
@@ -239,7 +237,7 @@ button[popovertarget] > svg {
 }
 
 .name {
-    font-size: var(--fluid-text-md);
+    font-size: var(--text-md);
   }
 
 .email {
