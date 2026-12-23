@@ -1,0 +1,15 @@
+<ol>
+  @for (result of results(); track result.text) {
+    <li>
+      <svg [icon]="result.fromHistory ? 'history' : 'search'"></svg>
+      {{ result.text }}
+      @if (result.fromHistory) {
+        <button type="button"
+                [attr.aria-label]="'Remove ' + result.text + ' from search history'"
+                (click)="remove.emit(result.text)">
+          <svg icon="cross"></svg>
+        </button>
+      }
+    </li>
+  }
+</ol>
