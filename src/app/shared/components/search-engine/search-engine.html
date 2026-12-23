@@ -1,21 +1,33 @@
-<div class="standard">
-  <svg icon="search" class="search-icon"></svg>
-  <input type="text" #searchInput
-         [placeholder]="'Find a photographer'"
-         [aria-label]="'Find a photographer'"
-         [(ngModel)]="inputText"
-  >
-  <button class="image-search"
-          [hidden]="!emptyInput()"
-          [aria-label]="'Search by image'"
-  >
-    <svg icon="imageRefSearch"></svg>
+<span>
+  <svg icon="search"/>
+</span>
+<input #field
+       type="search"
+       name="search"
+       autocorrect="off"
+       autocomplete="off"
+       autocapitalize="off"
+       spellcheck="false"
+       enterkeyhint="search"
+       [readOnly]="useDialog()"
+       (focus)="panelOpen.set(!useDialog())" (click)="open()"
+       (keydown.enter)="open()" (keydown.space)="openDialog()"
+       placeholder="Find a photographer" aria-label="Find a photographer"
+       [value]="query()" (input)="query.set(field.value); panelOpen.set(true)" />
+@if (query()) {
+  <button class="submit" type="button" aria-label="submit query">
+    <svg icon="arrow-sharp"/>
   </button>
-  <button class="clear-search"
-          [hidden]="emptyInput()"
-          [aria-label]="'Clear search'"
-          (click)="clearInput(); searchInput.focus()"
-  >
-    <svg icon="clearStroke"></svg>
+} @else if (!field.matches(':focus')) {
+  <button type="button" aria-label="Search by image">
+    <svg icon="ref-search"/>
   </button>
-</div>
+}
+@if (!useDialog() && panelOpen() && search.results().length > 0) {
+  <section class="panel" aria-label="Search results" data-lenis-prevent>
+    <search-panel [results]="search.results()" (remove)="search.removeFromHistory($event); field.focus()" />
+  </section>
+}
+@if (useDialog()) {
+  <search-dialog [(query)]="query" [(history)]="history" [featured]="featured()" [remoteMatches]="remoteMatches()" />
+}

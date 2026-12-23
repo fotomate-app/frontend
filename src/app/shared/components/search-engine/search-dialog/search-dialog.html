@@ -1,0 +1,33 @@
+<dialog #dialog
+        (close)="onClose()"
+        (scroll)="onScroll()"
+        data-lenis-prevent
+>
+  <header>
+    <button type="button" aria-label="Close search" (click)="dialog.close()">
+      <svg icon="cross"></svg>
+    </button>
+    <input
+      #field
+      autofocus
+      type="search"
+      name="search"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="search"
+      [(ngModel)]="query"
+      placeholder="Search by name or style"
+      aria-label="Find a photographer"
+    />
+    @if (!isEmptyQuery()) {
+      <button type="button" aria-label="submit query">
+        <svg icon="arrow-sharp"></svg>
+      </button>
+    }
+  </header>
+  <section class="results" aria-label="Search results">
+    <search-panel class="wrapper" [results]="results()" (remove)="removeFromHistory($event); field.focus()" />
+  </section>
+</dialog>

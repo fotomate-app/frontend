@@ -1,0 +1,94 @@
+dialog {
+  --visual-viewport-height: 100dvh;
+  --visual-viewport-inset-block-end: max(
+    env(safe-area-inset-bottom), 100dvh - var(--visual-viewport-height)
+  );
+
+  position: fixed;
+  inset: 0 0 auto;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding-block: 0;
+  padding-inline: calc(16px + env(safe-area-inset-left)) calc(16px + env(safe-area-inset-right));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  touch-action: pan-y pinch-zoom;
+  scroll-padding-block-start: calc(3.75rem + env(safe-area-inset-top));
+  scroll-padding-block-end: var(--visual-viewport-inset-block-end);
+  color: var(--color-surface);
+  background: var(--color-canvas);
+}
+
+dialog[open] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+
+header {
+  position: sticky;
+  background: var(--color-canvas);
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: calc(16px + env(safe-area-inset-top)) 1rem;
+}
+
+header::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-smoke);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  font-size: max(var(--text-base), 1em);
+}
+
+input:focus-visible {
+  outline: none;
+}
+
+input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+header > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --icon-size: 1.5rem;
+}
+
+button:has(svg[icon="cross"]){
+  background-color: var(--color-surface);
+  padding: .25rem;
+  svg {
+    fill: var(--color-background);
+  }
+}
+
+button:has(svg[icon="arrow-sharp"]){
+  background-color: var(--color-brown);
+  padding-block: .25rem;
+  padding-inline: .75rem;
+  svg {
+    fill: white;
+  }
+}
+
+
+section.results {
+  padding-block-start: .5rem;
+  padding-block-end: calc(var(--visual-viewport-inset-block-end) + .5rem);
+}
