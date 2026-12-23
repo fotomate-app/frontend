@@ -39,7 +39,7 @@ a {
   .active-route-label {
     display: none;
 
-    @media (width >= 40rem) {
+    @media (width >= 50rem) {
       display: block;
       color: var(--color-brown);
       font-size: var(--text-base);

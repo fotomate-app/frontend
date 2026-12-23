@@ -27,13 +27,16 @@ header {
   align-items: center;
 
   min-height: 100vh;
+  gap: 3rem;
 
-  padding-block-start: var(--nav-offset);
+
+  padding-block-start: var(--nav-bar-height);
   padding-inline: calc((100% - var(--width)) / 2);
   padding-block-end: calc(var(--nav-offset) + 100lvh - 100svh);
 
   @media (width < 80rem) {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
   }
 }
 
@@ -41,18 +44,80 @@ header {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(2rem, 1.5rem + 3.125vw, 4rem);
-
   width: 100%;
-  padding-block: 10vw;
+}
 
-  button {
+div:has(> .motto) {
+  margin-block-start: min(10vh, 6rem);
+  padding-block-end: clamp(2rem, 1.5rem + 3.125vw, 4rem);
+}
+
+div:has(> search-engine) {
+  display: flex;
+  justify-content: center;
+  padding-bottom: clamp(2rem, 1.5rem + 3.125vw, 4rem);
+}
+
+.motto {
+  width: fit-content;
+  margin-inline: auto;
+  text-align: center;
+}
+
+div.cta {
+  padding-bottom: clamp(2rem, 1.5rem + 3.125vw, 4rem);
+  @media (width < 80rem) {
+    padding-bottom: 0;
+  }
+
+  .explore {
     align-self: flex-start;
-
-    background-color: var(--color-brown) !important;
-    color: var(--color-white) !important;
+    background-color: var(--color-brown);
+    color: var(--color-white);
   }
 }
+
+@media (width < 80rem) {
+  .cta {
+    width: min(100%, 768px);
+    margin-inline: auto;
+  }
+
+  .hero-collage {
+    max-width: 768px;
+  }
+
+  search-engine {
+    width: min(100%, 768px);
+  }
+}
+
+@media (width >= 80rem) {
+  div:has(> .motto) {
+    margin-block-start: min(10vh, 3rem);
+  }
+
+  .motto {
+    margin-inline-start: 0;
+    text-align: start;
+  }
+
+  search-engine {
+    max-width: 35rem;
+  }
+
+  div:has(> search-engine) {
+    justify-content: start;
+  }
+}
+
+@media (width < 30rem) {
+  .motto {
+    margin-inline-start: 0;
+    text-align: start;
+  }
+}
+
 
 .motto,
 .placeholder-content {
@@ -60,13 +125,6 @@ header {
   font-weight: 500;
   font-size: var(--fluid-text-xl);
   line-height: calc(2 / 1.5);
-}
-
-search-engine {
-  width: 100%;
-  max-width: 30rem;
-
-  font-size: var(--text-ui);
 }
 
 .hero-collage {
