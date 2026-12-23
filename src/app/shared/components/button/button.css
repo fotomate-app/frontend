@@ -1,0 +1,38 @@
+@layer components {
+  :host {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    padding: .5rem 1.5rem;
+    background-color: var(--color-surface, black);
+    color: var(--color-background, white);
+  }
+
+  :host([data-variant="secondary"]) {
+    background-color: var(--color-black, white);
+    color: var(--color-white, black);
+  }
+
+  :host([data-outline]) {
+    --border-width: 1px;
+    border: 1px solid var(--color-surface);
+    padding: calc(.5rem - var(--border-width)) 1.5rem;
+    background-color: transparent;
+    color: var(--color-surface);
+  }
+
+  :host([data-variant="primary"][data-outline]) {
+    &:active {
+      background-color: var(--color-surface);
+      color: var(--color-background);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--color-surface);
+        color: var(--color-background);
+      }
+    }
+  }
+}
