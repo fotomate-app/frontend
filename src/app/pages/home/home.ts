@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SearchEngine } from '../../shared/components/search-engine/search-engine';
-import { ButtonDirective } from '../../shared/directives/button.directive';
+import { Button } from '../../shared/components/button/button';
 import { NgOptimizedImage } from '@angular/common';
 import { gsap } from 'gsap';
 import { HomeNavBar } from './home-nav-bar';
@@ -26,7 +26,7 @@ function image(path: string, center = false) {
 }
 
 @Component({
-  imports: [Icon, SearchEngine, ButtonDirective, NgOptimizedImage, RouterLink],
+  imports: [Icon, SearchEngine, Button, NgOptimizedImage, RouterLink],
   providers: [HomeNavBar],
   selector: 'home',
   styleUrl: './home.css',
