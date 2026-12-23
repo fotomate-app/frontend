@@ -206,3 +206,42 @@ button {
 ```
 
 `light-dark()` follows the element’s `color-scheme`. For an inverted surface, choose the adjustment based on its actual background. For a translucent surface, check the content visible behind it.
+
+**Subtle hover backgrounds**
+
+Use `--color-blue-hover` and `--color-brown-hover` for a subtle tint on white or black backgrounds. Both variables use `light-dark()` to adjust the base color’s lightness while keeping its chroma and hue unchanged.
+
+| Theme | OKLCH lightness change | Opacity |
+| --- | ---: | ---: |
+| Light | −0.08 | 10% |
+| Dark | +0.12 | 14% |
+
+The slightly higher opacity in dark mode helps the tint show up against black.
+
+```css
+button:hover {
+  background-color: var(--color-blue-hover);
+}
+
+button.delete:hover {
+  background-color: var(--color-brown-hover);
+}
+```
+
+### 6. Keep reusable component defaults in `@layer components`
+
+In `button.css`, keep the default styles for `fButton` in the `components` layer so callers can override them with Tailwind utilities or unlayered CSS in the parent component.
+
+```css
+@layer components {
+  :host {
+    border-radius: 9999px;
+  }
+}
+```
+
+```html
+<button fButton class="rounded-none">Save</button>
+```
+
+The button has square corners because Tailwind places `utilities` after `components`. Moving the default radius outside the layer would give it priority over `rounded-none`. For normal declarations, unlayered CSS wins over layered CSS regardless of selector specificity.
