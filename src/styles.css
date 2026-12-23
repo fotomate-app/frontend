@@ -96,6 +96,15 @@ img {
   --color-background-hover: color-mix(in oklch, var(--color-background), var(--color-surface) 6%);
   --color-canvas-hover: color-mix(in oklch, var(--color-canvas), var(--color-surface) 6%);
   --color-raised-hover: color-mix(in oklch, var(--color-raised), var(--color-surface) 6%);
+
+  --color-brown-hover: light-dark(
+    oklch(from var(--color-brown) calc(l - .08) c h / 10%),
+    oklch(from var(--color-brown) calc(l + .12) c h / 14%)
+  );
+  --color-blue-hover: light-dark(
+    oklch(from var(--color-blue) calc(l - .08) c h / 10%),
+    oklch(from var(--color-blue) calc(l + .12) c h / 14%)
+  );
 }
 
 @theme {
@@ -130,6 +139,10 @@ img {
 
   --font-sans: 'Noto Sans Lisu', sans-serif;
   --font-eb-garamond: 'EB Garamond', serif;
+
+  --color-brown: #C1543E;
+  --color-blue: #007BFF;
+
 
 
   /*************************** Theme-aware colors ******************************/
