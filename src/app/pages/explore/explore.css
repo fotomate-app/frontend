@@ -4,7 +4,7 @@
   overflow-x: clip;
 
   --explore-p-x: max(1rem, 5%);
-  --options-bar-padding: 2rem;
+  --options-bar-padding: 1rem;
   --options-bar-content-height: 2.5rem;
   --options-bar-height: calc(2 * var(--options-bar-padding) + var(--options-bar-content-height));
   --card-bottom-space: 2rem;
@@ -75,6 +75,7 @@
 
 .cards-section {
   isolation: isolate;
+  padding-block: min(2rem, 2vh);
   padding-inline: max(var(--explore-p-x), (100% - 90rem) / 2);
 }
 

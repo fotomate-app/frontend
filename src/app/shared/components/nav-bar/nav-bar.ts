@@ -1,15 +1,14 @@
-import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject, model, signal, viewChild, type WritableSignal } from '@angular/core';
 import { AnimatedPopover } from '../../directives/animated-popover';
 import { ThemeService } from '../../../services/theme-service';
-import { ROUTER_OUTLET_DATA, Router, RouterLink } from '@angular/router';
+import { Router, ROUTER_OUTLET_DATA, RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon';
 import { iconToggle } from '../icon-toggle/icon-toggle';
 
 type NavPanel = 'shortcuts' | 'account';
 
 @Component({
-  imports: [AnimatedPopover, Icon, RouterLink, iconToggle, NgOptimizedImage],
+  imports: [AnimatedPopover, Icon, RouterLink, iconToggle],
   selector: 'nav-bar',
   host: {
     role: 'navigation',
@@ -41,8 +40,7 @@ export class NavBar {
   activeTheme = this.themeService.active;
   toggleTheme = this.themeService.toggleTheme;
 
-  isDarkTheme = computed(() => this.activeTheme() === 'dark')
-
+  isDarkTheme = computed(() => this.activeTheme() === 'dark');
 
   protected readonly locales = [
     { label: 'English', code: 'EN', flag: 'gb' },
@@ -60,7 +58,9 @@ export class NavBar {
       style: 'currency',
       currency,
       currencyDisplay: 'narrowSymbol',
-    }).formatToParts(0).find(part => part.type === 'currency')?.value;
+    })
+      .formatToParts(0)
+      .find((part) => part.type === 'currency')?.value;
     return symbol === currency ? undefined : symbol;
   });
 
@@ -72,7 +72,9 @@ export class NavBar {
   private readonly popover = viewChild.required(AnimatedPopover);
   // Keep the last content mounted during the closing fade.
   protected readonly panelContent = signal<NavPanel>('shortcuts');
-  protected readonly activePanel = computed(() => this.state().hasOpenPopover ? this.panelContent() : null);
+  protected readonly activePanel = computed(() =>
+    this.state().hasOpenPopover ? this.panelContent() : null,
+  );
 
   protected togglePopover(event: MouseEvent, panel: NavPanel, trigger: HTMLButtonElement): void {
     event.preventDefault();
@@ -87,7 +89,7 @@ export class NavBar {
       return;
     }
     this.popover().show(trigger);
-    this.state.update(state => ({ ...state, hasOpenPopover: true }));
+    this.state.update((state) => ({ ...state, hasOpenPopover: true }));
   }
 
   protected onDocumentClick(event: MouseEvent): void {
@@ -104,7 +106,7 @@ export class NavBar {
   protected closePopover(restoreFocus = false): void {
     if (!this.activePanel()) return;
     this.popover().close(restoreFocus);
-    this.state.update(state => ({ ...state, hasOpenPopover: false }));
+    this.state.update((state) => ({ ...state, hasOpenPopover: false }));
   }
 
   setHover(): void {
