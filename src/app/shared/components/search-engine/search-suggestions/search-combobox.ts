@@ -14,7 +14,7 @@ let nextGridId = 0;
 
 @Directive({
   selector: 'input[searchComboBox]',
-  exportAs: 'searchCombobox',
+  exportAs: 'searchComboBox',
   host: {
     '[attr.role]': 'comboBoxEnabled() ? "combobox" : null',
     '[attr.aria-haspopup]': 'comboBoxEnabled() ? "grid" : "dialog"',

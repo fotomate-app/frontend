@@ -12,7 +12,7 @@
        [readOnly]="useDialog()"
        (focus)="anchored.set(useDialog() ? null : 'search-suggestions')"
        (click)="openSearch($event)"
-       #combobox="searchCombobox"
+       #comboBox="searchComboBox"
        [searchComboBox]="search.results()"
        [comboBoxEnabled]="!useDialog()"
        [suggestionsVisible]="anchored() === 'search-suggestions'"
@@ -44,18 +44,20 @@
 @switch (anchored()) {
   @case ('visual-search') {
     @if (useBottomSheet()) {
-      <bottom-sheet (dismissed)="dismissBottomSheet()">
+      <bottom-sheet [resizable]="false"
+                    (dismissed)="dismissBottomSheet()"
+      >
         <visual-search [(image)]="selectedImage" />
       </bottom-sheet>
     } @else {
-      <visual-search class="panel visual" [(image)]="selectedImage" />
+      <visual-search class="anchored visual" [(image)]="selectedImage" />
     }
   }
 
   @case ('search-suggestions') {
     @if (!useDialog() && search.results().length) {
-      <section class="panel" aria-label="Search results" data-lenis-prevent>
-        <search-suggestions [comboBox]="combobox" />
+      <section class="anchored" aria-label="Search results" data-lenis-prevent>
+        <search-suggestions [comboBox]="comboBox" />
       </section>
     }
   }

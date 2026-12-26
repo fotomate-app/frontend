@@ -84,13 +84,13 @@ it('reopens suggestions after Escape without preventing space input', () => {
   fixture.detectChanges();
   input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   fixture.detectChanges();
-  expect(host.querySelector('.panel')).toBeNull();
+  expect(host.querySelector('.anchored')).toBeNull();
 
   const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
   input.dispatchEvent(event);
   fixture.detectChanges();
   expect(event.defaultPrevented).toBe(false);
-  expect(host.querySelector('.panel')).not.toBeNull();
+  expect(host.querySelector('.anchored')).not.toBeNull();
 });
 
 it('opens a modal with focus on the field and keeps it open on blur', () => {
@@ -171,18 +171,18 @@ it('renders the search field without a dialog on an initially wide viewport', as
   await fixture.whenStable();
   const host = fixture.nativeElement as HTMLElement;
   expect(host.querySelector('input')).toBeTruthy();
-  expect(host.querySelector('dialog, .launcher, .panel')).toBeNull();
+  expect(host.querySelector('dialog, .launcher, .anchored')).toBeNull();
 });
 
 it('switches at 800px and preserves the query and history across variants', () => {
   const { host, fixture, resize, open, dialog } = setup();
   expect(window.matchMedia).toHaveBeenCalledWith('(width < 800px)');
-  expect(host.querySelector('.panel')).toBeNull();
+  expect(host.querySelector('.anchored')).toBeNull();
   const original = host.querySelector('input')!;
   expect(original.readOnly).toBe(true);
   original.focus();
   open();
-  expect(host.querySelector('.panel')).toBeNull();
+  expect(host.querySelector('.anchored')).toBeNull();
   dialog.querySelector<HTMLButtonElement>('[role="grid"] button[aria-label^="Remove "]')!.click();
   fixture.detectChanges();
   resize(true);
@@ -199,7 +199,7 @@ it('switches at 800px and preserves the query and history across variants', () =
   expect(host.querySelector('[role="grid"]')!.textContent.trim()).toBe('food');
   resize(false);
   expect(host.querySelector('input')!.value).toBe('food');
-  expect(host.querySelector('.panel')).toBeNull();
+  expect(host.querySelector('.anchored')).toBeNull();
 });
 
 it('transfers focus and the query across repeated breakpoint changes', async () => {
@@ -230,7 +230,7 @@ it('transfers focus and the query across repeated breakpoint changes', async () 
   expect(host.querySelector('dialog')).toBeNull();
   expect(document.activeElement).toBe(input);
   expect(input.value).toBe('food');
-  expect(host.querySelector('.panel')).toBeTruthy();
+  expect(host.querySelector('.anchored')).toBeTruthy();
 
   resize(false);
   await fixture.whenStable();
@@ -251,25 +251,25 @@ it('dismisses the results panel on Escape or when focus leaves search', () => {
   const input = host.querySelector('input')!;
   input.focus();
   fixture.detectChanges();
-  expect(host.querySelector('.panel')).toBeTruthy();
+  expect(host.querySelector('.anchored')).toBeTruthy();
   input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   fixture.detectChanges();
-  expect(host.querySelector('.panel')).toBeNull();
+  expect(host.querySelector('.anchored')).toBeNull();
   input.click();
   fixture.detectChanges();
   const remove = host.querySelector<HTMLButtonElement>('[role="grid"] button[aria-label^="Remove "]')!;
   remove.focus();
   fixture.detectChanges();
-  expect(host.querySelector('.panel')).toBeTruthy();
+  expect(host.querySelector('.anchored')).toBeTruthy();
   remove.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   fixture.detectChanges();
   expect(document.activeElement).toBe(input);
-  expect(host.querySelector('.panel')).toBeNull();
+  expect(host.querySelector('.anchored')).toBeNull();
   input.click();
   fixture.detectChanges();
   input.blur();
   fixture.detectChanges();
-  expect(host.querySelector('.panel')).toBeNull();
+  expect(host.querySelector('.anchored')).toBeNull();
 });
 
 it('contains single-finger swipes at both boundaries while allowing long results and zoom', () => {
@@ -371,13 +371,13 @@ it.each([false, true])('toggles visual search over the field (wide: %s)', (wide)
   trigger.click();
   fixture.detectChanges();
   expect(document.activeElement).toBe(trigger);
-  expect(host.querySelector('.panel.visual header h1')?.textContent).toBe('Search by image');
-  expect(host.querySelector('.panel.visual > file-dropzone')).not.toBeNull();
+  expect(host.querySelector('.anchored.visual header h1')?.textContent).toBe('Search by image');
+  expect(host.querySelector('.anchored.visual > file-dropzone')).not.toBeNull();
   expect(trigger.getAttribute('aria-expanded')).toBe('true');
   expect(trigger.getAttribute('aria-label')).toBe('Close image search');
   trigger.click();
   fixture.detectChanges();
-  expect(host.querySelector('.panel')).toBeNull();
+  expect(host.querySelector('.anchored')).toBeNull();
   expect(trigger.getAttribute('aria-expanded')).toBe('false');
 });
 
@@ -411,7 +411,7 @@ it('keeps focus in the search field when pressing a result and allows history re
   row.querySelector<HTMLButtonElement>('button[aria-label^="Remove "]')!.click();
   fixture.detectChanges();
   expect(row.isConnected).toBe(false);
-  expect(host.querySelector('.panel')).not.toBeNull();
+  expect(host.querySelector('.anchored')).not.toBeNull();
 });
 
 it('shows the visual search prompt and keeps the selected photo when reopening', () => {
@@ -526,7 +526,7 @@ it('lets the mobile sheet finish closing before removing visual search', async (
   const sheet = host.querySelector<HTMLDialogElement>('bottom-sheet > dialog')!;
   expect(sheet.open).toBe(true);
   expect(sheet.querySelector('visual-search')).not.toBeNull();
-  expect(host.querySelector('.panel.visual')).toBeNull();
+  expect(host.querySelector('.anchored.visual')).toBeNull();
   sheet.getAnimations = () => [];
   sheet.close = () => { sheet.open = false; };
   sheet.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -570,7 +570,7 @@ it.each([true, false])('keeps focus on the combobox while navigating both grid a
   press('Enter');
   expect(fixture.componentInstance.query()).toBe('martin caza');
   expect(active()).toBeNull();
-  expect(wide ? host.querySelector('.panel') : dialog.open).toBeFalsy();
+  expect(wide ? host.querySelector('.anchored') : dialog.open).toBeFalsy();
 });
 
 it('clears the active cell on filtering and reopens the grid with an arrow after Escape', () => {
@@ -595,6 +595,6 @@ it('clears the active cell on filtering and reopens the grid with an arrow after
   expect(input.hasAttribute('aria-activedescendant')).toBe(false);
   host.querySelector<HTMLButtonElement>('[role="gridcell"] button')!.click();
   fixture.detectChanges();
-  expect(host.querySelector('.panel')).toBeNull();
+  expect(host.querySelector('.anchored')).toBeNull();
   expect(document.activeElement).toBe(input);
 });
