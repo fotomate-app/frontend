@@ -11,12 +11,12 @@ import {
 import { mockFeatured, mockHistory, SearchService } from '../../../../services/search-service';
 import { preventScrollChaining } from '../../../utils/prevent-scroll-chaining';
 import { Icon } from '../../icon/icon';
-import { SearchPanel } from '../search-panel/search-panel';
-import { FormsModule } from '@angular/forms';
+import { SearchCombobox } from '../search-suggestions/search-combobox';
+import { SearchSuggestions } from '../search-suggestions/search-suggestions';
 
 @Component({
   selector: 'search-dialog',
-  imports: [Icon, FormsModule, SearchPanel],
+  imports: [Icon, SearchCombobox, SearchSuggestions],
   styleUrl: './search-dialog.css',
   templateUrl: './search-dialog.html',
 })
@@ -47,6 +47,11 @@ export class SearchDialog {
     inject(DestroyRef).onDestroy(() => this.dialogEvents?.abort());
   }
 
+  protected chooseSuggestion(text: string) {
+    this.query.set(text);
+    this.dialogRef().nativeElement.close();
+  }
+
   clearInput() {
     this.query.set('');
     this.input().focus();
@@ -62,7 +67,8 @@ export class SearchDialog {
 
     dialog.showModal();
     const field = this.input();
-    if (!field.matches(':focus')) field.focus();
+    // Keep focus and caret placement synchronous with the opening gesture.
+    field.focus();
     const end = field.value.length;
     field.setSelectionRange(end, end);
 
@@ -70,6 +76,8 @@ export class SearchDialog {
     this.dialogEvents = new AbortController();
     const { signal } = this.dialogEvents;
     preventScrollChaining(dialog, signal);
+
+    this.guardOpeningSelection(field, signal);
 
     const viewport = window.visualViewport;
     if (!viewport) return;
@@ -83,10 +91,45 @@ export class SearchDialog {
     resize();
   }
 
-  protected onScroll() {
-    if (this.input().matches(':focus')) {
-      // this.input().blur();
+  // Safari can reset the selection to zero after the first paint.
+  private guardOpeningSelection(field: HTMLInputElement, session: AbortSignal): void {
+    const initialValue = field.value;
+    const guard = new AbortController();
+    const stop = () => guard.abort();
+    const timer = window.setTimeout(stop, 500);
+    const options = { signal: guard.signal, capture: true };
+    guard.signal.addEventListener('abort', () => window.clearTimeout(timer));
+    session.addEventListener('abort', stop, options);
+    for (const type of ['pointerdown', 'keydown', 'beforeinput', 'input', 'compositionstart', 'blur']) {
+      field.addEventListener(type, stop, options);
     }
+
+    if (!initialValue) {
+      // An empty field always reports 0–0, even when WebKit loses the visible caret.
+      // Reapply it once after the first paint, even if no selectionchange fires.
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          stop();
+          if (!this.isOpen() || !field.matches(':focus') || field.value) return;
+          field.setSelectionRange(0, 0);
+        });
+      });
+      guard.signal.addEventListener('abort', () => cancelAnimationFrame(frame));
+      return;
+    }
+
+    field.ownerDocument.addEventListener('selectionchange', () => {
+      if (!this.isOpen() || !field.matches(':focus') || field.value !== initialValue) {
+        stop();
+        return;
+      }
+      const end = initialValue.length;
+      if (field.selectionStart === end && field.selectionEnd === end) return;
+      stop();
+      if (field.selectionStart === 0 && field.selectionEnd === 0) {
+        field.setSelectionRange(end, end);
+      }
+    }, options);
   }
 
   protected onClose(): void {

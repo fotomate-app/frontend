@@ -1,0 +1,26 @@
+@let box = comboBox();
+<div role="grid" [id]="box.gridId" aria-label="Search suggestions">
+  @for (suggestion of box.suggestions(); track suggestion.text) {
+    @let row = $index;
+    <div role="row">
+      <div role="gridcell" [attr.aria-selected]="box.activeId() === box.cellId(row)">
+        <button type="button" tabindex="-1" [id]="box.cellId(row)"
+                (click)="box.activate(row)">
+          <svg aria-hidden="true" [icon]="suggestion.fromHistory ? 'history' : 'search'"></svg>
+          {{ suggestion.text }}
+        </button>
+      </div>
+      @if (suggestion.fromHistory) {
+        <div role="gridcell" [attr.aria-selected]="box.activeId() === box.cellId(row, true)">
+          <button type="button" tabindex="-1" [id]="box.cellId(row, true)"
+                  [attr.aria-label]="'Remove ' + suggestion.text + ' from search history'"
+                  (click)="box.activate(row, true)"
+                  class="remove"
+          >
+            <svg aria-hidden="true" icon="cross"></svg>
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

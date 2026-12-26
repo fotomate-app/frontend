@@ -1,4 +1,6 @@
 :host {
+  --panel-radius: 24px;
+  --panel-inset-inline: 0;
   position: relative;
   display: flex;
   align-items: center;
@@ -7,17 +9,32 @@
   height: 3rem;
 
   padding: .25rem;
-
-  box-shadow: inset 0 0 0 1px var(--color-smoke);
   border-radius: 9999px;
 
-  transition: box-shadow 180ms ease;
+  transition:
+    width 360ms cubic-bezier(.22, 1, .36, 1),
+    box-shadow 180ms ease;
 }
 
-:host(:has(> input:read-write:focus)) {
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
+}
+
+:host(:has(> .panel.visual)) {
+  width: min(100%, 600px);
+}
+
+:host(:has(> input:is(:read-write:focus, :focus-visible))) {
   box-shadow:
     inset 0 0 0 2px var(--color-brown),
     0 0 0 3px color-mix(in srgb, var(--color-brown) 15%, transparent);
+
+  @media (forced-colors: active) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 
 search-dialog {
@@ -33,11 +50,19 @@ button:has(svg[icon="ref-search"])
   padding-inline: .75rem;
 }
 
-button.ref-search {
-  height: 100%;
-  display: inline-flex;
-  align-items: center;
-  padding-inline: .75rem;
+:host(:has(> .panel.visual)) > :is(input, span) {
+  visibility: hidden;
+}
+
+button.ref-search-active {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  width: 44px;
+  height: 44px;
+  font-size: 1.75rem;
+  line-height: 1;
 }
 
 input {
@@ -67,11 +92,6 @@ button {
   justify-content: center;
   border-radius: 24px;
   cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
 }
 
 button.submit {
@@ -88,14 +108,33 @@ button.submit {
 .panel {
   position: absolute;
   top: calc(100% + .5rem);
-  inset-inline-start: 0;
+  inset-inline: var(--panel-inset-inline);
   z-index: 1;
   box-sizing: border-box;
-  width: 100%;
-  max-height: 25rem;
-  overscroll-behavior: contain;
-  background-color: var(--color-canvas);
-  overflow-y: auto;
-  border: 1px solid var(--color-light-gray);
+  overflow: clip;
+  border: inherit;
   border-radius: 24px;
+
+  search-suggestions {
+    background-color: var(--color-raised);
+  }
+}
+
+.panel.visual {
+  top: 0;
+  inset-block-start: -1px;
+  border-radius: var(--panel-radius);
+  overflow-x: hidden;
+  overscroll-behavior: none;
+
+  height: 400px;
+}
+
+bottom-sheet {
+  --background-color: var(--color-raised);
+}
+
+bottom-sheet > visual-search {
+  min-height: 100%;
+  box-sizing: border-box;
 }
