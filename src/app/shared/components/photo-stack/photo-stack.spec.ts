@@ -56,6 +56,21 @@ describe('PhotoStack wheel gestures', () => {
     return { fixture, card: fixture.componentInstance, wheel };
   }
 
+  it('lets the browser pan across photos while pinch-zoomed', () => {
+    const { wheel, card } = setup();
+    const viewport = { scale: 2 };
+    vi.stubGlobal('visualViewport', viewport);
+    try {
+      expect(wheel(80, 2)).toBe(true);
+      expect(wheel(-80, 2)).toBe(true);
+      expect(card.currentCardIndex()).toBe(0);
+      viewport.scale = 1;
+      expect(wheel(80, 2)).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('records single-event restarts and preserves animation settings on reset', () => {
     TestBed.configureTestingModule({ providers: [WheelTrace] });
     const trace = TestBed.inject(WheelTrace);
