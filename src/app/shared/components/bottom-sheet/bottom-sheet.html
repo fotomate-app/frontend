@@ -1,10 +1,14 @@
-<dialog #dialog aria-label="search by image"
+<dialog #dialog [style.min-height.svh]="resizable() ? minHeight : null"
+        [style.height.svh]="height()" aria-label="search by image"
+        data-lenis-prevent
         (cancel)="$event.preventDefault(); dismiss()"
         (pointerdown)="onBackdropPointerDown($event)">
   <button
     type="button"
     class="handle"
-    aria-label="close"
+    [attr.aria-label]="resizable() ? 'Close, or use up and down arrows to resize' : 'Close'"
+    (keydown.arrowup)="resizeByKey($event, 5)"
+    (keydown.arrowdown)="resizeByKey($event, -5)"
     (pointerdown)="onPointerDown($event)"
     (pointermove)="onPointerMove($event)"
     (pointerup)="onPointerUp($event)"
@@ -13,7 +17,7 @@
     (click)="onHandleClick($event)"
   ></button>
 
-  <div class="content" data-lenis-prevent>
+  <div class="content">
     <ng-content/>
   </div>
 </dialog>

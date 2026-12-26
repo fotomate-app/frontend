@@ -25,7 +25,7 @@ dialog {
   width: 100%;
   max-width: none;
 
-  height: min(70svh, 600px);
+  height: auto;
   max-height: 90svh;
 
   border-radius: 24px 24px 0 0;
@@ -46,8 +46,7 @@ dialog[open] {
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 50%);
-  backdrop-filter: blur(4px);
+  backdrop-filter: brightness(40%) saturate(50%) grayscale(70%);
 
   opacity: 0;
   transition: opacity 300ms ease-out;
@@ -88,7 +87,7 @@ dialog[open]::backdrop {
 }
 
 .content {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;

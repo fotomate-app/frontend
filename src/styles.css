@@ -15,7 +15,7 @@ html {
   scrollbar-gutter: stable;
 }
 
-html:has(visual-search dialog[open]) {
+html:has(bottom-sheet dialog[open]) {
   overflow: hidden;
 }
 
