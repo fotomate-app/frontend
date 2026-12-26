@@ -1,0 +1,19 @@
+<dialog #dialog aria-label="search by image"
+        (cancel)="$event.preventDefault(); dismiss()"
+        (pointerdown)="onBackdropPointerDown($event)">
+  <button
+    type="button"
+    class="handle"
+    aria-label="close"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerCancel($event)"
+    (lostpointercapture)="onPointerCancel($event)"
+    (click)="onHandleClick($event)"
+  ></button>
+
+  <div class="content" data-lenis-prevent>
+    <ng-content/>
+  </div>
+</dialog>
