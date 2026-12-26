@@ -7,10 +7,10 @@ it('renders two past queries at most and fills the remaining slots with suggesti
   fixture.componentRef.setInput('featured', ['D', 'E', 'F', 'G', 'H']);
   fixture.detectChanges();
   const host = fixture.nativeElement as HTMLElement;
-  expect(Array.from(host.querySelectorAll('ol li'), item => item.textContent?.trim()))
+  expect(Array.from(host.querySelectorAll('[role="grid"] [role="row"]'), item => item.textContent?.trim()))
     .toEqual(['A', 'B', 'D', 'E', 'F']);
 
-  expect(Array.from(host.querySelectorAll('ol li > svg use'), icon => icon.getAttribute('href')))
+  expect(Array.from(host.querySelectorAll('[role="grid"] [role="row"] > div:first-child svg use'), icon => icon.getAttribute('href')))
     .toEqual(['sprite.svg#history', 'sprite.svg#history', 'sprite.svg#search', 'sprite.svg#search', 'sprite.svg#search']);
 
   fixture.componentRef.setInput('history', []);
@@ -36,15 +36,15 @@ it('only offers removal for history entries and keeps matching suggestions', () 
   fixture.componentRef.setInput('featured', ['Paris', 'Lyon', 'Nice', 'Brest', 'Tours']);
   fixture.detectChanges();
   const host = fixture.nativeElement as HTMLElement;
-  const buttons = host.querySelectorAll<HTMLButtonElement>('ol button');
+  const buttons = host.querySelectorAll<HTMLButtonElement>('[role="grid"] button[aria-label^="Remove "]');
   expect(buttons).toHaveLength(1);
   expect(buttons[0].getAttribute('aria-label')).toBe('Remove Paris from search history');
   buttons[0].click();
   fixture.detectChanges();
   expect(fixture.componentInstance.history()).toEqual([]);
-  expect(host.querySelector('ol button')).toBeNull();
-  expect(host.querySelector('li')?.textContent.trim()).toBe('Paris');
-  expect(host.querySelector('li use')?.getAttribute('href')).toBe('sprite.svg#search');
+  expect(host.querySelector('[role="grid"] button[aria-label^="Remove "]')).toBeNull();
+  expect(host.querySelector('[role="row"]')?.textContent.trim()).toBe('Paris');
+  expect(host.querySelector('[role="row"] use')?.getAttribute('href')).toBe('sprite.svg#search');
 });
 
 it('shows portrait only once when removing polaroid moves it into visible history', () => {

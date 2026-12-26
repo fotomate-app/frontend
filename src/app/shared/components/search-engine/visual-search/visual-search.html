@@ -1,0 +1,65 @@
+<header>
+  <h1>Search by image</h1>
+  <h3>Find photographers with a similar style</h3>
+</header>
+
+@let img = image();
+@let url = previewUrl();
+
+<file-dropzone #dropzone
+               [maxFiles]="1"
+               [replaceOnDrop]="true"
+               [pickerDisabled]="img !== null"
+               [files]="img ? [ img ] : []"
+               (filesChange)="setImage($event)"
+               [acceptedFormats]="acceptedMimeTypes"
+               [maxSizePerFile]="maxSizeBytes"
+               [promptErrors]="false"
+               (selectionProcessed)="handle($event.errors)"
+>
+  <div idle>
+    <div class="prompt">
+      <img [ngSrc]="'graphics/add-file.svg'" width="100" height="125" alt="" />
+      <span>Drop a photo or click to pick</span>
+    </div>
+    <p class="alert" role="alert">{{ errorMessage() }}</p>
+  </div>
+  <span dragging>Drop here</span>
+  <div selected>
+    @if (url && img) {
+      <button class="swap" (click)="dropzone.replaceFile(img)">
+        <svg icon="swap" viewBox="0 0 36 24"/>
+        <span>Replace</span>
+      </button>
+      <div class="preview-frame">
+        <button class="preview" type="button"
+                aria-label="Enlarge photo" aria-haspopup="dialog"
+                (click)="viewer.showModal()">
+          <img [src]="url" alt="Selected reference photo" />
+        </button>
+        <button class="remove" type="button" aria-label="Remove photo"
+                (click)="dropzone.removeFile(img)">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <button class="submit" type="button" aria-label="submit image">
+        <svg icon="arrow-sharp"/>
+      </button>
+    }
+    <p class="alert" role="alert">{{ errorMessage() }}</p>
+  </div>
+</file-dropzone>
+
+<dialog #viewer aria-label="Reference photo">
+  <button type="button" class="close-preview"
+          (keydown.escape)="$event.stopPropagation()"
+          (click)="viewer.close()"
+  >Close
+  </button>
+  <button type="button" class="zoom-out" aria-label="Close preview"
+          (keydown.escape)="$event.stopPropagation()" (click)="viewer.close()">
+    @if (previewUrl(); as url) {
+      <img [src]="url" alt="Selected reference photo" />
+    }
+  </button>
+</dialog>

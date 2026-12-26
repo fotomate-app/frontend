@@ -1,0 +1,58 @@
+:host {
+  display: block;
+  max-height: 25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+[role="row"] {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding-block: .25rem;
+  overflow-wrap: anywhere;
+  gap: .5rem;
+  width: 100%;
+
+  -webkit-user-select: none;
+  user-select: none;
+
+  transition: background-color 100ms ease-out;
+
+  svg {
+    --icon-size: 1rem;
+  }
+}
+
+[role="row"]:has([aria-selected="true"]),
+[role="row"]:active,
+[role="row"]:focus-within {
+  background-color: var(--color-brown-hover);
+}
+
+@media (hover: hover) {
+  [role="row"]:hover {
+    background-color: var(--color-brown-hover);
+  }
+}
+
+[role="gridcell"]:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: .5rem 1rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+[aria-selected="true"] .remove {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}

@@ -5,8 +5,9 @@ import { SearchEngine } from './search-engine';
 afterEach(() => vi.unstubAllGlobals());
 
 function setup() {
-  const media = Object.assign(new EventTarget(), { matches: false });
-  vi.stubGlobal('matchMedia', vi.fn(() => media));
+  const media = Object.assign(new EventTarget(), { matches: true });
+  const breakpoint480 = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal('matchMedia', vi.fn((query: string) => query === '(width < 480px)' ? breakpoint480 : media));
   const viewport = Object.assign(new EventTarget(), { height: 800, offsetTop: 0 });
   vi.stubGlobal('visualViewport', viewport);
   vi.stubGlobal('scrollTo', vi.fn());
@@ -26,13 +27,71 @@ function setup() {
     input.click();
     fixture.detectChanges();
   };
-  const resize = (matches: boolean) => {
-    media.matches = matches;
+  const resize = (wide: boolean) => {
+    media.matches = !wide;
     media.dispatchEvent(new Event('change'));
     fixture.detectChanges();
   };
-  return { fixture, resize, host, dialog, field, viewport, open };
+  return { fixture, resize, breakpoint480, host, dialog, field, viewport, open };
 }
+
+it('shows image search when the empty dialog returns focus to the read-only trigger', () => {
+  const { fixture, host, open, dialog } = setup();
+  const trigger = host.querySelector('input')!;
+  trigger.focus();
+  open();
+  dialog.close();
+  trigger.focus();
+  fixture.detectChanges();
+  expect(document.activeElement).toBe(trigger);
+  expect(host.querySelector('[aria-label="Search by image"]')).not.toBeNull();
+});
+
+it('keeps image search reachable from the empty field and closes suggestions on button focus', () => {
+  const { fixture, host, resize } = setup();
+  resize(true);
+  const input = host.querySelector('input')!;
+  input.focus();
+  fixture.detectChanges();
+  expect(host.querySelector('[role="grid"]')).not.toBeNull();
+  const button = host.querySelector<HTMLButtonElement>('button[aria-label="Search by image"]')!;
+  button.focus();
+  fixture.detectChanges();
+  expect(document.activeElement).toBe(button);
+  expect(host.querySelector('[role="grid"]')).toBeNull();
+  input.focus();
+  fixture.detectChanges();
+  expect(host.querySelector('[role="grid"]')).not.toBeNull();
+  fixture.componentInstance.query.set('Paris');
+  fixture.detectChanges();
+  expect(button.isConnected).toBe(false);
+  expect(host.querySelector('button.submit')).not.toBeNull();
+});
+
+it.each(['Enter', ' '])('opens the read-only search dialog with key "%s"', (key) => {
+  const { host, dialog } = setup();
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+  host.querySelector('input')!.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(true);
+  expect(dialog.open).toBe(true);
+});
+
+it('reopens suggestions after Escape without preventing space input', () => {
+  const { host, fixture, resize } = setup();
+  resize(true);
+  const input = host.querySelector('input')!;
+  input.focus();
+  fixture.detectChanges();
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  fixture.detectChanges();
+  expect(host.querySelector('.panel')).toBeNull();
+
+  const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+  input.dispatchEvent(event);
+  fixture.detectChanges();
+  expect(event.defaultPrevented).toBe(false);
+  expect(host.querySelector('.panel')).not.toBeNull();
+});
 
 it('opens a modal with focus on the field and keeps it open on blur', () => {
   const { open, dialog, field } = setup();
@@ -44,20 +103,29 @@ it('opens a modal with focus on the field and keeps it open on blur', () => {
   expect(window.scrollTo).not.toHaveBeenCalled();
 });
 
-it('places the caret after the saved query when reopening the dialog', () => {
-  const { fixture, open, dialog, field } = setup();
-  open();
-  field.value = 'p';
+it.each(['', 'Paris'])('focuses the dialog synchronously on each click with the caret after "%s"', (query) => {
+  const { fixture, dialog, host } = setup();
+  const trigger = host.querySelector('input')!;
+  trigger.focus();
+  const field = dialog.querySelector('input')!;
+  // Check before Angular runs another render or any asynchronous callback.
+  trigger.click();
+  expect(document.activeElement).toBe(field);
+  expect(field.selectionStart).toBe(0);
+  field.value = query;
   field.dispatchEvent(new Event('input'));
   fixture.detectChanges();
-  dialog.querySelector<HTMLButtonElement>('[aria-label="Close search"]')!.click();
-  field.blur();
   field.setSelectionRange(0, 0);
+  dialog.querySelector<HTMLButtonElement>('[aria-label="Close search"]')!.click();
+  trigger.focus();
+  fixture.detectChanges();
 
-  open();
-  expect(field.value).toBe('p');
-  expect(field.selectionStart).toBe(1);
-  expect(field.selectionEnd).toBe(1);
+  trigger.click();
+  expect(dialog.open).toBe(true);
+  expect(document.activeElement).toBe(field);
+  expect(field.value).toBe(query);
+  expect(field.selectionStart).toBe(query.length);
+  expect(field.selectionEnd).toBe(query.length);
 });
 
 it('shares the query and allows clearing it without closing the dialog', () => {
@@ -97,7 +165,7 @@ it('tracks the visual viewport while open and resets only the dialog scroll on c
 });
 
 it('renders the search field without a dialog on an initially wide viewport', async () => {
-  const media = Object.assign(new EventTarget(), { matches: true });
+  const media = Object.assign(new EventTarget(), { matches: false });
   vi.stubGlobal('matchMedia', () => media);
   const fixture = TestBed.createComponent(SearchEngine);
   await fixture.whenStable();
@@ -106,16 +174,16 @@ it('renders the search field without a dialog on an initially wide viewport', as
   expect(host.querySelector('dialog, .launcher, .panel')).toBeNull();
 });
 
-it('switches at 50rem and preserves the query and history across variants', () => {
+it('switches at 800px and preserves the query and history across variants', () => {
   const { host, fixture, resize, open, dialog } = setup();
-  expect(window.matchMedia).toHaveBeenCalledWith('(width >= 50rem)');
+  expect(window.matchMedia).toHaveBeenCalledWith('(width < 800px)');
   expect(host.querySelector('.panel')).toBeNull();
   const original = host.querySelector('input')!;
   expect(original.readOnly).toBe(true);
   original.focus();
   open();
   expect(host.querySelector('.panel')).toBeNull();
-  dialog.querySelector<HTMLButtonElement>('ol button')!.click();
+  dialog.querySelector<HTMLButtonElement>('[role="grid"] button[aria-label^="Remove "]')!.click();
   fixture.detectChanges();
   resize(true);
   expect(host.querySelector('dialog')).toBeNull();
@@ -124,11 +192,11 @@ it('switches at 50rem and preserves the query and history across variants', () =
   expect(input.readOnly).toBe(false);
   input.click();
   fixture.detectChanges();
-  expect(host.querySelector('ol')!.textContent).not.toContain('polaroid');
+  expect(host.querySelector('[role="grid"]')!.textContent).not.toContain('polaroid');
   input.value = 'food';
   input.dispatchEvent(new Event('input'));
   fixture.detectChanges();
-  expect(host.querySelector('ol')!.textContent.trim()).toBe('food');
+  expect(host.querySelector('[role="grid"]')!.textContent.trim()).toBe('food');
   resize(false);
   expect(host.querySelector('input')!.value).toBe('food');
   expect(host.querySelector('.panel')).toBeNull();
@@ -189,7 +257,7 @@ it('dismisses the results panel on Escape or when focus leaves search', () => {
   expect(host.querySelector('.panel')).toBeNull();
   input.click();
   fixture.detectChanges();
-  const remove = host.querySelector<HTMLButtonElement>('ol button')!;
+  const remove = host.querySelector<HTMLButtonElement>('[role="grid"] button[aria-label^="Remove "]')!;
   remove.focus();
   fixture.detectChanges();
   expect(host.querySelector('.panel')).toBeTruthy();
@@ -230,9 +298,303 @@ it('contains single-finger swipes at both boundaries while allowing long results
 it('keeps the final result in the list when the keyboard reduces the viewport', () => {
   const { open, dialog, viewport } = setup();
   open();
-  const lastResult = dialog.querySelectorAll('.results li')[4].textContent;
+  const lastResult = dialog.querySelectorAll('.results [role="row"]')[4].textContent;
   viewport.height = 420;
   viewport.dispatchEvent(new Event('resize'));
   expect(dialog.style.getPropertyValue('--visual-viewport-height')).toBe('420px');
-  expect(dialog.querySelector('.results li:last-child')?.textContent).toBe(lastResult);
+  expect(dialog.querySelector('.results [role="row"]:last-child')?.textContent).toBe(lastResult);
+});
+
+it.each([false, true])('repairs a reset caret unless the user interacted (interaction: %s)', (interacted) => {
+  const { fixture, open, dialog, field } = setup();
+  open();
+  field.value = 'blabla';
+  field.dispatchEvent(new Event('input'));
+  fixture.detectChanges();
+  dialog.close();
+  open();
+  expect(field.selectionStart).toBe(6);
+  document.dispatchEvent(new Event('selectionchange'));
+  if (interacted) field.dispatchEvent(new Event('pointerdown'));
+  field.setSelectionRange(0, 0);
+  document.dispatchEvent(new Event('selectionchange'));
+  expect(field.selectionStart).toBe(interacted ? 0 : 6);
+  expect(field.selectionEnd).toBe(interacted ? 0 : 6);
+
+  field.setSelectionRange(0, 0);
+  document.dispatchEvent(new Event('selectionchange'));
+  expect(field.selectionStart).toBe(0);
+});
+
+it('leaves the caret alone after the opening window', () => {
+  const { fixture, open, field } = setup();
+  fixture.componentInstance.query.set('ft');
+  fixture.detectChanges();
+  vi.useFakeTimers();
+  try {
+    open();
+    vi.advanceTimersByTime(501);
+    field.setSelectionRange(0, 0);
+    field.dispatchEvent(new Event('selectionchange'));
+    expect(field.selectionStart).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it.each([false, true])('reapplies the empty caret after paint unless typing started (typing: %s)', (typing) => {
+  const { open, dialog, field } = setup();
+  open();
+  dialog.close();
+  field.blur();
+  vi.useFakeTimers();
+  try {
+    open();
+    const selection = vi.spyOn(field, 'setSelectionRange');
+    vi.advanceTimersToNextFrame();
+    expect(selection).not.toHaveBeenCalled();
+    if (typing) field.dispatchEvent(new Event('beforeinput'));
+    vi.advanceTimersToNextFrame();
+    expect(selection).toHaveBeenCalledTimes(typing ? 0 : 1);
+    if (!typing) expect(selection).toHaveBeenCalledWith(0, 0);
+    expect(field.value).toBe('');
+    expect(document.activeElement).toBe(field);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it.each([false, true])('toggles visual search over the field (wide: %s)', (wide) => {
+  const { host, fixture, resize } = setup();
+  resize(wide);
+  const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="Search by image"]')!;
+  trigger.click();
+  fixture.detectChanges();
+  expect(document.activeElement).toBe(trigger);
+  expect(host.querySelector('.panel.visual header h1')?.textContent).toBe('Search by image');
+  expect(host.querySelector('.panel.visual > file-dropzone')).not.toBeNull();
+  expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  expect(trigger.getAttribute('aria-label')).toBe('Close image search');
+  trigger.click();
+  fixture.detectChanges();
+  expect(host.querySelector('.panel')).toBeNull();
+  expect(trigger.getAttribute('aria-expanded')).toBe('false');
+});
+
+it('keeps visual search open until the second click when Safari blurs the trigger', () => {
+  const { host, fixture } = setup();
+  const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="Search by image"]')!;
+  trigger.click();
+  fixture.detectChanges();
+  trigger.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  trigger.blur();
+  fixture.detectChanges();
+  expect(host.querySelector('file-dropzone')).not.toBeNull();
+  trigger.click();
+  fixture.detectChanges();
+  expect(host.querySelector('file-dropzone')).toBeNull();
+});
+
+it('keeps focus in the search field when pressing a result and allows history removal', () => {
+  const { host, fixture, resize } = setup();
+  resize(true);
+  const input = host.querySelector('input')!;
+  input.focus();
+  fixture.detectChanges();
+  const row = host.querySelector('[role="row"]')!;
+  const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+  row.dispatchEvent(press);
+  expect(press.defaultPrevented).toBe(true);
+  fixture.detectChanges();
+  expect(document.activeElement).toBe(input);
+  expect(row.isConnected).toBe(true);
+  row.querySelector<HTMLButtonElement>('button[aria-label^="Remove "]')!.click();
+  fixture.detectChanges();
+  expect(row.isConnected).toBe(false);
+  expect(host.querySelector('.panel')).not.toBeNull();
+});
+
+it('shows the visual search prompt and keeps the selected photo when reopening', () => {
+  const { host, fixture } = setup();
+  const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="Search by image"]')!;
+  trigger.click();
+  fixture.detectChanges();
+  const prompt = () => host.querySelector('file-dropzone .content:not([hidden])')?.textContent?.trim();
+  const preview = () => host.querySelector('file-dropzone .content:not([hidden]) [selected] img');
+  expect(prompt()).toBe('Drop a photo or click to pick');
+  const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
+  Object.defineProperty(input, 'files', { value: [new File([], 'Paris.jpg', { type: 'image/jpeg' })] });
+  input.dispatchEvent(new Event('change'));
+  fixture.detectChanges();
+  expect(preview()?.getAttribute('src')).toMatch(/^blob:/);
+  const viewer = host.querySelector<HTMLDialogElement>('visual-search dialog')!;
+  viewer.showModal = () => { viewer.open = true; };
+  viewer.close = () => { viewer.open = false; };
+  host.querySelector<HTMLButtonElement>('button.preview')!.click();
+  fixture.detectChanges();
+  expect(viewer.open).toBe(true);
+  expect(viewer.querySelector('img')?.getAttribute('src')).toBe(preview()?.getAttribute('src'));
+  viewer.querySelector('button')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  fixture.detectChanges();
+  expect(viewer.isConnected).toBe(true);
+  viewer.querySelector('button')!.click();
+  expect(viewer.open).toBe(false);
+  trigger.click();
+  fixture.detectChanges();
+  trigger.click();
+  fixture.detectChanges();
+  expect(preview()?.getAttribute('src')).toMatch(/^blob:/);
+  host.querySelector<HTMLButtonElement>('button[aria-label="Remove photo"]')!.click();
+  fixture.detectChanges();
+  expect(preview()).toBeNull();
+  expect(prompt()).toBe('Drop a photo or click to pick');
+  expect(document.activeElement).toBe(host.querySelector('file-dropzone .picker'));
+});
+
+it('shows accepted formats inline and clears the error after a valid selection', () => {
+  const alert = vi.fn();
+  vi.stubGlobal('alert', alert);
+  const { host, fixture } = setup();
+  host.querySelector<HTMLButtonElement>('button[aria-label="Search by image"]')!.click();
+  fixture.detectChanges();
+  const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
+  expect(input.accept).toBe('image/jpeg, image/png');
+  const message = () => host.querySelector('visual-search .content:not([hidden]) [role="alert"]')?.textContent;
+  const files = [new File([], 'note.txt', { type: 'text/plain' })];
+  Object.defineProperty(input, 'files', { value: files });
+  input.dispatchEvent(new Event('change'));
+  fixture.detectChanges();
+  expect(message()).toContain('JPEG, PNG');
+  files[0] = new File([], 'photo.png', { type: 'image/png' });
+  input.dispatchEvent(new Event('change'));
+  fixture.detectChanges();
+  expect(message()).toBe('');
+  const preview = () => host.querySelector('button.preview img')?.getAttribute('src');
+  const original = preview();
+  expect(original).toMatch(/^blob:/);
+  host.querySelector<HTMLButtonElement>('button.swap')!.click();
+  files[0] = new File([], 'replacement.png', { type: 'image/png' });
+  Object.defineProperty(files[0], 'size', { value: 5_120_001 });
+  input.dispatchEvent(new Event('change'));
+  fixture.detectChanges();
+  expect(message()).toContain('File too large');
+  expect(preview()).toBe(original);
+  expect(alert).not.toHaveBeenCalled();
+});
+
+it('replaces the visual search photo only after a valid drop', () => {
+  const { host, fixture } = setup();
+  host.querySelector<HTMLButtonElement>('button[aria-label="Search by image"]')!.click();
+  fixture.detectChanges();
+  const zone = host.querySelector('file-dropzone')!;
+  const drop = (file: File) => {
+    const event = new Event('drop', { cancelable: true });
+    Object.defineProperty(event, 'dataTransfer', { value: { files: [file] } });
+    zone.dispatchEvent(event);
+    fixture.detectChanges();
+  };
+  const preview = () => zone.querySelector('button.preview img')?.getAttribute('src');
+  const message = () => zone.querySelector('[selected] [role="alert"]')?.textContent;
+  drop(new File([], 'first.png', { type: 'image/png' }));
+  const original = preview();
+  expect(original).toMatch(/^blob:/);
+  drop(new File([], 'invalid.txt', { type: 'text/plain' }));
+  expect(preview()).toBe(original);
+  expect(message()).toContain('JPEG, PNG');
+  drop(new File([], 'next.jpg', { type: 'image/jpeg' }));
+  expect(preview()).toMatch(/^blob:/);
+  expect(preview()).not.toBe(original);
+  expect(message()).toBe('');
+});
+
+it('lets the mobile sheet finish closing before removing visual search', async () => {
+  const { fixture, host, breakpoint480 } = setup();
+  breakpoint480.matches = true;
+  breakpoint480.dispatchEvent(new Event('change'));
+  const prototype = HTMLDialogElement.prototype;
+  const original = Object.getOwnPropertyDescriptor(prototype, 'showModal');
+  prototype.showModal = function () { this.open = true; };
+  onTestFinished(() => {
+    if (original) Object.defineProperty(prototype, 'showModal', original);
+    else Reflect.deleteProperty(prototype, 'showModal');
+  });
+  const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="Search by image"]')!;
+  const focus = vi.spyOn(trigger, 'focus');
+  trigger.click();
+  expect(focus).not.toHaveBeenCalled();
+  fixture.detectChanges();
+  const sheet = host.querySelector<HTMLDialogElement>('bottom-sheet > dialog')!;
+  expect(sheet.open).toBe(true);
+  expect(sheet.querySelector('visual-search')).not.toBeNull();
+  expect(host.querySelector('.panel.visual')).toBeNull();
+  sheet.getAnimations = () => [];
+  sheet.close = () => { sheet.open = false; };
+  sheet.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  fixture.detectChanges();
+  expect(sheet.isConnected).toBe(true);
+  sheet.dispatchEvent(new Event('cancel', { cancelable: true }));
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(host.querySelector('bottom-sheet')).toBeNull();
+});
+
+it.each([true, false])('keeps focus on the combobox while navigating both grid actions (wide: %s)', wide => {
+  const { host, fixture, resize, open, dialog, field } = setup();
+  if (wide) resize(true);
+  else open();
+  const input = wide ? host.querySelector('input')! : field;
+  input.focus();
+  fixture.detectChanges();
+  const press = (key: string) => {
+    input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+  };
+  const active = () => document.getElementById(input.getAttribute('aria-activedescendant') ?? '');
+  expect(input.getAttribute('role')).toBe('combobox');
+  expect(input.getAttribute('aria-controls')).toBe(host.querySelector('[role="grid"]')!.id);
+  press('ArrowUp');
+  expect(active()?.textContent.trim()).toBe('food');
+  press('ArrowDown');
+  expect(active()?.textContent.trim()).toBe('polaroid');
+  press('ArrowRight');
+  expect(active()?.getAttribute('aria-label')).toContain('Remove polaroid');
+  press('ArrowLeft');
+  expect(active()?.textContent.trim()).toBe('polaroid');
+  press('ArrowRight');
+  press('Enter');
+  expect(fixture.componentInstance.history()).not.toContain('polaroid');
+  expect(active()).toBeNull();
+  expect(document.activeElement).toBe(input);
+  press('ArrowDown');
+  expect(active()?.textContent.trim()).toBe('martin caza');
+  press('Enter');
+  expect(fixture.componentInstance.query()).toBe('martin caza');
+  expect(active()).toBeNull();
+  expect(wide ? host.querySelector('.panel') : dialog.open).toBeFalsy();
+});
+
+it('clears the active cell on filtering and reopens the grid with an arrow after Escape', () => {
+  const { host, fixture, resize } = setup();
+  resize(true);
+  const input = host.querySelector('input')!;
+  input.focus();
+  fixture.detectChanges();
+  const press = (key: string) => {
+    input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    fixture.detectChanges();
+  };
+  press('ArrowDown');
+  press('Escape');
+  expect(input.getAttribute('aria-expanded')).toBe('false');
+  expect(input.hasAttribute('aria-activedescendant')).toBe(false);
+  press('ArrowDown');
+  expect(input.hasAttribute('aria-activedescendant')).toBe(true);
+  input.value = 'food';
+  input.dispatchEvent(new Event('input'));
+  fixture.detectChanges();
+  expect(input.hasAttribute('aria-activedescendant')).toBe(false);
+  host.querySelector<HTMLButtonElement>('[role="gridcell"] button')!.click();
+  fixture.detectChanges();
+  expect(host.querySelector('.panel')).toBeNull();
+  expect(document.activeElement).toBe(input);
 });

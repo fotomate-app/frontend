@@ -10,8 +10,8 @@ function preview(id: string, alt: string): PhotoPreview {
 
 export const mockPhotographers: PhotographerExplore[] = [
   {
-    id: 'anthony-richardson',
-    name: 'Anthony Richardson',
+    id: 'tony-richelieu',
+    name: 'Tony Richelieu',
     avatarURL: image('220453', 150),
     location: 'Paris, France',
     verified: true,
@@ -96,7 +96,7 @@ export const mockPhotographers: PhotographerExplore[] = [
   {
     id: 'malik-diallo',
     name: 'Malik Diallo',
-    avatarURL: image('2379005', 150),
+    avatarURL: image('9374381', 150),
     location: 'Paris, France',
     verified: true,
     bio: 'I cover live music, from basement gigs to summer festivals.',

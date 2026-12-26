@@ -1,23 +1,26 @@
-<dialog #dialog
+<dialog #dialog aria-label="Search for a photographer"
         (close)="onClose()"
-        (scroll)="onScroll()"
         data-lenis-prevent
 >
-  <header>
+  <header role="presentation">
     <button type="button" aria-label="Close search" (click)="dialog.close()">
       <svg icon="cross"></svg>
     </button>
     <input
       #field
-      autofocus
+      #combobox="searchCombobox"
+      [searchComboBox]="results()"
+      (chosen)="chooseSuggestion($event)"
+      (removeFromHistory)="removeFromHistory($event)"
       type="search"
-      name="search"
+      name="dialog-search"
       autocomplete="off"
       autocorrect="off"
       autocapitalize="off"
       spellcheck="false"
       enterkeyhint="search"
-      [(ngModel)]="query"
+      [value]="query()"
+      (input)="query.set(field.value)"
       placeholder="Search by name or style"
       aria-label="Find a photographer"
     />
@@ -28,6 +31,8 @@
     }
   </header>
   <section class="results" aria-label="Search results">
-    <search-panel class="wrapper" [results]="results()" (remove)="removeFromHistory($event); field.focus()" />
+    @if (results().length) {
+      <search-suggestions class="wrapper" [comboBox]="combobox" />
+    }
   </section>
 </dialog>

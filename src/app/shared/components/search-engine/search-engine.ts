@@ -1,16 +1,23 @@
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, input, signal, viewChild } from '@angular/core';
-import { mockFeatured, mockHistory, SearchService } from '../../../services/search-service';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, input, signal, viewChild } from '@angular/core';
+import {
+  mockFeatured,
+  mockHistory,
+  SearchService,
+} from '../../../services/search-service';
+import { BottomSheet } from '../bottom-sheet/bottom-sheet';
 import { Icon } from '../icon/icon';
 import { SearchDialog } from './search-dialog/search-dialog';
-import { SearchPanel } from './search-panel/search-panel';
-import { FormsModule } from '@angular/forms';
+import { SearchCombobox } from './search-suggestions/search-combobox';
+import { SearchSuggestions } from './search-suggestions/search-suggestions';
+import { VisualSearch } from './visual-search/visual-search';
 
 @Component({
   host: {
-    '(keydown.escape)': 'dismiss()',
+    '(keydown.escape)': 'bottomSheetVisualOpen() || dismissBottomSheet()',
+    '(document:pointerdown)': 'onPointerDown($event)',
     '(focusout)': 'onFocusOut($event)',
   },
-  imports: [Icon, SearchPanel, SearchDialog, FormsModule],
+  imports: [BottomSheet, Icon, SearchCombobox, SearchSuggestions, SearchDialog, VisualSearch],
   selector: 'search-engine',
   styleUrl: './search-engine.css',
   templateUrl: './search-engine.html',
@@ -18,28 +25,53 @@ import { FormsModule } from '@angular/forms';
 export class SearchEngine {
   query = signal('');
   history = signal(mockHistory);
-  protected readonly useDialog = signal(true);
-
   readonly featured = input(mockFeatured);
   readonly remoteMatches = input<string[]>([]);
-  protected readonly panelOpen = signal(false);
+  protected selectedImage = signal<File | null>(null);
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly search = inject(SearchService).createSearch(this);
 
-  private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
+  private readonly inputField = viewChild.required<ElementRef<HTMLInputElement>>('field');
   private readonly dialog = viewChild(SearchDialog);
+
+  private readonly visualSearchTrigger = viewChild<ElementRef<HTMLButtonElement>>('visualSearchTrigger');
+
+  protected readonly useDialog = signal(true);
+  protected readonly useBottomSheet = signal(false);
+
+  protected readonly anchored = signal<'search-suggestions' | 'visual-search' | null>(null);
+
+  protected readonly anchoredVisualOpen = computed(
+    () => !this.useBottomSheet() && this.anchored() === 'visual-search',
+  );
+
+  protected readonly bottomSheetVisualOpen = computed(
+    () => this.useBottomSheet() && this.anchored() === 'visual-search',
+  );
 
   constructor() {
     const injector = inject(Injector);
     const destroyRef = inject(DestroyRef);
+
     afterNextRender(() => {
-      const viewport = window.matchMedia('(width >= 50rem)');
-      const update = () => {
-        const useDialog = !viewport.matches;
-        const field = this.field().nativeElement;
+      const breakpoint480 = window.matchMedia('(width < 480px)');
+
+      const updateVisualSearchLayout = () => this.useBottomSheet.set(breakpoint480.matches);
+      updateVisualSearchLayout();
+      breakpoint480.addEventListener('change', updateVisualSearchLayout);
+      destroyRef.onDestroy(() =>
+        breakpoint480.removeEventListener('change', updateVisualSearchLayout),
+      );
+
+      const breakpoint800 = window.matchMedia('(width < 800px)');
+
+      const updateSearchInputMode = () => {
+        const useDialog = breakpoint800.matches;
+        const field = this.inputField().nativeElement;
         const transferFocus = useDialog ? field.matches(':focus') : this.dialog()?.isOpen();
 
-        this.panelOpen.set(false);
+        if (this.anchored() !== 'visual-search') this.anchored.set(null);
         this.useDialog.set(useDialog);
         if (!transferFocus) return;
 
@@ -49,39 +81,77 @@ export class SearchEngine {
             if (!useDialog) {
               field.focus({ preventScroll: true });
             } else if (field.matches(':focus')) {
-              this.openDialog();
+              this.openSearchDialog();
             }
           },
           { injector },
         );
       };
-      update();
-      viewport.addEventListener('change', update);
-      destroyRef.onDestroy(() => viewport.removeEventListener('change', update));
+      updateSearchInputMode();
+      breakpoint800.addEventListener('change', updateSearchInputMode);
+      destroyRef.onDestroy(() =>
+        breakpoint800.removeEventListener('change', updateSearchInputMode),
+      );
     });
   }
 
-  protected open() {
+  protected chooseSuggestion(text: string) {
+    this.query.set(text);
+    this.anchored.set(null);
+  }
+
+  protected openSearch(event: Event) {
     if (this.useDialog()) {
-      this.openDialog();
+      event.preventDefault();
+      this.openSearchDialog();
     } else {
-      this.panelOpen.set(true);
+      this.anchored.set('search-suggestions');
     }
   }
 
-  protected openDialog() {
+  private openSearchDialog() {
+    this.anchored.set(null);
     this.dialog()?.open();
   }
 
-  protected dismiss() {
-    if (!this.panelOpen()) return;
-    this.field().nativeElement.focus();
-    this.panelOpen.set(false);
+  protected closeSuggestions() {
+    if (this.anchored() === 'search-suggestions') this.anchored.set(null);
+  }
+
+  protected toggleVisualSearch(button: HTMLButtonElement) {
+    if (!this.useBottomSheet()) {
+      button.focus({ preventScroll: true });
+    }
+    this.anchored.update((anchored) => (anchored === 'visual-search' ? null : 'visual-search'));
+  }
+
+  protected dismissBottomSheet() {
+    if (!this.anchored()) return;
+    if (this.anchored() === 'visual-search') {
+      if (this.anchoredVisualOpen()) this.visualSearchTrigger()?.nativeElement.focus({ preventScroll: true });
+      this.anchored.set(null);
+      return;
+    }
+    this.inputField().nativeElement.focus();
+    this.anchored.set(null);
+  }
+
+  protected onPointerDown(event: PointerEvent) {
+    if (this.bottomSheetVisualOpen()) return;
+    if (
+      this.anchored() === 'visual-search' &&
+      !event.composedPath().includes(this.host.nativeElement)
+    ) {
+      this.anchored.set(null);
+    }
   }
 
   protected onFocusOut(event: FocusEvent) {
+    if (this.bottomSheetVisualOpen()) return;
+    /** Safari can blur the trigger before its click */
+    if (this.anchored() === 'visual-search' && !event.relatedTarget) return;
     if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) {
-      this.panelOpen.set(false);
+      this.anchored.set(null);
     }
   }
 }

@@ -1,5 +1,5 @@
 <span>
-  <svg icon="search"/>
+  <svg icon="search" />
 </span>
 <input #field
        type="search"
@@ -10,24 +10,60 @@
        spellcheck="false"
        enterkeyhint="search"
        [readOnly]="useDialog()"
-       (focus)="panelOpen.set(!useDialog())" (click)="open()"
-       (keydown.enter)="open()" (keydown.space)="openDialog()"
+       (focus)="anchored.set(useDialog() ? null : 'search-suggestions')"
+       (click)="openSearch($event)"
+       #combobox="searchCombobox"
+       [searchComboBox]="search.results()"
+       [comboBoxEnabled]="!useDialog()"
+       [suggestionsVisible]="anchored() === 'search-suggestions'"
+       (openRequested)="openSearch($event)"
+       (chosen)="chooseSuggestion($event)"
+       (removeFromHistory)="search.removeFromHistory($event)"
        placeholder="Find a photographer" aria-label="Find a photographer"
-       [value]="query()" (input)="query.set(field.value); panelOpen.set(true)" />
+       [value]="query()" (input)="query.set(field.value); anchored.set('search-suggestions')" />
 @if (query()) {
   <button class="submit" type="button" aria-label="submit query">
-    <svg icon="arrow-sharp"/>
+    <svg icon="arrow-sharp" />
   </button>
-} @else if (!field.matches(':focus')) {
-  <button type="button" aria-label="Search by image">
-    <svg icon="ref-search"/>
+} @else {
+  <button #visualSearchTrigger type="button"
+          [attr.aria-haspopup]="useBottomSheet() ? 'dialog' : null"
+          [attr.aria-label]="anchoredVisualOpen() ? 'Close image search' : 'Search by image'"
+          [class.ref-search-active]="anchoredVisualOpen()"
+          [attr.aria-expanded]="anchored() === 'visual-search'"
+          (focus)="closeSuggestions()"
+          (click)="toggleVisualSearch(visualSearchTrigger)">
+    @if (anchoredVisualOpen()) {
+      <span aria-hidden="true">×</span>
+    } @else {
+      <svg icon="ref-search" />
+    }
   </button>
 }
-@if (!useDialog() && panelOpen() && search.results().length > 0) {
-  <section class="panel" aria-label="Search results" data-lenis-prevent>
-    <search-panel [results]="search.results()" (remove)="search.removeFromHistory($event); field.focus()" />
-  </section>
+
+@switch (anchored()) {
+  @case ('visual-search') {
+    @if (useBottomSheet()) {
+      <bottom-sheet (dismissed)="dismissBottomSheet()">
+        <visual-search [(image)]="selectedImage" />
+      </bottom-sheet>
+    } @else {
+      <visual-search class="panel visual" [(image)]="selectedImage" />
+    }
+  }
+
+  @case ('search-suggestions') {
+    @if (!useDialog() && search.results().length) {
+      <section class="panel" aria-label="Search results" data-lenis-prevent>
+        <search-suggestions [comboBox]="combobox" />
+      </section>
+    }
+  }
 }
+
 @if (useDialog()) {
-  <search-dialog [(query)]="query" [(history)]="history" [featured]="featured()" [remoteMatches]="remoteMatches()" />
+  <search-dialog [(query)]="query"
+                 [(history)]="history"
+                 [featured]="featured()"
+                 [remoteMatches]="remoteMatches()" />
 }
