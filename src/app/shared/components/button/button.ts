@@ -8,10 +8,12 @@ type Variant = 'primary' | 'secondary';
   styleUrl: './button.css',
   host: {
     '[attr.data-variant]': 'variant()',
+    '[attr.data-raised]': 'raised() ? "" : null',
     '[attr.data-outline]': 'outline() ? "" : null',
   },
 })
 export class Button {
   variant = input<Variant>('primary');
+  readonly raised = input(false, { transform: booleanAttribute });
   outline = input(false, { transform: booleanAttribute });
 }

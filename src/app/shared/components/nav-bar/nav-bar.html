@@ -1,4 +1,4 @@
-<span class="nav-brand" role="link" aria-label="Fotomate home"
+<a class="nav-brand" role="link" aria-label="Fotomate home"
       [routerLink]="['/']"
 >
   @if (state().type === 'default') {
@@ -6,10 +6,10 @@
   } @else if (state().type === 'minimal') {
     <svg icon="fotomateLogo" viewBox="0 0 256 256"></svg>
   }
-</span>
-<span class="nav-actions">
+</a>
+<span class="actions">
   @if (state().type === 'default') {
-    <span class="active-route-label">{{ activeRouteName() }}</span>
+    <span class="route">{{ activeRouteName() }}</span>
   }
   <button aria-label="Shortcuts" #shortcutsTrigger popovertarget="nav-popover"
           [attr.aria-expanded]="activePanel() === 'shortcuts'"
@@ -24,7 +24,7 @@
   <div animatedPopover class="popover" id="nav-popover" [attr.aria-labelledby]="panelContent() + '-title'">
     <div class="panel-content" [hidden]="panelContent() !== 'shortcuts'">
       <span id="shortcuts-title" class="title">Quick Menu</span>
-      <div class="shortcuts-links">
+      <div class="links">
         <a class="link">
           <svg icon="explore"></svg>
           <p>Explore</p>
@@ -50,36 +50,36 @@
           <p>Help</p>
         </a>
       </div>
-      <div class="shortcuts-popover-actions">
+      <div class="tools">
         <icon-toggle
           icon="lightDark"
           label="Light theme"
           [active]="!isDarkTheme()"
           (activeChange)="toggleTheme()"
         />
-        <span class="regional-preferences">
+        <span>
           <svg icon="translate"/>
         </span>
-        <span class="accessibility" role="img" aria-label="Accessibility">
+        <span role="img" aria-label="Accessibility">
           <svg icon="accessibility"></svg>
         </span>
       </div>
     </div>
     <div class="panel-content" [hidden]="panelContent() !== 'account'">
       <span id="account-title" class="title">Account</span>
-      <div class="user-details">
-        <span class="profile-picture">
+      <div class="user">
+        <span class="avatar">
           <img draggable="false" src="https://images.pexels.com/photos/39977023/pexels-photo-39977023.jpeg" alt="">
         </span>
-        <span class="details">
+        <span>
           <p class="name">Paul Vernier</p>
           <p class="email">paul.vernier&#64;gmail.com</p>
         </span>
       </div>
-      <div class="account-popover-actions">
-        <button>Favorites</button>
-        <button>Manage my account</button>
-        <button class="sign-out">Sign out</button>
+      <div class="account">
+        <button class="action">Favorites</button>
+        <button class="action">Manage my account</button>
+        <button class="action action--sign-out">Sign out</button>
       </div>
     </div>
   </div>
