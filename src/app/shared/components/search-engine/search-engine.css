@@ -22,7 +22,7 @@
   }
 }
 
-:host(:has(> .panel.visual)) {
+:host(:has(> .anchored.visual)) {
   width: min(100%, 600px);
 }
 
@@ -50,7 +50,7 @@ button:has(svg[icon="ref-search"])
   padding-inline: .75rem;
 }
 
-:host(:has(> .panel.visual)) > :is(input, span) {
+:host(:has(> .anchored.visual)) > :is(input, span) {
   visibility: hidden;
 }
 
@@ -105,7 +105,7 @@ button.submit {
   }
 }
 
-.panel {
+.anchored {
   position: absolute;
   top: calc(100% + .5rem);
   inset-inline: var(--panel-inset-inline);
@@ -120,7 +120,7 @@ button.submit {
   }
 }
 
-.panel.visual {
+.anchored.visual {
   top: 0;
   inset-block-start: -1px;
   border-radius: var(--panel-radius);
@@ -134,7 +134,8 @@ bottom-sheet {
   --background-color: var(--color-raised);
 }
 
-bottom-sheet > visual-search {
-  min-height: 100%;
+bottom-sheet visual-search {
+  height: 500px;
   box-sizing: border-box;
+  padding-block-end: 50px;
 }
