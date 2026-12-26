@@ -78,7 +78,7 @@ export class SwipeDirective implements OnDestroy {
   private handleWheel(e: WheelEvent) {
     let restart: string | undefined;
     const state = this.state();
-    if (e.ctrlKey) return;
+    if (e.ctrlKey || (window.visualViewport?.scale ?? 1) > 1) return;
     if (this.horizontalPointer()) {
       e.preventDefault();
       e.stopPropagation();
