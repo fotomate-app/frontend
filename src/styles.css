@@ -15,6 +15,10 @@ html {
   scrollbar-gutter: stable;
 }
 
+html:has(visual-search dialog[open]) {
+  overflow: hidden;
+}
+
 html:has(search-dialog dialog[open]) {
   overflow: hidden;
 
@@ -78,11 +82,10 @@ body {
 
 :focus-visible {
   outline: 4px solid var(--color-blue);
-  outline-offset: 16px;
+  outline-offset: 4px;
 }
 
-button,
-img {
+button, img {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -111,6 +114,7 @@ img {
     oklch(from var(--color-brown) calc(l - .08) c h / 10%),
     oklch(from var(--color-brown) calc(l + .12) c h / 14%)
   );
+
   --color-blue-hover: light-dark(
     oklch(from var(--color-blue) calc(l - .08) c h / 10%),
     oklch(from var(--color-blue) calc(l + .12) c h / 14%)
@@ -150,10 +154,6 @@ img {
   --font-sans: 'Noto Sans Lisu', sans-serif;
   --font-eb-garamond: 'EB Garamond', serif;
 
-  --color-brown: #C1543E;
-  --color-blue: #007BFF;
-
-
 
   /*************************** Theme-aware colors ******************************/
 
@@ -163,6 +163,7 @@ img {
   --color-canvas: light-dark(var(--color-off-white), var(--color-off-black));
   --color-smoke: light-dark(var(--color-gray-dark-1), var(--color-gray-light-1));
   --color-background-15: color-mix(in oklab, var(--color-background) 15%, transparent);
+  --color-border: light-dark(rgba(0, 0, 0, .2), rgba(255, 255, 255, 0.1));
 
   --color-dark-gray: #242424;
   --color-mid-gray: #6E6E73;
@@ -175,8 +176,8 @@ img {
   /***************************** Color palettes ********************************/
 
   --color-white: #FFF;
-  --color-off-white: #F8F6F4;
-  --color-gray-light-4: #DFDDDB;
+  --color-off-white: #fcf6f4;
+  --color-gray-light-4: #fcf6f4;
   --color-gray-light-3: #C6C4C3;
   --color-gray-light-2: #AEACAB;
   --color-gray-light-1: #969594;
@@ -184,8 +185,8 @@ img {
   --color-gray-dark-1: #696867;
   --color-gray-dark-2: #535352;
   --color-gray-dark-3: #3F3E3E;
-  --color-gray-dark-4: #2B2B2B;
-  --color-off-black: #191919;
+  --color-gray-dark-4: #18191a;
+  --color-off-black: #131313;
   --color-black: #000;
 
 

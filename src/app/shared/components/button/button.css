@@ -14,6 +14,12 @@
     color: var(--color-white, black);
   }
 
+  :host([data-raised]) {
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 12%),
+      0 6px 16px rgb(0 0 0 / 16%);
+  }
+
   :host([data-outline]) {
     --border-width: 1px;
     border: 1px solid var(--color-surface);

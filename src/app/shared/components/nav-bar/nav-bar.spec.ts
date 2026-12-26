@@ -39,11 +39,11 @@ describe('NavBar', () => {
 
     await router.navigateByUrl('/');
     fixture.detectChanges();
-    expect(host.querySelector('.active-route-label')?.textContent).toBe('Home');
+    expect(host.querySelector('.route')?.textContent).toBe('Home');
 
     await router.navigateByUrl('/explore');
     fixture.detectChanges();
-    expect(host.querySelector('.active-route-label')?.textContent).toBe('Explore');
+    expect(host.querySelector('.route')?.textContent).toBe('Explore');
   });
 
   it('keeps the panel open through the fade and cancels stale dismissals', () => {
