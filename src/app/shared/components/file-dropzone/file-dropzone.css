@@ -1,0 +1,81 @@
+:host {
+  --dropzone-border-radius: 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-canvas);
+  border: 1px dashed var(--color-smoke);
+  border-radius: var(--dropzone-border-radius);
+}
+
+:host([data-state="dragging"]) {
+  border: 2px solid var(--color-brown);
+  background-color: var(--color-brown-hover);
+}
+
+.picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  pointer-events: none;
+}
+
+.picker:not(:disabled) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.picker:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -5px;
+}
+
+.content:not([hidden]) {
+  display: flex;
+  flex-grow: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  padding: 1rem;
+  text-align: center;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  color: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--color-brown-hover);
+}
+
+.remove:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}

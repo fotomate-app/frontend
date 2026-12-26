@@ -1,0 +1,38 @@
+<input #ref type="file" hidden
+       [attr.accept]="acceptedFormats() || null"
+       [multiple]="maxFiles() > 1"
+       (cancel)="resetPicker()"
+       (change)="onChange(ref)"/>
+<button #picker type="button" class="picker"
+        [disabled]="pickerDisabled()"
+        (click)="openPicker()">
+  <span class="sr-only">Choose a file</span>
+</button>
+<div class="content" [hidden]="state() !== 'idle'">
+  <ng-content select="[idle]">
+    <ng-content>
+      Drop a file@if (!pickerDisabled()) { or click to select }
+    </ng-content>
+  </ng-content>
+</div>
+<div class="content" [hidden]="state() !== 'dragging'">
+  <ng-content select="[dragging]">Drop here</ng-content>
+</div>
+<div class="content" [hidden]="state() !== 'dropped'">
+  <ng-content select="[selected]">
+    <div aria-live="polite">
+      @for (file of files(); track $index) {
+        <div class="file">
+          <span>{{ file.name }}</span>
+          <button #removeBtn type="button" class="remove"
+                  [attr.aria-label]="'Remove ' + file.name"
+                  (click)="removeFile(file)">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 3L13 13M13 3L3 13" stroke="red" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      }
+    </div>
+  </ng-content>
+</div>
