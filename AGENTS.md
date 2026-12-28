@@ -37,6 +37,11 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe`
 - When using external templates/styles, use paths relative to the component TS file.
 
+## Styling reusable components
+
+- Keep reusable components independent of Fotomate theme variables. Define component-prefixed CSS custom properties with `@property`, autonomous initial values, and `inherits: true` for host overrides. Include visible focus colors.
+- Map these properties to Fotomate theme tokens on the component selector in `src/styles.css`. Put overrides for individual uses in the consuming component's stylesheet.
+
 ## State Management
 
 - Use signals for local component state
