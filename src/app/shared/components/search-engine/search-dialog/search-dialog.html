@@ -1,7 +1,4 @@
-<dialog #dialog aria-label="Search for a photographer"
-        (close)="onClose()"
-        data-lenis-prevent
->
+<overlay-dialog #dialog ariaLabel="Search for a photographer" (opened)="focusField($event)">
   <header role="presentation">
     <button type="button" aria-label="Close search" (click)="dialog.close()">
       <svg icon="cross"></svg>
@@ -35,4 +32,4 @@
       <search-suggestions class="wrapper" [comboBox]="combobox" />
     }
   </section>
-</dialog>
+</overlay-dialog>

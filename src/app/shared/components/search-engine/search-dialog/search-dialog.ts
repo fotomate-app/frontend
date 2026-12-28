@@ -1,7 +1,6 @@
 import {
   Component,
   computed,
-  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -9,14 +8,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { mockFeatured, mockHistory, SearchService } from '../../../../services/search-service';
-import { preventScrollChaining } from '../../../utils/prevent-scroll-chaining';
-import { Icon } from '../../icon/icon';
+import { OverlayDialog } from '../../overlay-dialog/overlay-dialog';
+import { SpriteSvgIcon } from '../../sprite-svg-icon/sprite-svg-icon';
 import { SearchCombobox } from '../search-suggestions/search-combobox';
 import { SearchSuggestions } from '../search-suggestions/search-suggestions';
 
 @Component({
   selector: 'search-dialog',
-  imports: [Icon, SearchCombobox, SearchSuggestions],
+  imports: [SpriteSvgIcon, OverlayDialog, SearchCombobox, SearchSuggestions],
   styleUrl: './search-dialog.css',
   templateUrl: './search-dialog.html',
 })
@@ -37,19 +36,13 @@ export class SearchDialog {
   readonly results = this.search.results;
   readonly removeFromHistory = this.search.removeFromHistory;
 
-  private readonly dialogRef = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialogRef = viewChild.required(OverlayDialog);
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('field');
   private readonly input = computed(() => this.inputRef().nativeElement);
 
-  private dialogEvents?: AbortController;
-
-  constructor() {
-    inject(DestroyRef).onDestroy(() => this.dialogEvents?.abort());
-  }
-
   protected chooseSuggestion(text: string) {
     this.query.set(text);
-    this.dialogRef().nativeElement.close();
+    this.dialogRef().close();
   }
 
   clearInput() {
@@ -58,37 +51,21 @@ export class SearchDialog {
   }
 
   isOpen(): boolean {
-    return this.dialogRef().nativeElement.open;
+    return this.dialogRef().isOpen();
   }
 
   open(): void {
-    const dialog = this.dialogRef().nativeElement;
-    if (dialog.open) return;
+    this.dialogRef().open();
+  }
 
-    dialog.showModal();
+  protected focusField(signal: AbortSignal): void {
     const field = this.input();
     // Keep focus and caret placement synchronous with the opening gesture.
     field.focus();
     const end = field.value.length;
     field.setSelectionRange(end, end);
 
-    this.dialogEvents?.abort();
-    this.dialogEvents = new AbortController();
-    const { signal } = this.dialogEvents;
-    preventScrollChaining(dialog, signal);
-
     this.guardOpeningSelection(field, signal);
-
-    const viewport = window.visualViewport;
-    if (!viewport) return;
-
-    const resize = () => {
-      dialog.style.setProperty('--visual-viewport-height', `${viewport.height}px`);
-      dialog.style.top = `${viewport.offsetTop}px`;
-    };
-    viewport.addEventListener('resize', resize, { signal });
-    viewport.addEventListener('scroll', resize, { signal });
-    resize();
   }
 
   // Safari can reset the selection to zero after the first paint.
@@ -130,14 +107,5 @@ export class SearchDialog {
         field.setSelectionRange(end, end);
       }
     }, options);
-  }
-
-  protected onClose(): void {
-    const dialog = this.dialogRef().nativeElement;
-    if (dialog.open) return;
-    this.dialogEvents?.abort();
-    dialog.style.removeProperty('--visual-viewport-height');
-    dialog.style.removeProperty('top');
-    dialog.scrollTop = 0;
   }
 }

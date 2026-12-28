@@ -78,8 +78,8 @@ export class BottomSheet {
     const progress = Math.min(1, distance / (this.dragLimit * this.pixelsPerSvh));
 
     dialog.classList.add('dragging');
-    dialog.style.setProperty('--drag-y', distance + 'px');
-    dialog.style.setProperty('--backdrop-opacity', String(1 - progress));
+    dialog.style.setProperty('--bottom-sheet-drag-y', distance + 'px');
+    dialog.style.setProperty('--bottom-sheet-backdrop-opacity', String(1 - progress));
   }
 
   protected onPointerUp(event: PointerEvent) {
@@ -121,8 +121,14 @@ export class BottomSheet {
     this.pointerId = null;
     const dialog = this.dialog().nativeElement;
     dialog.classList.remove('dragging');
-    dialog.style.removeProperty('--drag-y');
-    dialog.style.removeProperty('--backdrop-opacity');
+    dialog.style.removeProperty('--bottom-sheet-drag-y');
+    dialog.style.removeProperty('--bottom-sheet-backdrop-opacity');
+  }
+
+  protected onCancel(event: Event): void {
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault();
+    void this.dismiss();
   }
 
   async dismiss() {

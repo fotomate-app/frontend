@@ -3,15 +3,15 @@
   --nav-offset: calc(var(--nav-bar-height) + .5rem);
 }
 
-
-
-.popover-backdrop {
+/****** must stay here... a custom popover backdrop designed to dim the content
+behind the popover without actually dimming the navbar itself ******/
+.nav-popover-backdrop {
   position: fixed;
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  view-transition-name: popover-backdrop;
-  backdrop-filter: var(--popover-backdrop-filter);
+  view-transition-name: nav-popover-backdrop;
+  backdrop-filter: var(--overlay-backdrop-filter);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -23,8 +23,3 @@
     animation: fade-backdrop 150ms ease-out reverse both;
   }
 }
-
-@keyframes fade-backdrop {
-  from { backdrop-filter: brightness(100%) saturate(100%) grayscale(0%); }
-}
-

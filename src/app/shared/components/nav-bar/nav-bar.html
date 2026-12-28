@@ -7,80 +7,198 @@
     <svg icon="fotomateLogo" viewBox="0 0 256 256"></svg>
   }
 </a>
-<span class="actions">
-  @if (state().type === 'default') {
-    <span class="route">{{ activeRouteName() }}</span>
-  }
-  <button aria-label="Shortcuts" #shortcutsTrigger popovertarget="nav-popover"
-          [attr.aria-expanded]="activePanel() === 'shortcuts'"
-          (click)="togglePopover($event, 'shortcuts', shortcutsTrigger)">
-    <svg icon="appsStroke"></svg>
-  </button>
-  <button aria-label="Account" #accountTrigger popovertarget="nav-popover"
-          [attr.aria-expanded]="activePanel() === 'account'"
-          (click)="togglePopover($event, 'account', accountTrigger)">
-    <svg icon="userFill"></svg>
-  </button>
-  <div animatedPopover class="popover" id="nav-popover" [attr.aria-labelledby]="panelContent() + '-title'">
-    <div class="panel-content" [hidden]="panelContent() !== 'shortcuts'">
-      <span id="shortcuts-title" class="title">Quick Menu</span>
-      <div class="links">
-        <a class="link">
-          <svg icon="explore"></svg>
-          <p>Explore</p>
+<button #menuTrigger type="button"
+        class="menu-trigger" aria-label="Menu" aria-haspopup="dialog"
+>
+  <svg icon="menu-outline"></svg>
+</button>
+@if (useSheetMenu()) {
+  <draggable-sheet #menu
+                   [trigger]="menuTrigger" [side]="'right'" ariaLabel="Menu"
+                   [showHandle]="false" size="100vw" [edgeSize]="40"
+  >
+    <div class="sheet-menu">
+      <button type="button" aria-label="Close menu"
+              (click)="menu.close()"
+              class="close-btn"
+      >
+        <svg icon="cross"></svg>
+      </button>
+      <div class="sheet-header">
+      </div>
+      <div #sheetMain class="sheet-main">
+        <a>
+          <svg icon="compass"></svg>
+          <span>Explore</span>
         </a>
-        <a class="link">
-          <svg icon="bookings"></svg>
-          <p>Bookings</p>
+        <a>
+          <svg icon="scheduled-filled"></svg>
+          <span>Bookings</span>
         </a>
-        <a class="link">
+        <a>
           <svg icon="messages"></svg>
-          <p>Chats</p>
+          <span>Messages</span>
         </a>
-        <a class="link">
-          <svg icon="arrow-square"></svg>
-          <p>For pros</p>
+        <a>
+          <svg icon="bookmark-filled"></svg>
+          <span>Favorites</span>
         </a>
-        <a class="link">
+        <a>
           <svg icon="book"></svg>
-          <p>Resources</p>
+          <span>Resources</span>
         </a>
-        <a class="link">
-          <svg icon="help"></svg>
-          <p>Help</p>
+        <a>
+          <svg icon="question-mark"></svg>
+          <span>Support</span>
         </a>
+        <details #settings class="settings">
+          <summary (click)="toggleSettings($event, sheetMain, settings)">
+            <span class="settings-label">
+              <svg icon="settings" aria-hidden="true"/>
+              <span>Settings</span>
+            </span>
+          </summary>
+          <ul #settingsList>
+            <li>
+              <details #appearance>
+                <summary (click)="toggleSettings($event, sheetMain, appearance, settingsList)">
+                  <svg icon="light-dark" aria-hidden="true"/>
+                  Appearance
+                </summary>
+                <ul>
+                  <li>
+                    <button type="button" [attr.aria-pressed]="isDarkTheme()"
+                            (click)="!isDarkTheme() && toggleTheme()">Dark</button>
+                  </li>
+                  <li>
+                    <button type="button" [attr.aria-pressed]="!isDarkTheme()"
+                            (click)="isDarkTheme() && toggleTheme()">Light</button>
+                  </li>
+                </ul>
+              </details>
+            </li>
+            <li>
+              <details #language>
+                <summary (click)="toggleSettings($event, sheetMain, language, settingsList)">
+                  <svg icon="translate" aria-hidden="true"/>
+                  Language
+                </summary>
+                <ul>
+                  <li>English</li>
+                  <li>French</li>
+                  <li>Spanish</li>
+                  <li>German</li>
+                </ul>
+              </details>
+            </li>
+            <li>
+              <details #accessibility>
+                <summary (click)="toggleSettings($event, sheetMain, accessibility, settingsList)">
+                  <svg icon="accessibility" aria-hidden="true"/>
+                  Accessibility
+                </summary>
+                <ul>
+                  <li>Reduce motion</li>
+                  <li>High contrast</li>
+                </ul>
+              </details>
+            </li>
+          </ul>
+        </details>
       </div>
-      <div class="tools">
-        <icon-toggle
-          icon="lightDark"
-          label="Light theme"
-          [active]="!isDarkTheme()"
-          (activeChange)="toggleTheme()"
-        />
-        <span>
-          <svg icon="translate"/>
-        </span>
-        <span role="img" aria-label="Accessibility">
-          <svg icon="accessibility"></svg>
-        </span>
+      <div class="sheet-footer">
+        <!--
+        <div>
+          <div class="user">
+            <span class="avatar">
+              <img draggable="false" src="https://images.pexels.com/photos/39977023/pexels-photo-39977023.jpeg" alt="">
+            </span>
+            <span>
+              <p class="name">Paul </p>
+            </span>
+          </div>
+        </div>
+        -->
+        <button type="button" class="sign-in">Sign in</button>
       </div>
     </div>
-    <div class="panel-content" [hidden]="panelContent() !== 'account'">
-      <span id="account-title" class="title">Account</span>
-      <div class="user">
-        <span class="avatar">
-          <img draggable="false" src="https://images.pexels.com/photos/39977023/pexels-photo-39977023.jpeg" alt="">
-        </span>
-        <span>
-          <p class="name">Paul Vernier</p>
-          <p class="email">paul.vernier&#64;gmail.com</p>
-        </span>
+  </draggable-sheet>
+} @else {
+  <span class="actions">
+    @if (state().type === 'default') {
+      <span class="route">{{ activeRouteName() }}</span>
+    }
+    <button aria-label="Shortcuts" #shortcutsTrigger popovertarget="nav-popover"
+            [attr.aria-expanded]="activeView() === 'shortcuts'"
+            (click)="togglePopover($event, 'shortcuts', shortcutsTrigger)">
+      <svg icon="menu-outline"></svg>
+    </button>
+    <button aria-label="Account" #accountTrigger popovertarget="nav-popover"
+            [attr.aria-expanded]="activeView() === 'account'"
+            (click)="togglePopover($event, 'account', accountTrigger)">
+      <svg icon="user"></svg>
+    </button>
+    <div animatedPopover class="popover" id="nav-popover" [attr.aria-labelledby]="viewContent() + '-title'">
+      <div class="panel-content" [hidden]="viewContent() !== 'shortcuts'">
+        <span id="shortcuts-title" class="title">Quick Menu</span>
+        <div class="links">
+          <a class="link">
+            <svg icon="compass"></svg>
+            <p>Explore</p>
+          </a>
+          <a class="link">
+            <svg icon="scheduled-filled"></svg>
+            <p>Bookings</p>
+          </a>
+          <a class="link">
+            <svg icon="messages"></svg>
+            <p>Messages</p>
+          </a>
+          <a class="link">
+            <svg icon="bookmark-filled"></svg>
+            <p>Favorites</p>
+          </a>
+          <a class="link">
+            <svg icon="book"></svg>
+            <p>Resources</p>
+          </a>
+          <a class="link">
+            <svg icon="question-mark"></svg>
+            <p>Support</p>
+          </a>
+        </div>
+        <div class="tools">
+          <icon-toggle-button
+            icon="light-dark"
+            label="Light theme"
+            [pressed]="!isDarkTheme()"
+            (pressedChange)="toggleTheme()"
+          />
+          <span>
+            <svg icon="translate"/>
+          </span>
+          <span role="img" aria-label="Accessibility">
+            <svg icon="accessibility"></svg>
+          </span>
+        </div>
       </div>
-      <div class="account">
-        <button class="action">Favorites</button>
-        <button class="action">Manage my account</button>
-        <button class="action action--sign-out">Sign out</button>
+      <div class="panel-content" [hidden]="viewContent() !== 'account'">
+        <span id="account-title" class="title">Account</span>
+        <div class="user">
+          <span class="avatar">
+            <img draggable="false" src="https://images.pexels.com/photos/39977023/pexels-photo-39977023.jpeg" alt="">
+          </span>
+          <span>
+            <p class="name">Paul Vernier</p>
+            <p class="email">paul.vernier&#64;gmail.com</p>
+          </span>
+        </div>
+        <div class="account">
+          <button class="action">Favorites</button>
+          <button class="action">Manage my account</button>
+          <button class="action action--sign-out">Sign out</button>
+        </div>
       </div>
     </div>
-  </div>
-</span>
+  </span>
+}

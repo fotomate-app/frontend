@@ -1,0 +1,41 @@
+@property --icon-toggle-button-size {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 36px;
+}
+
+@property --icon-toggle-button-pressed-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+
+@property --icon-toggle-button-pressed-background-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+
+:host {
+  display: inline-flex;
+}
+
+button {
+  box-sizing: border-box;
+  color: inherit;
+  background-color: transparent;
+  width: var(--icon-toggle-button-size);
+  height: var(--icon-toggle-button-size);
+  padding: .25rem;
+  border-radius: 9999px;
+}
+
+svg {
+  --icon-size: 100%;
+  fill: currentColor;
+}
+
+button[aria-pressed="true"] {
+  color: var(--icon-toggle-button-pressed-color);
+  background-color: var(--icon-toggle-button-pressed-background-color);
+}

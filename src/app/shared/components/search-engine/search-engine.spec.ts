@@ -6,8 +6,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 function setup() {
   const media = Object.assign(new EventTarget(), { matches: true });
-  const breakpoint480 = Object.assign(new EventTarget(), { matches: false });
-  vi.stubGlobal('matchMedia', vi.fn((query: string) => query === '(width < 480px)' ? breakpoint480 : media));
+  const bottomSheetQuery = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal('matchMedia', vi.fn((query: string) => query === '(width < 30rem)' ? bottomSheetQuery : media));
   const viewport = Object.assign(new EventTarget(), { height: 800, offsetTop: 0 });
   vi.stubGlobal('visualViewport', viewport);
   vi.stubGlobal('scrollTo', vi.fn());
@@ -32,7 +32,7 @@ function setup() {
     media.dispatchEvent(new Event('change'));
     fixture.detectChanges();
   };
-  return { fixture, resize, breakpoint480, host, dialog, field, viewport, open };
+  return { fixture, resize, bottomSheetQuery, host, dialog, field, viewport, open };
 }
 
 it('shows image search when the empty dialog returns focus to the read-only trigger', () => {
@@ -174,9 +174,9 @@ it('renders the search field without a dialog on an initially wide viewport', as
   expect(host.querySelector('dialog, .launcher, .anchored')).toBeNull();
 });
 
-it('switches at 800px and preserves the query and history across variants', () => {
+it('switches at 50rem and preserves the query and history across variants', () => {
   const { host, fixture, resize, open, dialog } = setup();
-  expect(window.matchMedia).toHaveBeenCalledWith('(width < 800px)');
+  expect(window.matchMedia).toHaveBeenCalledWith('(width < 50rem)');
   expect(host.querySelector('.anchored')).toBeNull();
   const original = host.querySelector('input')!;
   expect(original.readOnly).toBe(true);
@@ -420,6 +420,9 @@ it('shows the visual search prompt and keeps the selected photo when reopening',
   trigger.click();
   fixture.detectChanges();
   const prompt = () => host.querySelector('file-dropzone .content:not([hidden])')?.textContent?.trim();
+  const title = host.querySelector('.anchored.visual h1')!;
+  expect(title.hasAttribute('autofocus')).toBe(false);
+  expect(title.hasAttribute('tabindex')).toBe(false);
   const preview = () => host.querySelector('file-dropzone .content:not([hidden]) [selected] img');
   expect(prompt()).toBe('Drop a photo or click to pick');
   const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
@@ -508,9 +511,9 @@ it('replaces the visual search photo only after a valid drop', () => {
 });
 
 it('lets the mobile sheet finish closing before removing visual search', async () => {
-  const { fixture, host, breakpoint480 } = setup();
-  breakpoint480.matches = true;
-  breakpoint480.dispatchEvent(new Event('change'));
+  const { fixture, host, bottomSheetQuery } = setup();
+  bottomSheetQuery.matches = true;
+  bottomSheetQuery.dispatchEvent(new Event('change'));
   const prototype = HTMLDialogElement.prototype;
   const original = Object.getOwnPropertyDescriptor(prototype, 'showModal');
   prototype.showModal = function () { this.open = true; };

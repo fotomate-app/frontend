@@ -1,59 +1,44 @@
-/*** You can add global styles to this file, and also import other style files *******/
-
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..800&family=Noto+Sans+Lisu:wght@400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..800&family=Google+Sans:wght@400..700&family=Google+Sans+Flex:wght@100..1000&family=Noto+Sans+Lisu:wght@400..700&family=Open+Sans:wght@300..800&display=swap');
 @import 'lenis/dist/lenis.css';
 @import 'tailwindcss';
 
-* {
-  box-sizing: border-box;
+/********************************** Shared animations **********************************/
+
+@keyframes fade-backdrop {
+  from { backdrop-filter: brightness(100%) saturate(100%) grayscale(0%); }
 }
 
-html {
-  background-color: var(--color-canvas);
-  overscroll-behavior-y: none;
-  scrollbar-width: none;
-  scrollbar-gutter: stable;
+/********************************** View Transitions **********************************/
+
+/* keeps the mobile menu above the page while the theme changes. */
+nav-bar draggable-sheet dialog[open] {
+  view-transition-name: nav-sheet;
 }
 
-html:has(bottom-sheet dialog[open]) {
-  overflow: hidden;
-}
-
-html:has(search-dialog dialog[open]) {
-  overflow: hidden;
-
-  /* Restrict vertical gestures before Safari starts panning above the keyboard. */
-  &, body {
-    touch-action: pan-x pinch-zoom;
-  }
-}
-
-/* Keep horizontal trackpad swipes over photos from navigating browser history. */
-html:has(photo-stack:hover) {
-  overscroll-behavior-x: none;
-}
-
-:root {
-  --popover-backdrop-filter: brightness(40%) saturate(50%) grayscale(70%);
+nav-bar draggable-sheet .sheet-backdrop:popover-open {
+  view-transition-name: nav-sheet-backdrop;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root),
 ::view-transition-group(open-nav),
 ::view-transition-group(glass-nav),
+::view-transition-group(nav-sheet),
 ::view-transition-group(nav-popover) {
   animation-duration: 150ms;
   animation-timing-function: ease-in-out;
 }
 
 /* Filter the changing page once, without cross-fading two full-screen backdrops. */
-::view-transition-group(popover-backdrop) {
+::view-transition-group(nav-popover-backdrop),
+::view-transition-group(nav-sheet-backdrop) {
   animation: none;
-  backdrop-filter: var(--popover-backdrop-filter);
+  backdrop-filter: var(--overlay-backdrop-filter);
   pointer-events: none;
 }
 
-::view-transition-image-pair(popover-backdrop) {
+::view-transition-image-pair(nav-popover-backdrop),
+::view-transition-image-pair(nav-sheet-backdrop) {
   display: none;
 }
 
@@ -65,6 +50,106 @@ html:has(photo-stack:hover) {
   border-radius: 24px;
 }
 
+/********************************** Global styles *********************************/
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--color-canvas);
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  scrollbar-gutter: stable;
+}
+
+file-dropzone {
+  --file-dropzone-border-color: var(--color-smoke);
+  --file-dropzone-background-color: var(--color-canvas);
+  --file-dropzone-dragging-border-color: var(--color-accent);
+  --file-dropzone-dragging-background-color: var(--color-accent-hover);
+  --file-dropzone-focus-visible-color: var(--color-focus);
+
+
+  /* to be removed, it's a default internal state, not used at project level */
+  --file-dropzone-remove-color: var(--color-pink);
+  --file-dropzone-remove-hover-background-color: var(--color-brown-hover);
+}
+
+segmented-control {
+  --segmented-control-color: var(--color-foreground);
+  --segmented-control-selected-color: var(--color-background);
+  --segmented-control-background-color: var(--color-background-15);
+  --segmented-control-focus-color: var(--color-focus);
+}
+
+
+[fButton][data-variant="primary"] {
+  --button-outline-color: var(--color-foreground);
+  --button-outline-contrast: var(--color-background);
+}
+
+[fButton][data-variant="secondary"] {
+  --button-outline-color: var(--color-background);
+  --button-outline-contrast: var(--color-foreground);
+}
+
+icon-toggle-button {
+  --icon-toggle-button-pressed-color: var(--color-background);
+  --icon-toggle-button-pressed-background-color: var(--color-foreground);
+}
+
+/* min-inline-size to set the min-width since full-width fixed dialogs size themselves against the viewport, independently of body. */
+:is(bottom-sheet, overlay-dialog, draggable-sheet:is([data-side="top"], [data-side="bottom"])) > dialog {
+  min-inline-size: var(--page-min-width);
+}
+
+bottom-sheet {
+  --bottom-sheet-background-color: var(--color-canvas);
+  --bottom-sheet-handle-color: var(--color-handle);
+  --bottom-sheet-backdrop-filter: var(--overlay-backdrop-filter);
+}
+
+bottom-sheet:has(visual-search) {
+  --bottom-sheet-background-color: light-dark(var(--color-canvas), var(--color-raised));
+}
+
+draggable-sheet {
+  --draggable-sheet-background-color: var(--color-canvas);
+  --draggable-sheet-focus-visible-color: var(--color-focus);
+}
+
+
+search-engine {
+  background-color: light-dark(var(--color-canvas), var(--color-raised));
+  border: 1px solid var(--color-subtle-border);
+  --search-engine-shadow:
+    0 2px 4px rgb(0 0 0 / 12%),
+    0 6px 16px rgb(0 0 0 / 16%);
+}
+
+html:has(:is(bottom-sheet, draggable-sheet) dialog[open]) {
+  overflow: hidden;
+}
+
+html:has(overlay-dialog dialog[open]) {
+  overflow: hidden;
+
+  /* restricts vertical gestures before Safari starts panning above the keyboard. */
+  &, body {
+    touch-action: pan-x pinch-zoom;
+  }
+}
+
+/* keeps horizontal trackpad swipes over photos from navigating browser history. */
+html:has(photo-stack:hover) {
+  overscroll-behavior-x: none;
+}
+
+:root {
+  --overlay-backdrop-filter: brightness(40%) saturate(50%) grayscale(70%);
+}
+
 body {
   --page-min-width: 320px;
   --page-max-width: 2560px;
@@ -72,7 +157,8 @@ body {
   @apply text-ui;
 
   min-inline-size: var(--page-min-width);
-  overflow-inline: hidden;
+  /* Keep sticky elements tied to the viewport when a dialog locks html scrolling. */
+  overflow-inline: clip;
 
   a:hover, button:hover {
     cursor: pointer;
@@ -81,7 +167,7 @@ body {
 }
 
 :focus-visible {
-  outline: 4px solid var(--color-blue);
+  outline: 4px solid var(--color-focus);
   outline-offset: 4px;
 }
 
@@ -94,42 +180,27 @@ img {
   -webkit-touch-callout: none;
 }
 
+
+
 @theme static {
-  /***************************** Text hierarchy ********************************/
+  /***************************** text hierarchy ********************************/
 
-  --color-primary: var(--color-surface);
-  --color-secondary: color-mix(in oklch, var(--color-smoke), var(--color-surface) 35%);
-  --color-muted: color-mix(in oklch, var(--color-smoke), var(--color-surface) 15%);
-
-
-  /****************************** Hover states *********************************/
-
-  --color-smoke-hover: color-mix(in oklch, var(--color-smoke), var(--color-surface) 50%);
-  --color-surface-hover: color-mix(in oklch, var(--color-surface), var(--color-background) 15%);
-  --color-background-hover: color-mix(in oklch, var(--color-background), var(--color-surface) 6%);
-  --color-canvas-hover: color-mix(in oklch, var(--color-canvas), var(--color-surface) 6%);
-  --color-raised-hover: color-mix(in oklch, var(--color-raised), var(--color-surface) 6%);
-
-  --color-brown-hover: light-dark(
-    oklch(from var(--color-brown) calc(l - .08) c h / 10%),
-    oklch(from var(--color-brown) calc(l + .12) c h / 14%)
-  );
-
-  --color-blue-hover: light-dark(
-    oklch(from var(--color-blue) calc(l - .08) c h / 10%),
-    oklch(from var(--color-blue) calc(l + .12) c h / 14%)
-  );
-}
-
-@theme {
-
-  /****************************** Breakpoints **********************************/
-
-  --breakpoint-md: 640px;
-  --breakpoint-xl: 1280px;
+  --text-color-primary: var(--color-foreground);
+  --text-color-secondary: color-mix(in oklch, var(--color-smoke), var(--color-foreground) 35%);
+  --text-color-muted: color-mix(in oklch, var(--color-smoke), var(--color-foreground) 15%);
 
 
-  /*************************** Static font sizes *******************************/
+  /********************************* colors ******************************/
+
+  --color-focus: var(--color-blue);
+  --color-accent: var(--color-brown);
+  --color-blue-active: rgba(0, 122, 255, 1);
+  --color-accent-hover: var(--color-brown-hover);
+  --color-subtle-border: light-dark(rgba(0, 0, 0, .1), rgba(255, 255, 255, 0.1));
+  --color-handle: light-dark(rgb(0 0 0 / 0.5), rgb(255 255 255 / 0.5));
+
+
+  /*************************** static font sizes *******************************/
 
   --text-base: 1rem;
   --text-md: 1.125rem;
@@ -138,7 +209,7 @@ img {
   --text-3xl: 3.75rem;
 
 
-  /************************* Responsive font sizes *****************************/
+  /************************* responsive font sizes *****************************/
 
   --text-ui: clamp(0.875rem, 0.15625vw + 0.8125rem, 0.9375rem);
 
@@ -149,34 +220,44 @@ img {
   --fluid-text-3xl: clamp(3.75rem, 4vw + 2.75rem, 5.75rem);
 
 
-  /***************************** Font variables ********************************/
+  /***************************** font variables ********************************/
 
-  --font-sans: 'Noto Sans Lisu', sans-serif;
+  --font-sans: 'Google Sans Flex', sans-serif;
   --font-eb-garamond: 'EB Garamond', serif;
 
 
-  /*************************** Theme-aware colors ******************************/
+  /*************************** theme-aware colors ******************************/
 
-  --color-surface: light-dark(var(--color-black), var(--color-white));
+  --color-canvas: light-dark(var(--color-white), var(--color-shadow));
+  --color-foreground: light-dark(var(--color-black), var(--color-white));
   --color-background: light-dark(var(--color-white), var(--color-black));
-  --color-raised: light-dark(var(--color-gray-light-4), var(--color-gray-dark-4));
-  --color-canvas: light-dark(var(--color-off-white), var(--color-off-black));
+  --color-raised: light-dark(var(--color-white), var(--color-gray-dark-4));
   --color-smoke: light-dark(var(--color-gray-dark-1), var(--color-gray-light-1));
-  --color-background-15: color-mix(in oklab, var(--color-background) 15%, transparent);
-  --color-border: light-dark(rgba(0, 0, 0, .2), rgba(255, 255, 255, 0.1));
 
-  --color-dark-gray: #242424;
-  --color-mid-gray: #6E6E73;
-  --color-light-gray: #909090;
-  --color-blue-trust: #007BFF;
-  --color-blue-indigo: #009FD9;
-  --color-blue-accent: #0060DF;
+  --color-background-15: color-mix(in oklab, var(--color-background) 15%, transparent);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
   /***************************** Color palettes ********************************/
 
   --color-white: #FFF;
-  --color-off-white: #fcf6f4;
+  --color-cloud: #e3e3e3;
   --color-gray-light-4: #fcf6f4;
   --color-gray-light-3: #C6C4C3;
   --color-gray-light-2: #AEACAB;
@@ -186,12 +267,8 @@ img {
   --color-gray-dark-2: #535352;
   --color-gray-dark-3: #3F3E3E;
   --color-gray-dark-4: #18191a;
-  --color-off-black: #131313;
+  --color-shadow: #131313;
   --color-black: #000;
-
-
-  --color-navy: #101f30;
-  --color-navy-dark: #101318;
 
 
   --color-brown-light-5: #F9EEEC;
@@ -205,6 +282,11 @@ img {
   --color-brown-dark-3: #59271D;
   --color-brown-dark-4: #361811;
   --color-brown-dark-5: #130806;
+
+  --color-brown-hover: light-dark(
+    oklch(from var(--color-brown) calc(l - .08) c h / 10%),
+    oklch(from var(--color-brown) calc(l + .12) c h / 14%)
+  );
 
 
   --color-maroon-light-5: #A65633;

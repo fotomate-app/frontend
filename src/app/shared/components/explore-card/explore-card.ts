@@ -3,11 +3,11 @@ import { NgOptimizedImage } from '@angular/common';
 import { PhotoStack } from '../photo-stack/photo-stack';
 import { ProfileCard } from '../profile-card/profile-card';
 import { Button } from '../button/button';
-import { Icon } from '../icon/icon';
+import { SpriteSvgIcon } from '../sprite-svg-icon/sprite-svg-icon';
 import { PhotographerExplore } from '../../../webservices/photographer-service';
 
 @Component({
-  imports: [Icon, NgOptimizedImage, PhotoStack, ProfileCard, Button],
+  imports: [SpriteSvgIcon, NgOptimizedImage, PhotoStack, ProfileCard, Button],
   selector: 'explore-card',
   styleUrl: './explore-card.css',
   templateUrl: './explore-card.html',

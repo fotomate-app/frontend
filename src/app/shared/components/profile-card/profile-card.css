@@ -12,6 +12,10 @@
   border-color: var(--color-smoke);
   background-color: var(--color-raised);
 
+  box-shadow:
+    0 2px 8px -2px rgb(0 0 0 / 10%),
+    0 6px 32px -12px rgb(0 0 0 / 40%);
+
   header {
     position: relative;
     display: flex;
@@ -39,7 +43,7 @@
       font-weight: 600;
 
       .location {
-        color: var(--color-muted);
+        color: var(--text-color-muted);
       }
     }
   }

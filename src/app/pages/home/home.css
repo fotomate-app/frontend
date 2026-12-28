@@ -12,18 +12,14 @@
 
   overflow: clip;
 
-  color: var(--color-surface);
+  color: var(--color-foreground);
+  background-color: var(--color-canvas);
+
   line-height: 1.5;
 }
 
 search-engine {
-  --panel-inset-inline: -2px;
-  border: 1px solid var(--color-border);
-  background-color: var(--color-raised);
-  box-shadow:
-    inset 0 0 0 1px var(--color-raised),
-    0 2px 4px rgb(0 0 0 / 12%),
-    0 6px 16px rgb(0 0 0 / 16%);
+  --search-engine-anchored-inset-inline: -2px;
 }
 
 
@@ -131,7 +127,7 @@ div.cta {
 .motto,
 .placeholder-content {
   font-family: var(--font-eb-garamond), serif;
-  font-weight: 500;
+  font-weight: 600;
   font-size: var(--fluid-text-xl);
   line-height: calc(2 / 1.5);
 }
@@ -206,7 +202,7 @@ svg[icon="square"] {
   right: 0;
 }
 
-svg[icon="plusSign"] {
+svg[icon="plus"] {
   bottom: 45%;
   right: 0;
 }

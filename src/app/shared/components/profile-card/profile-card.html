@@ -8,16 +8,16 @@
   </span>
 </header>
 <main>
-  <svg icon="quoteFill" class="quote"></svg>
+  <svg icon="quotes" class="quote"></svg>
   <p class="bio">{{ data().bio }}</p>
   @if( data().verified ){
     <div class="verification-status">
-      <svg icon="shieldTrustFill"></svg>
+      <svg icon="shield-trust"></svg>
       <span>Verified</span>
     </div>
   }
   <div class="actions">
     <button fButton [variant]="'primary'">Pricing</button>
-    <svg icon="bookmarkStroke" class="bookmark"></svg>
+    <svg icon="bookmark-outline" class="bookmark"></svg>
   </div>
 </main>

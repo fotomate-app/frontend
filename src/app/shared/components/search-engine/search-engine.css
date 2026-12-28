@@ -1,6 +1,21 @@
+@property --search-engine-shadow {
+  syntax: '*';
+  inherits: true;
+  initial-value: none;
+}
+
+@property --search-engine-anchored-inset-inline {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+:host,
+.anchored {
+  box-shadow: var(--search-engine-shadow, none);
+}
+
 :host {
-  --panel-radius: 24px;
-  --panel-inset-inline: 0;
   position: relative;
   display: flex;
   align-items: center;
@@ -41,8 +56,8 @@ search-dialog {
   display: contents;
 }
 
-span:has(svg[icon="search"]),
-button:has(svg[icon="ref-search"])
+span:has(svg[icon="magnifier"]),
+button:has(svg[icon="image-scan"])
 {
   height: 100%;
   display: inline-flex;
@@ -108,30 +123,23 @@ button.submit {
 .anchored {
   position: absolute;
   top: calc(100% + .5rem);
-  inset-inline: var(--panel-inset-inline);
+  background-color: inherit;
+  inset-inline: var(--search-engine-anchored-inset-inline);
   z-index: 1;
   box-sizing: border-box;
   overflow: clip;
   border: inherit;
   border-radius: 24px;
-
-  search-suggestions {
-    background-color: var(--color-raised);
-  }
 }
 
 .anchored.visual {
   top: 0;
   inset-block-start: -1px;
-  border-radius: var(--panel-radius);
+  border-radius: 24px;
   overflow-x: hidden;
   overscroll-behavior: none;
 
   height: 400px;
-}
-
-bottom-sheet {
-  --background-color: var(--color-raised);
 }
 
 bottom-sheet visual-search {

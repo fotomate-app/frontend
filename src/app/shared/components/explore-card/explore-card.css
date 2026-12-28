@@ -129,7 +129,7 @@ profile-card {
 }
 
 .location {
-  color: var(--color-smoke);
+  color: var(--text-color-muted);
 }
 
 svg {

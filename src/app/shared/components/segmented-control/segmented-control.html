@@ -1,0 +1,22 @@
+@if (options().length) {
+  <div class="wrapper" role="radiogroup" [attr.aria-label]="label()">
+    @if (selectedIndex() >= 0) {
+      <span class="indicator" [style.--index]="selectedIndex()"></span>
+    }
+    @for (option of options(); track option.value) {
+      <label>
+        <input
+          type="radio"
+          [name]="groupName"
+          [value]="option.value"
+          [checked]="selected() === option.value"
+          (change)="selected.set(option.value)"
+        />
+        @if (option.icon; as icon) {
+          <svg [icon]="icon"></svg>
+        }
+        <span [class.visually-hidden]="option.icon">{{ option.label }}</span>
+      </label>
+    }
+  </div>
+}

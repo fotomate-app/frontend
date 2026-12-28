@@ -1,14 +1,47 @@
-import { Component, computed, inject, model, signal, viewChild, type WritableSignal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  model,
+  signal,
+  viewChild,
+  type WritableSignal,
+} from '@angular/core';
+import { gsap } from 'gsap';
 import { AnimatedPopover } from '../../directives/animated-popover';
 import { ThemeService } from '../../../services/theme-service';
 import { Router, ROUTER_OUTLET_DATA, RouterLink } from '@angular/router';
-import { Icon } from '../icon/icon';
-import { iconToggle } from '../icon-toggle/icon-toggle';
+import { SpriteSvgIcon } from '../sprite-svg-icon/sprite-svg-icon';
+import { IconToggleButton } from '../icon-toggle-button/icon-toggle-button';
+import { DraggableSheet } from '../draggable-sheet/draggable-sheet';
 
-type NavPanel = 'shortcuts' | 'account';
+export type NavBarState = NavBarBaseState & NavBarAppearance;
+
+type NavBarOverrides = Partial<Pick<NavBarBaseState, 'position' | 'isHidden'>> &
+  (NavBarAppearance | { appearance?: never; backgroundColor?: never });
+
+interface NavBarBaseState {
+  type: NavBarType;
+  position: NavBarPosition;
+  isHidden: boolean;
+  hasOpenPopover: boolean;
+  isHovered: boolean;
+}
+
+type NavBarPosition = 'fixed' | 'absolute' | 'sticky';
+
+type NavBarType = 'default' | 'minimal';
+
+type NavBarAppearance =
+  | { appearance: 'glass' | 'transparent'; backgroundColor?: never }
+  | { appearance: 'solid'; backgroundColor: string };
+
+type NavView = 'shortcuts' | 'account';
 
 @Component({
-  imports: [AnimatedPopover, Icon, RouterLink, iconToggle],
+  imports: [AnimatedPopover, SpriteSvgIcon, RouterLink, IconToggleButton, DraggableSheet],
   selector: 'nav-bar',
   host: {
     role: 'navigation',
@@ -32,6 +65,28 @@ export class NavBar {
 
   state = model.required<NavBarState>();
 
+  protected readonly useSheetMenu = signal(false);
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => {
+      for (const timeline of this.settingsTimelines.values()) timeline.kill();
+    });
+
+    afterNextRender(() => {
+      const sheetMenuQuery = window.matchMedia('(width < 40rem)');
+
+      const updateMenuLayout = () => {
+        if (sheetMenuQuery.matches === this.useSheetMenu()) return;
+        this.closePopover();
+        this.useSheetMenu.set(sheetMenuQuery.matches);
+      };
+      updateMenuLayout();
+      sheetMenuQuery.addEventListener('change', updateMenuLayout);
+      destroyRef.onDestroy(() => sheetMenuQuery.removeEventListener('change', updateMenuLayout));
+    });
+  }
+
   protected readonly activeRouteName = computed<string>(() => {
     if (!this.router.lastSuccessfulNavigation()) return '';
     return this.router.routerState.snapshot.root.firstChild?.data['label'] ?? '';
@@ -51,61 +106,124 @@ export class NavBar {
   ];
   protected readonly locale = signal(this.locales[0]);
 
-  protected readonly currency = signal('GBP');
-  protected readonly currencySymbol = computed(() => {
-    const currency = this.currency();
-    const symbol = new Intl.NumberFormat('en', {
-      style: 'currency',
-      currency,
-      currencyDisplay: 'narrowSymbol',
-    })
-      .formatToParts(0)
-      .find((part) => part.type === 'currency')?.value;
-    return symbol === currency ? undefined : symbol;
-  });
-
   protected readonly backgroundColor = computed(() => {
     const state = this.state();
     return state.appearance === 'solid' ? state.backgroundColor : undefined;
   });
 
-  private readonly popover = viewChild.required(AnimatedPopover);
+  private readonly popover = viewChild(AnimatedPopover);
   // Keep the last content mounted during the closing fade.
-  protected readonly panelContent = signal<NavPanel>('shortcuts');
-  protected readonly activePanel = computed(() =>
-    this.state().hasOpenPopover ? this.panelContent() : null,
+  protected readonly viewContent = signal<NavView>('shortcuts');
+  protected readonly activeView = computed(() =>
+    this.state().hasOpenPopover ? this.viewContent() : null,
   );
 
-  protected togglePopover(event: MouseEvent, panel: NavPanel, trigger: HTMLButtonElement): void {
+  private readonly settingsTimelines = new Map<HTMLDetailsElement, gsap.core.Timeline>();
+
+  protected toggleSettings(
+    event: MouseEvent,
+    container: HTMLElement,
+    settings: HTMLDetailsElement,
+    group?: HTMLUListElement,
+  ): void {
     event.preventDefault();
-    const current = this.activePanel();
-    if (current === panel) {
+    const opening = !settings.open || settings.querySelector<HTMLUListElement>(':scope > ul')!.inert;
+    // Native details grouping would hide the previous section before its exit animation.
+    if (opening && group) {
+      for (const sibling of group.querySelectorAll<HTMLDetailsElement>(':scope > li > details[open]')) {
+        if (sibling !== settings && !sibling.querySelector<HTMLUListElement>(':scope > ul')!.inert) {
+          this.animateSettings(container, sibling, false);
+        }
+      }
+    }
+    this.animateSettings(container, settings, opening);
+  }
+
+  private animateSettings(container: HTMLElement, settings: HTMLDetailsElement, opening: boolean): void {
+    this.settingsTimelines.get(settings)?.kill();
+    const list = settings.querySelector<HTMLUListElement>(':scope > ul')!;
+    const scrollTarget = () => settings.classList.contains('settings')
+      ? container.scrollHeight - container.clientHeight
+      : container.scrollTop + Math.max(0, list.getBoundingClientRect().bottom - container.getBoundingClientRect().bottom);
+    const chevronAngle = opening ? '225deg' : '45deg';
+    const items = Array.from(list.children);
+    const duration = items.length * 0.1;
+    const staggerDuration = duration * 0.4;
+    const itemDuration = duration - staggerDuration;
+    const reset = () => {
+      list.inert = false;
+      gsap.set(list, { clearProps: 'height,overflow' });
+      gsap.set(items, { clearProps: 'transform,opacity' });
+      this.settingsTimelines.delete(settings);
+    };
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      reset();
+      settings.open = opening;
+      settings.style.setProperty('--settings-chevron-angle', chevronAngle);
+      if (opening) container.scrollTop = scrollTarget();
+      return;
+    }
+
+    const timeline = gsap.timeline({ defaults: { ease: 'power2.out' } });
+    this.settingsTimelines.set(settings, timeline);
+    timeline.to(settings, {
+      '--settings-chevron-angle': chevronAngle,
+      duration,
+      ease: opening ? 'power2.out' : 'power2.inOut',
+    }, 0);
+    if (!opening) {
+      list.inert = true;
+      timeline
+        .to(items, { y: -16, opacity: 0, duration: itemDuration, stagger: { amount: staggerDuration, from: 'end' } }, 0)
+        .to(list, { height: 0, overflow: 'clip', duration, ease: 'power2.inOut' }, 0)
+        .eventCallback('onComplete', () => {
+          settings.open = false;
+          reset();
+        });
+      return;
+    }
+
+    if (!list.inert) gsap.set(items, { x: 12, opacity: 0 });
+    list.inert = false;
+    settings.open = true;
+    gsap.set(list, { clearProps: 'height,overflow' });
+    timeline
+      .to(container, { scrollTop: scrollTarget(), duration: staggerDuration, overwrite: 'auto' }, 0)
+      .to(items, { x: 0, y: 0, opacity: 1, duration: itemDuration, stagger: { amount: staggerDuration } }, 0)
+      .eventCallback('onComplete', reset);
+  }
+
+  protected togglePopover(event: MouseEvent, view: NavView, trigger: HTMLButtonElement): void {
+    event.preventDefault();
+    const current = this.activeView();
+    if (current === view) {
       this.closePopover();
       return;
     }
-    this.panelContent.set(panel);
+    this.viewContent.set(view);
     if (current) {
-      this.popover().switchContent(trigger);
+      this.popover()?.switchContent(trigger);
       return;
     }
-    this.popover().show(trigger);
+    this.popover()?.show(trigger);
     this.state.update((state) => ({ ...state, hasOpenPopover: true }));
   }
 
   protected onDocumentClick(event: MouseEvent): void {
-    if (this.activePanel() && !this.popover().contains(event)) this.closePopover();
+    if (this.activeView() && !this.popover()?.contains(event)) this.closePopover();
   }
 
   protected onEscape(event: Event): void {
-    if (!event.defaultPrevented && this.activePanel()) {
+    if (!event.defaultPrevented && this.activeView()) {
       event.preventDefault();
       this.closePopover(true);
     }
   }
 
   protected closePopover(restoreFocus = false): void {
-    if (!this.activePanel()) return;
-    this.popover().close(restoreFocus);
+    if (!this.activeView()) return;
+    this.popover()?.close(restoreFocus);
     this.state.update((state) => ({ ...state, hasOpenPopover: false }));
   }
 
@@ -162,26 +280,4 @@ export const minimalState = {
   type: 'minimal',
   appearance: 'transparent',
 } satisfies NavBarState;
-
-export type NavBarState = NavBarBaseState & NavBarAppearance;
-
-type NavBarOverrides = Partial<Pick<NavBarBaseState, 'position' | 'isHidden'>> &
-  (NavBarAppearance | { appearance?: never });
-
-interface NavBarBaseState {
-  type: NavBarType;
-  position: NavBarPosition;
-  isHidden: boolean;
-  hasOpenPopover: boolean;
-  isHovered: boolean;
-}
-
-type NavBarPosition = 'fixed' | 'absolute' | 'sticky';
-
-type NavBarType = 'default' | 'minimal';
-
-type NavBarAppearance =
-  | { appearance: 'glass' }
-  | { appearance: 'transparent' }
-  | { appearance: 'solid'; backgroundColor: string };
 

@@ -1,7 +1,9 @@
 <nav-bar [(state)]="navBarState" />
 
+<!-- animatedPopover sets popover="manual". Its native ::backdrop would dim the navbar
+     too, so we render a separate backdrop below the navbar. -->
 @if (navBarState().hasOpenPopover) {
-  <div class="popover-backdrop" aria-hidden="true"
+  <div class="nav-popover-backdrop" aria-hidden="true"
        animate.enter="backdrop-enter" animate.leave="backdrop-leave"></div>
 }
 

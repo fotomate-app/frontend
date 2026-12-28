@@ -1,7 +1,7 @@
 <dialog #dialog [style.min-height.svh]="resizable() ? minHeight : null"
         [style.height.svh]="height()" aria-label="search by image"
         data-lenis-prevent
-        (cancel)="$event.preventDefault(); dismiss()"
+        (cancel)="onCancel($event)"
         (pointerdown)="onBackdropPointerDown($event)">
   <button
     type="button"
@@ -17,7 +17,7 @@
     (click)="onHandleClick($event)"
   ></button>
 
-  <div class="content">
+  <div class="content" tabindex="-1" autofocus>
     <ng-content/>
   </div>
 </dialog>

@@ -28,6 +28,13 @@ function setup() {
   return { fixture, dialog, handle, pointer };
 }
 
+it('targets the content for initial focus without adding a tab stop', () => {
+  const { dialog } = setup();
+  const content = dialog.querySelector(':scope > .content[tabindex="-1"]');
+  expect(content).not.toBeNull();
+  expect(dialog.querySelector('[autofocus]')).toBe(content);
+});
+
 it('keeps the natural height by default while allowing downward dismissal gestures', () => {
   const { fixture, dialog, handle, pointer } = setup();
   expect(dialog.style.minHeight).toBe('');
@@ -38,7 +45,7 @@ it('keeps the natural height by default while allowing downward dismissal gestur
   pointer('pointermove', 200, 500);
   expect(dialog.style.height).toBe('');
   pointer('pointermove', 440, 900);
-  expect(dialog.style.getPropertyValue('--drag-y')).toBe('40px');
+  expect(dialog.style.getPropertyValue('--bottom-sheet-drag-y')).toBe('40px');
   expect(dialog.style.height).toBe('');
 });
 
@@ -73,9 +80,27 @@ it('keeps the chosen height and pulls the sheet down only below 30svh', () => {
   pointer('pointerdown', 370, 1200);
   pointer('pointermove', 730, 1900);
   expect(dialog.style.height).toBe('30svh');
-  expect(dialog.style.getPropertyValue('--drag-y')).toBe('30px');
+  expect(dialog.style.getPropertyValue('--bottom-sheet-drag-y')).toBe('30px');
+  expect(dialog.style.getPropertyValue('--bottom-sheet-backdrop-opacity')).toBe('0.9');
   pointer('pointerup', 730, 2000);
-  expect(dialog.style.getPropertyValue('--drag-y')).toBe('');
+  expect(dialog.style.getPropertyValue('--bottom-sheet-drag-y')).toBe('');
+  expect(dialog.style.getPropertyValue('--bottom-sheet-backdrop-opacity')).toBe('');
   expect(dialog.style.height).toBe('30svh');
   expect(dialog.open).toBe(true);
+});
+
+it('ignores file picker cancellation but handles dialog cancellation', () => {
+  const { fixture, dialog } = setup();
+  const dismiss = vi.spyOn(fixture.componentInstance, 'dismiss').mockResolvedValue(undefined);
+  const input = document.createElement('input');
+  input.type = 'file';
+  dialog.append(input);
+
+  input.dispatchEvent(new Event('cancel', { bubbles: true }));
+  expect(dismiss).not.toHaveBeenCalled();
+
+  const cancel = new Event('cancel', { cancelable: true });
+  dialog.dispatchEvent(cancel);
+  expect(cancel.defaultPrevented).toBe(true);
+  expect(dismiss).toHaveBeenCalledOnce();
 });

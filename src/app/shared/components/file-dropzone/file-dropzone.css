@@ -1,19 +1,78 @@
+@property --file-dropzone-background-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --file-dropzone-border-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #767676;
+}
+
+@property --file-dropzone-border-radius {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 16px;
+}
+
+@property --file-dropzone-dragging-border-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2563eb;
+}
+
+@property --file-dropzone-dragging-background-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(37 99 235 / 10%);
+}
+
+@property --file-dropzone-remove-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #dc3545;
+}
+
+@property --file-dropzone-remove-hover-background-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(220 53 69 / 12%);
+}
+
+@property --file-dropzone-focus-visible-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0070e0;
+}
+
 :host {
-  --dropzone-border-radius: 16px;
+  box-sizing: border-box;
   position: relative;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-canvas);
-  border: 1px dashed var(--color-smoke);
-  border-radius: var(--dropzone-border-radius);
+  background-color: var(--file-dropzone-background-color);
+  border: 1px dashed var(--file-dropzone-border-color);
+  border-radius: var(--file-dropzone-border-radius);
 }
 
 :host([data-state="dragging"]) {
-  border: 2px solid var(--color-brown);
-  background-color: var(--color-brown-hover);
+  border: 2px solid var(--file-dropzone-dragging-border-color);
+  background-color: var(--file-dropzone-dragging-background-color);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .picker {
+  box-sizing: border-box;
+  padding: 0;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -30,7 +89,7 @@
 }
 
 .picker:focus-visible {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--file-dropzone-focus-visible-color);
   outline-offset: -5px;
 }
 
@@ -42,6 +101,7 @@
 }
 
 .content {
+  box-sizing: border-box;
   position: relative;
   z-index: 1;
   max-width: 100%;
@@ -66,16 +126,18 @@
   height: 28px;
   padding: 0;
   border-radius: 50%;
-  color: inherit;
+  border: 0;
+  background-color: transparent;
+  color: var(--file-dropzone-remove-color);
   pointer-events: auto;
   cursor: pointer;
 }
 
 .remove:hover {
-  background: var(--color-brown-hover);
+  background-color: var(--file-dropzone-remove-hover-background-color);
 }
 
 .remove:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--file-dropzone-focus-visible-color);
   outline-offset: 1px;
 }

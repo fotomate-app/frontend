@@ -3,14 +3,14 @@ import { WheelPanel } from './wheel-panel';
 import { afterNextRender, Component, inject, isDevMode } from '@angular/core';
 import { ExploreCard } from '../../shared/components/explore-card/explore-card';
 import { Button } from '../../shared/components/button/button';
-import { defaultState, injectNavBarState } from '../../shared/components/nav-bar/nav-bar';
-import { Icon } from '../../shared/components/icon/icon';
+import { injectNavBarState, setDefaultNavBar } from '../../shared/components/nav-bar/nav-bar';
+import { SpriteSvgIcon } from '../../shared/components/sprite-svg-icon/sprite-svg-icon';
 import { PhotographerService } from '../../webservices/photographer-service';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   providers: [WheelTrace],
-  imports: [WheelPanel, Icon, ExploreCard, Button],
+  imports: [WheelPanel, SpriteSvgIcon, ExploreCard, Button],
   selector: 'app-explore',
   styleUrl: './explore.css',
   templateUrl: './explore.html',
@@ -27,12 +27,7 @@ export class Explore {
       if (isDevMode()) {
         this.trace.enabled.set(new URLSearchParams(location.search).has('wheelDebug'));
       }
-      this.navBarState.set({
-        ...defaultState,
-        position: 'fixed',
-        appearance: 'solid',
-        backgroundColor: '',
-      });
+      setDefaultNavBar(this.navBarState, { position: 'fixed' });
     });
 
     this.photographerService.getExplorePhotographers().subscribe();

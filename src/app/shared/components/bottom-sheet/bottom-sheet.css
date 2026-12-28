@@ -1,14 +1,24 @@
-@property --background-color {
+@property --bottom-sheet-background-color {
   syntax: '<color>';
   inherits: true;
   initial-value: black;
 }
-@property --drag-y {
+@property --bottom-sheet-handle-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: gray;
+}
+@property --bottom-sheet-backdrop-filter {
+  syntax: '*';
+  inherits: true;
+  initial-value: none;
+}
+@property --bottom-sheet-drag-y {
   syntax: '<length>';
   inherits: true;
   initial-value: 0px;
 }
-@property --backdrop-opacity {
+@property --bottom-sheet-backdrop-opacity {
   syntax: '<number>';
   inherits: true;
   initial-value: 1;
@@ -29,7 +39,7 @@ dialog {
   max-height: 90svh;
 
   border-radius: 24px 24px 0 0;
-  background-color: var(--background-color);
+  background-color: var(--bottom-sheet-background-color);
 
   overflow: clip;
   transition: transform 320ms cubic-bezier(.22, 1, .36, 1);
@@ -38,7 +48,7 @@ dialog {
 dialog[open] {
   display: flex;
   flex-direction: column;
-  transform: translateY(var(--drag-y));
+  transform: translateY(var(--bottom-sheet-drag-y));
 
   @starting-style {
     transform: translateY(100%);
@@ -46,14 +56,14 @@ dialog[open] {
 }
 
 dialog::backdrop {
-  backdrop-filter: brightness(40%) saturate(50%) grayscale(70%);
+  backdrop-filter: var(--bottom-sheet-backdrop-filter);
 
   opacity: 0;
   transition: opacity 300ms ease-out;
 }
 
 dialog[open]::backdrop {
-  opacity: var(--backdrop-opacity);
+  opacity: var(--bottom-sheet-backdrop-opacity);
 
   @starting-style {
     opacity: 0;
@@ -79,11 +89,15 @@ dialog[open]::backdrop {
   width: 40px;
   height: 4px;
   border-radius: 9999px;
-  background: rgb(255 255 255 / 30%);
+  background-color: var(--bottom-sheet-handle-color);
 }
 
 .handle:active {
   cursor: grabbing;
+}
+
+.content:focus {
+  outline: none;
 }
 
 .content {

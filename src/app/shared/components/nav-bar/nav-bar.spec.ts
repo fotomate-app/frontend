@@ -1,3 +1,4 @@
+import { gsap } from 'gsap';
 import { vi } from 'vitest';
 import { provideRouter, Router } from '@angular/router';
 import { routes } from '../../../app.routes';
@@ -10,6 +11,135 @@ describe('NavBar', () => {
       .filter(route => route.data)
       .map(({ path, pathMatch, data }) => ({ path, pathMatch, data, children: [] }));
     TestBed.configureTestingModule({ providers: [provideRouter(labelRoutes)] });
+  });
+
+  it('opens both panels from the right below 40rem and removes the sheet on desktop', async () => {
+    const media = Object.assign(new EventTarget(), { matches: true });
+    const matchMedia = vi.fn(() => media);
+    vi.stubGlobal('matchMedia', matchMedia);
+    try {
+      const fixture = TestBed.createComponent(NavBar);
+      fixture.componentRef.setInput('state', defaultState);
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(matchMedia).toHaveBeenCalledWith('(width < 40rem)');
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.querySelector('#nav-popover')).toBeNull();
+      const menu = host.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')!;
+      const sheet = host.querySelector('draggable-sheet')!;
+      expect(sheet.getAttribute('data-side')).toBe('right');
+      const dialog = sheet.querySelector('dialog')!;
+      Object.assign(sheet.querySelector('.sheet-backdrop')!, {
+        showPopover: vi.fn(), hidePopover: vi.fn(), getAnimations: () => [],
+      });
+      dialog.getAnimations = () => [];
+      dialog.showModal = () => { dialog.open = true; };
+      dialog.close = () => { dialog.open = false; };
+      menu.click();
+      expect(dialog.open).toBe(true);
+      expect(dialog.querySelector('.sheet-main')?.textContent).toContain('Explore');
+      expect(dialog.querySelector('.sheet-footer button')?.textContent).toBe('Sign in');
+      const settings = dialog.querySelector<HTMLDetailsElement>('details.settings')!;
+      const summary = settings.querySelector('summary')!;
+      expect(settings.open).toBe(false);
+      const main = dialog.querySelector<HTMLElement>('.sheet-main')!;
+      Object.defineProperties(main, {
+        scrollHeight: { value: 500 },
+        clientHeight: { value: 350 },
+      });
+      summary.click();
+      expect(main.scrollTop).toBe(150);
+
+      const items = settings.querySelectorAll<HTMLElement>(':scope > ul > li');
+      summary.click();
+      media.matches = false;
+      main.scrollTop = 0;
+      summary.click();
+      const timeline = gsap.getTweensOf(main)[0].parent as gsap.core.Timeline;
+      expect(timeline.duration()).toBeCloseTo(0.3);
+      const angle = () => parseFloat(settings.style.getPropertyValue('--settings-chevron-angle'));
+      timeline.pause(0.12);
+      expect(angle()).toBeGreaterThan(45);
+      expect(angle()).toBeLessThan(225);
+      expect(main.scrollTop).toBe(150);
+      expect(Number(items[0].style.opacity)).toBeGreaterThan(Number(items[1].style.opacity));
+      expect(items[2].style.opacity).toBe('0');
+      summary.click();
+      const list = settings.querySelector('ul')!;
+      const closing = gsap.getTweensOf(list)[0].parent as gsap.core.Timeline;
+      expect(closing.duration()).toBeCloseTo(0.3);
+      const startAngle = angle();
+      closing.pause(0.09);
+      expect(angle()).toBeLessThan(startAngle);
+      expect(settings.open).toBe(true);
+      expect(list.inert).toBe(true);
+      expect(Number(gsap.getProperty(items[2], 'y'))).toBeLessThan(0);
+      closing.progress(1);
+      expect(angle()).toBe(45);
+      expect(settings.open).toBe(false);
+      expect(items[1].style.opacity).toBe('');
+      summary.click();
+      summary.click();
+      expect(list.inert).toBe(true);
+      summary.click();
+      expect(gsap.getTweensOf(main)).toHaveLength(1);
+      const sections = settings.querySelectorAll('details');
+      for (const section of sections) {
+        const submenu = section.querySelector('ul')!;
+        section.querySelector('summary')!.click();
+        const reveal = gsap.getTweensOf(section)[0].parent as gsap.core.Timeline;
+        expect(reveal.duration()).toBeCloseTo(submenu.children.length * 0.1);
+        reveal.progress(1);
+        expect(section.style.getPropertyValue('--settings-chevron-angle')).toBe('225deg');
+        section.querySelector('summary')!.click();
+        expect(submenu.inert).toBe(true);
+        const hide = gsap.getTweensOf(submenu)[0].parent as gsap.core.Timeline;
+        expect(hide.duration()).toBeCloseTo(submenu.children.length * 0.1);
+        hide.progress(1);
+        expect(section.style.getPropertyValue('--settings-chevron-angle')).toBe('45deg');
+        expect(section.open).toBe(false);
+      }
+      const [appearance, language] = sections;
+      appearance.querySelector('summary')!.click();
+      language.querySelector('summary')!.click();
+      expect(appearance.querySelector('ul')!.inert).toBe(true);
+      expect(language.open).toBe(true);
+      gsap.getTweensOf(appearance)[0].parent!.progress(1);
+      expect(appearance.open).toBe(false);
+      media.matches = true;
+      language.querySelector('summary')!.click();
+      expect(settings.open).toBe(true);
+      expect(Array.from(settings.querySelectorAll('li > details > summary'), item => item.textContent.trim()))
+        .toEqual(['Appearance', 'Language', 'Accessibility']);
+      const options = [
+        ['Dark', 'Light'],
+        ['English', 'French', 'Spanish', 'German'],
+        ['Reduce motion', 'High contrast'],
+      ];
+      settings.querySelectorAll('details').forEach((section, index) => {
+        expect(section.open).toBe(false);
+        section.querySelector('summary')!.click();
+        expect(section.open).toBe(true);
+        expect(settings.querySelectorAll('details[open]')).toHaveLength(1);
+        expect(Array.from(section.querySelectorAll('li'), item => item.textContent.trim()))
+          .toEqual(options[index]);
+      });
+      summary.click();
+      expect(settings.open).toBe(false);
+      dialog.querySelector<HTMLButtonElement>('[aria-label="Close menu"]')!.click();
+      await fixture.whenStable();
+      expect(dialog.open).toBe(false);
+
+      menu.click();
+      media.matches = false;
+      media.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      expect(host.querySelector('draggable-sheet')).toBeNull();
+      expect(host.querySelector('.menu-trigger')).toBe(menu);
+      expect(host.querySelectorAll('[popovertarget]')).toHaveLength(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('applies and clears the background color supplied through state', () => {

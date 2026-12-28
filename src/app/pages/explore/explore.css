@@ -16,6 +16,7 @@
 
   touch-action: pan-y pinch-zoom;
 
+  color: var(--color-foreground);
   background-color: var(--color-canvas);
 }
 
@@ -45,7 +46,7 @@
   font-weight: 600;
 
   svg {
-    fill: var(--color-blue);
+    fill: var(--color-blue-active);
 
     --icon-size: 1.25rem;
   }
@@ -61,7 +62,7 @@
   border-width: .0625rem;
   border-color: var(--color-smoke);
 
-  color: var(--color-surface);
+  color: var(--color-foreground);
   background-color: var(--color-raised);
 
   svg {

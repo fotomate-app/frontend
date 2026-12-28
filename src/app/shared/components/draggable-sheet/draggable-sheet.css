@@ -1,0 +1,220 @@
+@property --draggable-sheet-background-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+
+@property --draggable-sheet-backdrop-filter {
+  syntax: '*';
+  inherits: true;
+  initial-value: none;
+}
+
+@property --draggable-sheet-overlay-background {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(0 0 0 / 50%);
+}
+
+@property --draggable-sheet-overlay-filter {
+  syntax: '*';
+  inherits: true;
+  initial-value: none;
+}
+
+@property --draggable-sheet-focus-visible-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #005fcc;
+}
+
+:host {
+  display: contents;
+  --x: 0;
+  --y: 0;
+}
+
+:host([data-side="right"]) { --x: 1; }
+:host([data-side="left"]) { --x: -1; }
+:host([data-side="top"]) { --y: -1; }
+:host([data-side="bottom"]) { --y: 1; }
+
+.edge, dialog {
+  position: fixed;
+  inset: auto;
+  width: 100%;
+  height: 100dvh;
+}
+
+:host([data-side="right"]) :is(.edge, dialog) { right: 0; top: 0; }
+:host([data-side="left"]) :is(.edge, dialog) { left: 0; top: 0; }
+:host([data-side="top"]) :is(.edge, dialog) { left: 0; top: 0; }
+:host([data-side="bottom"]) :is(.edge, dialog) { left: 0; bottom: 0; }
+
+.edge {
+  z-index: 20;
+  height: var(--edge);
+  cursor: grab;
+  touch-action: pan-x pinch-zoom;
+}
+
+.edge:active,
+dialog.dragging,
+dialog.dragging::backdrop,
+dialog.dragging .handle {
+  cursor: grabbing;
+}
+
+@media (any-hover: hover) {
+  .edge {
+    display: grid;
+    place-items: center;
+  }
+
+  .edge::before {
+    content: '';
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :host(.horizontal) .edge::before {
+    width: 4px;
+    height: 40px;
+  }
+
+  .edge:hover:not(:has(+ dialog[open]))::before {
+    opacity: .7;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .edge::before { transition: opacity 150ms ease; }
+  }
+}
+
+dialog {
+  --offset: 0%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  max-width: 100%;
+  max-height: 100dvh;
+  height: var(--size, 60dvh);
+  color: inherit;
+  background-color: var(--draggable-sheet-background-color);
+  backdrop-filter: var(--draggable-sheet-backdrop-filter);
+  overflow: clip;
+  overscroll-behavior: contain;
+  transform: translate(calc(var(--offset) * var(--x)), calc(var(--offset) * var(--y)));
+  transition: transform 250ms ease-out;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  @starting-style { --offset: 100%; }
+}
+
+dialog::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  pointer-events: none;
+  background-color: var(--draggable-sheet-overlay-background);
+  backdrop-filter: var(--draggable-sheet-overlay-filter);
+  opacity: var(--opacity, 1);
+  transition: opacity 250ms ease-out;
+  @starting-style { opacity: 0; }
+}
+
+dialog.dragging, dialog.dragging + .sheet-backdrop { transition: none; }
+dialog.closing { --offset: 100%; }
+dialog.closing + .sheet-backdrop { --opacity: 0; }
+
+.handle {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle::before {
+  content: '';
+  width: 40px;
+  height: 4px;
+  border-radius: 4px;
+  background: currentColor;
+}
+
+.handle:focus-visible {
+  outline: none;
+}
+
+.handle:focus-visible::before {
+  outline: 2px solid var(--draggable-sheet-focus-visible-color);
+  outline-offset: 3px;
+}
+
+.content:focus {
+  outline: none;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+
+  overscroll-behavior: contain;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+:host([data-side="top"]) dialog { flex-direction: column-reverse; }
+
+:host(.horizontal) {
+  .edge, dialog {
+    height: 100dvh;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .edge { width: var(--edge); }
+  dialog { width: var(--size, min(85vw, 26rem)); }
+
+  dialog.show-handle::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: .5rem;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 40px;
+    border-radius: 4px;
+    background: currentColor;
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+:host([data-side="left"]) dialog::before { left: auto; right: .5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  dialog, .sheet-backdrop { transition: none; }
+}

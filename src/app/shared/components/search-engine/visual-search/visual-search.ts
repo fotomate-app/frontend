@@ -1,11 +1,11 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, effect, model, signal } from '@angular/core';
 import { FileDropZone, FileSelectionError } from '../../file-dropzone/file-dropzone';
-import { Icon } from '../../icon/icon';
+import { SpriteSvgIcon } from '../../sprite-svg-icon/sprite-svg-icon';
 
 @Component({
   selector: 'visual-search',
-  imports: [FileDropZone, NgOptimizedImage, Icon],
+  imports: [FileDropZone, NgOptimizedImage, SpriteSvgIcon],
   templateUrl: './visual-search.html',
   styleUrl: './visual-search.css',
   host: {

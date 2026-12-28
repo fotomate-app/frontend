@@ -15,5 +15,5 @@ type Variant = 'primary' | 'secondary';
 export class Button {
   variant = input<Variant>('primary');
   readonly raised = input(false, { transform: booleanAttribute });
-  outline = input(false, { transform: booleanAttribute });
+  outline = input<boolean>(false);
 }

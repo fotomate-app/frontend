@@ -1,10 +1,10 @@
 import { afterRenderEffect, Component, ElementRef, inject, input } from '@angular/core';
-import { Icon } from '../../icon/icon';
+import { SpriteSvgIcon } from '../../sprite-svg-icon/sprite-svg-icon';
 import { SearchCombobox } from './search-combobox';
 
 @Component({
   selector: 'search-suggestions',
-  imports: [Icon],
+  imports: [SpriteSvgIcon],
   host: { '(mousedown)': '$event.preventDefault()' },
   templateUrl: './search-suggestions.html',
   styleUrl: './search-suggestions.css',

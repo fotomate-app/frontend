@@ -2,10 +2,10 @@ import { Component, input } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { Button } from '../button/button';
 import { PhotographerSummary } from '../../../webservices/photographer-service';
-import { Icon } from '../icon/icon';
+import { SpriteSvgIcon } from '../sprite-svg-icon/sprite-svg-icon';
 
 @Component({
-  imports: [Icon, NgOptimizedImage, Button],
+  imports: [SpriteSvgIcon, NgOptimizedImage, Button],
   selector: 'profile-card',
   styleUrl: './profile-card.css',
   templateUrl: './profile-card.html',

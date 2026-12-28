@@ -12,7 +12,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { gsap } from 'gsap';
 import { HomeNavBar } from './home-nav-bar';
 import { animateHero, animateGallery } from './home-animations';
-import { Icon } from '../../shared/components/icon/icon';
+import { SpriteSvgIcon } from '../../shared/components/sprite-svg-icon/sprite-svg-icon';
 
 function image(path: string, center = false) {
   const url = `https://images.pexels.com/photos/${path}?auto=compress&cs=tinysrgb&w=`;
@@ -26,7 +26,7 @@ function image(path: string, center = false) {
 }
 
 @Component({
-  imports: [Icon, SearchEngine, Button, NgOptimizedImage, RouterLink],
+  imports: [SpriteSvgIcon, SearchEngine, Button, NgOptimizedImage, RouterLink],
   providers: [HomeNavBar],
   selector: 'home',
   styleUrl: './home.css',

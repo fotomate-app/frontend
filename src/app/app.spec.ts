@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 import { routes } from './app.routes';
 import { SmoothScrollService } from './services/smooth-scroll-service';
+import { defaultState } from './shared/components/nav-bar/nav-bar';
 import { App } from './app';
 
 vi.mock('gsap/ScrollTrigger', () => ({
@@ -31,15 +32,29 @@ describe('App', () => {
     const host = fixture.nativeElement as HTMLElement;
     const state = fixture.componentInstance.navBarState;
     await fixture.whenStable();
-    expect(host.querySelector('.popover-backdrop')).toBeNull();
+    expect(host.querySelector('.nav-popover-backdrop')).toBeNull();
 
     state.update(value => ({ ...value, hasOpenPopover: true }));
     await fixture.whenStable();
-    expect(host.querySelectorAll('.popover-backdrop')).toHaveLength(1);
+    expect(host.querySelectorAll('.nav-popover-backdrop')).toHaveLength(1);
 
     state.update(value => ({ ...value, hasOpenPopover: false }));
     await fixture.whenStable();
-    expect(host.querySelector('.popover-backdrop')).toBeNull();
+    expect(host.querySelector('.nav-popover-backdrop')).toBeNull();
+  });
+
+  it('resets the navbar when returning from Explore to Home', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const state = fixture.componentInstance.navBarState;
+    await fixture.whenStable();
+    await router.navigateByUrl('/explore');
+    await fixture.whenStable();
+    state.update(value => ({ ...value, isHidden: true, isHovered: true }));
+
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+    expect(state()).toEqual(defaultState);
   });
 
   it('should mount PhotoStack when navigating to Explore', async () => {

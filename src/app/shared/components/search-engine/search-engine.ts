@@ -5,7 +5,7 @@ import {
   SearchService,
 } from '../../../services/search-service';
 import { BottomSheet } from '../bottom-sheet/bottom-sheet';
-import { Icon } from '../icon/icon';
+import { SpriteSvgIcon } from '../sprite-svg-icon/sprite-svg-icon';
 import { SearchDialog } from './search-dialog/search-dialog';
 import { SearchCombobox } from './search-suggestions/search-combobox';
 import { SearchSuggestions } from './search-suggestions/search-suggestions';
@@ -17,7 +17,7 @@ import { VisualSearch } from './visual-search/visual-search';
     '(document:pointerdown)': 'onPointerDown($event)',
     '(focusout)': 'onFocusOut($event)',
   },
-  imports: [BottomSheet, Icon, SearchCombobox, SearchSuggestions, SearchDialog, VisualSearch],
+  imports: [BottomSheet, SpriteSvgIcon, SearchCombobox, SearchSuggestions, SearchDialog, VisualSearch],
   selector: 'search-engine',
   styleUrl: './search-engine.css',
   templateUrl: './search-engine.html',
@@ -55,19 +55,19 @@ export class SearchEngine {
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      const breakpoint480 = window.matchMedia('(width < 480px)');
+      const bottomSheetQuery = window.matchMedia('(width < 30rem)');
 
-      const updateVisualSearchLayout = () => this.useBottomSheet.set(breakpoint480.matches);
+      const updateVisualSearchLayout = () => this.useBottomSheet.set(bottomSheetQuery.matches);
       updateVisualSearchLayout();
-      breakpoint480.addEventListener('change', updateVisualSearchLayout);
+      bottomSheetQuery.addEventListener('change', updateVisualSearchLayout);
       destroyRef.onDestroy(() =>
-        breakpoint480.removeEventListener('change', updateVisualSearchLayout),
+        bottomSheetQuery.removeEventListener('change', updateVisualSearchLayout),
       );
 
-      const breakpoint800 = window.matchMedia('(width < 800px)');
+      const searchDialogQuery = window.matchMedia('(width < 50rem)');
 
       const updateSearchInputMode = () => {
-        const useDialog = breakpoint800.matches;
+        const useDialog = searchDialogQuery.matches;
         const field = this.inputField().nativeElement;
         const transferFocus = useDialog ? field.matches(':focus') : this.dialog()?.isOpen();
 
@@ -88,9 +88,9 @@ export class SearchEngine {
         );
       };
       updateSearchInputMode();
-      breakpoint800.addEventListener('change', updateSearchInputMode);
+      searchDialogQuery.addEventListener('change', updateSearchInputMode);
       destroyRef.onDestroy(() =>
-        breakpoint800.removeEventListener('change', updateSearchInputMode),
+        searchDialogQuery.removeEventListener('change', updateSearchInputMode),
       );
     });
   }

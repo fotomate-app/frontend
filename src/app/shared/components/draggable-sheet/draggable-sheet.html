@@ -1,0 +1,13 @@
+<div #edge class="edge" aria-hidden="true" [style.--edge]="edgeSize() + 'px'"
+     (pointerdown)="start($event, true)"></div>
+<dialog #dialog [class.show-handle]="horizontal() && showHandle()" data-lenis-prevent [attr.aria-label]="ariaLabel()" [style.--size]="size()"
+        (cancel)="$event.preventDefault(); close()" (close)="onClose()"
+        (pointerdown)="start($event, false)">
+  @if (!horizontal()) {
+    <button type="button" class="handle" aria-label="Close" (click)="close()"></button>
+  }
+  <div class="content" tabindex="-1" autofocus>
+    <ng-content />
+  </div>
+</dialog>
+<div #overlay class="sheet-backdrop" popover="manual" aria-hidden="true"></div>
