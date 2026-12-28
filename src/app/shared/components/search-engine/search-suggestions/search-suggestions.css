@@ -1,5 +1,6 @@
 :host {
   display: block;
+  font-size: var(--text-base);
   max-height: 25rem;
   overflow-y: auto;
   overscroll-behavior: contain;

@@ -64,7 +64,7 @@ export class SearchEngine {
         bottomSheetQuery.removeEventListener('change', updateVisualSearchLayout),
       );
 
-      const searchDialogQuery = window.matchMedia('(width < 50rem)');
+      const searchDialogQuery = window.matchMedia('(width < 45rem)');
 
       const updateSearchInputMode = () => {
         const useDialog = searchDialogQuery.matches;

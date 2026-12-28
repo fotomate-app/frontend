@@ -261,7 +261,7 @@ draggable-sheet {
   --icon-size: 1.5rem;
 }
 
-@media (width >= 40rem) {
+@media (width >= 45rem) {
   .menu-trigger {
     display: none;
   }
@@ -273,6 +273,7 @@ draggable-sheet {
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
   overflow-wrap: anywhere;
+  min-inline-size: var(--page-min-width);
 }
 
 .close-btn {

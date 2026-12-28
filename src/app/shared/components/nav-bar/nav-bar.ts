@@ -74,7 +74,7 @@ export class NavBar {
     });
 
     afterNextRender(() => {
-      const sheetMenuQuery = window.matchMedia('(width < 40rem)');
+      const sheetMenuQuery = window.matchMedia('(width < 45rem)');
 
       const updateMenuLayout = () => {
         if (sheetMenuQuery.matches === this.useSheetMenu()) return;
