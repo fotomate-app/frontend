@@ -11,7 +11,7 @@ it('renders two past queries at most and fills the remaining slots with suggesti
     .toEqual(['A', 'B', 'D', 'E', 'F']);
 
   expect(Array.from(host.querySelectorAll('[role="grid"] [role="row"] > div:first-child svg use'), icon => icon.getAttribute('href')))
-    .toEqual(['sprite.svg#history', 'sprite.svg#history', 'sprite.svg#search', 'sprite.svg#search', 'sprite.svg#search']);
+    .toEqual(['sprite.svg#history', 'sprite.svg#history', 'sprite.svg#magnifier', 'sprite.svg#magnifier', 'sprite.svg#magnifier']);
 
   fixture.componentRef.setInput('history', []);
   expect(fixture.componentInstance.results().map(result => result.text)).toEqual(['D', 'E', 'F', 'G', 'H']);
@@ -44,7 +44,7 @@ it('only offers removal for history entries and keeps matching suggestions', () 
   expect(fixture.componentInstance.history()).toEqual([]);
   expect(host.querySelector('[role="grid"] button[aria-label^="Remove "]')).toBeNull();
   expect(host.querySelector('[role="row"]')?.textContent.trim()).toBe('Paris');
-  expect(host.querySelector('[role="row"] use')?.getAttribute('href')).toBe('sprite.svg#search');
+  expect(host.querySelector('[role="row"] use')?.getAttribute('href')).toBe('sprite.svg#magnifier');
 });
 
 it('shows portrait only once when removing polaroid moves it into visible history', () => {

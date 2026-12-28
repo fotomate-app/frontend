@@ -1,16 +1,16 @@
-<a class="nav-brand" role="link" aria-label="Fotomate home"
+<a class="nav-brand" role="link" aria-label="fotomate home"
       [routerLink]="['/']"
 >
   @if (state().type === 'default') {
-    <svg icon="fotomateLogoName" viewBox="0 0 544 128"></svg>
+    <svg icon="brand-name" viewBox="0 0 106 24"></svg>
   } @else if (state().type === 'minimal') {
-    <svg icon="fotomateLogo" viewBox="0 0 256 256"></svg>
+    <svg icon="brand" viewBox="0 0 24 24"></svg>
   }
 </a>
 <button #menuTrigger type="button"
         class="menu-trigger" aria-label="Menu" aria-haspopup="dialog"
 >
-  <svg icon="menu-outline"></svg>
+  <svg icon="hamburger-menu"></svg>
 </button>
 @if (useSheetMenu()) {
   <draggable-sheet #menu

@@ -2,6 +2,14 @@ overlay-dialog {
   --overlay-scroll-padding-start: calc(3.75rem + env(safe-area-inset-top));
 }
 
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100%;
+  padding-inline: 1rem;
+}
+
 header {
   position: sticky;
   background: var(--color-canvas);
@@ -19,7 +27,7 @@ header::after {
   inset-inline: 0;
   bottom: 0;
   height: 1px;
-  background: var(--color-smoke);
+  background: var(--color-subtle-border);
 }
 
 input {
@@ -43,18 +51,33 @@ header > button {
   --icon-size: 1.5rem;
 }
 
-button:has(svg[icon="cross"]){
-  background-color: var(--color-foreground);
-  padding: .25rem;
-  svg {
-    fill: var(--color-background);
-  }
+button:has(svg[icon="chevron-left"]) {
+  height: 2.375rem;
+  width: 2.375rem;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  color: var(--color-foreground);
+  background: linear-gradient(
+    145deg,
+    light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 16%)),
+    light-dark(rgb(0 0 0 / 16%), rgb(255 255 255 / 5%))
+  );
+  border-color: var(--color-subtle-border);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 60%),
+    inset 0 -1px 1px rgb(0 0 0 / 8%),
+    0 2px 6px rgb(0 0 0 / 12%),
+    0 0 0 1px light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 10%));
 }
 
 button:has(svg[icon="arrow-sharp"]){
-  background-color: var(--color-brown);
-  padding-block: .25rem;
-  padding-inline: .75rem;
+  height: 2.375rem;
+  background-color: var(--color-accent);
+  padding-inline: 1rem;
+  border-radius: 9999px;
+
   svg {
     fill: white;
   }

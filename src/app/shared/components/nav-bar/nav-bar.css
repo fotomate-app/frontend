@@ -109,10 +109,7 @@
 }
 
 .route {
-  color: light-dark(
-    oklch(from var(--color-brown) calc(l - .03) c h),
-    oklch(from var(--color-brown) calc(l + .12) c h)
-  );
+  color: var(--text-color-accent);
   font-size: var(--text-base);
   font-weight: 600;
 
@@ -258,14 +255,8 @@ draggable-sheet {
 .menu-trigger {
   position: relative;
   z-index: 21;
-}
-
-.menu-trigger,
-.menu-header,
-.menu-header button {
   display: flex;
   align-items: center;
-  gap: .5rem;
   min-height: 44px;
   --icon-size: 1.5rem;
 }
@@ -275,45 +266,6 @@ draggable-sheet {
     display: none;
   }
 }
-
-.menu-header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  justify-content: space-between;
-  padding-block: .5rem;
-  border-bottom: 1px solid var(--color-smoke);
-  background: var(--color-canvas);
-}
-
-.menu-header button {
-  justify-content: center;
-  width: 44px;
-}
-
-.menu-header, .menu-body {
-  padding-inline-end: 1rem;
-}
-
-.menu-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  padding-block: 1.5rem 1rem;
-
-  .links {
-    column-gap: .5rem;
-  }
-
-  .user > span:last-child { min-width: 0; }
-
-  .email {
-    overflow-wrap: anywhere;
-  }
-}
-
-
-
 
 .sheet-menu {
   position: relative;
@@ -328,28 +280,17 @@ draggable-sheet {
   z-index: 1;
   top: 0;
   right: 0;
-  width: 48px;
-  height: 48px;
-  padding: 0;
+  padding: 1rem;
   display: grid;
   place-items: center;
 
   svg {
-    --icon-size: 24px;
+    --icon-size: 32px;
   }
 }
 
 .sheet-header {
   min-height: calc(44px + 1rem);
-  padding-right: calc(44px + 1rem);
-  padding-block: .5rem;
-
-  display: flex;
-  align-items: center;
-
-  .title {
-    margin-bottom: 0;
-  }
 }
 
 .sheet-main {
@@ -371,7 +312,7 @@ draggable-sheet {
     align-items: center;
     gap: 1rem;
 
-    > :is(p, span) {
+    > span {
       font-size: min(1.625rem, 26px);
       font-weight: 500;
       letter-spacing: -1%;
@@ -486,22 +427,5 @@ draggable-sheet {
     color: var(--color-background);
     font-weight: 600;
     text-align: center;
-  }
-
-  .user {
-    justify-content: flex-start;
-    margin-bottom: 0;
-  }
-
-  .avatar {
-    flex-shrink: 0;
-    width: 2rem;
-    height: 2rem;
-
-    img {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
   }
 }

@@ -58,9 +58,9 @@ nav-bar draggable-sheet .sheet-backdrop:popover-open {
 
 html {
   background-color: var(--color-canvas);
-  overscroll-behavior-y: contain;
-  scrollbar-width: none;
+  overscroll-behavior-y: none;
   scrollbar-gutter: stable;
+  scrollbar-width: none;
 }
 
 file-dropzone {
@@ -111,7 +111,7 @@ bottom-sheet {
 }
 
 bottom-sheet:has(visual-search) {
-  --bottom-sheet-background-color: light-dark(var(--color-canvas), var(--color-raised));
+  --bottom-sheet-background-color: var(--color-raised);
 }
 
 draggable-sheet {
@@ -121,9 +121,10 @@ draggable-sheet {
 
 
 search-engine {
-  background-color: light-dark(var(--color-canvas), var(--color-raised));
+  background-color: var(--color-raised);
+  /* light-dark(var(--color-canvas), var(--color-raised)); */
   border: 1px solid var(--color-subtle-border);
-  --search-engine-shadow:
+  --search-engine-anchored-box-shadow:
     0 2px 4px rgb(0 0 0 / 12%),
     0 6px 16px rgb(0 0 0 / 16%);
 }
@@ -188,13 +189,17 @@ img {
   --text-color-primary: var(--color-foreground);
   --text-color-secondary: color-mix(in oklch, var(--color-smoke), var(--color-foreground) 35%);
   --text-color-muted: color-mix(in oklch, var(--color-smoke), var(--color-foreground) 15%);
+  --text-color-accent: light-dark(
+    oklch(from var(--color-brown) calc(l - .03) calc(c + .05) h),
+    oklch(from var(--color-brown) calc(l + .12) calc(c + .05) h)
+  );
 
 
   /********************************* colors ******************************/
 
   --color-focus: var(--color-blue);
-  --color-accent: var(--color-brown);
-  --color-blue-active: rgba(0, 122, 255, 1);
+  --color-accent: oklch(from var(--color-brown) calc(l + .07) calc(c + .025) h);
+  --color-blue: rgba(0, 122, 255, 1);
   --color-accent-hover: var(--color-brown-hover);
   --color-subtle-border: light-dark(rgba(0, 0, 0, .1), rgba(255, 255, 255, 0.1));
   --color-handle: light-dark(rgb(0 0 0 / 0.5), rgb(255 255 255 / 0.5));
@@ -231,7 +236,7 @@ img {
   --color-canvas: light-dark(var(--color-white), var(--color-shadow));
   --color-foreground: light-dark(var(--color-black), var(--color-white));
   --color-background: light-dark(var(--color-white), var(--color-black));
-  --color-raised: light-dark(var(--color-white), var(--color-gray-dark-4));
+  --color-raised: light-dark(var(--color-cloud), var(--color-gray-dark-4));
   --color-smoke: light-dark(var(--color-gray-dark-1), var(--color-gray-light-1));
 
   --color-background-15: color-mix(in oklab, var(--color-background) 15%, transparent);
@@ -257,7 +262,7 @@ img {
   /***************************** Color palettes ********************************/
 
   --color-white: #FFF;
-  --color-cloud: #e3e3e3;
+  --color-cloud: #FAFAFA;
   --color-gray-light-4: #fcf6f4;
   --color-gray-light-3: #C6C4C3;
   --color-gray-light-2: #AEACAB;

@@ -1,35 +1,37 @@
 <overlay-dialog #dialog ariaLabel="Search for a photographer" (opened)="focusField($event)">
-  <header role="presentation">
-    <button type="button" aria-label="Close search" (click)="dialog.close()">
-      <svg icon="cross"></svg>
-    </button>
-    <input
-      #field
-      #combobox="searchComboBox"
-      [searchComboBox]="results()"
-      (chosen)="chooseSuggestion($event)"
-      (removeFromHistory)="removeFromHistory($event)"
-      type="search"
-      name="dialog-search"
-      autocomplete="off"
-      autocorrect="off"
-      autocapitalize="off"
-      spellcheck="false"
-      enterkeyhint="search"
-      [value]="query()"
-      (input)="query.set(field.value)"
-      placeholder="Search by name or style"
-      aria-label="Find a photographer"
-    />
-    @if (!isEmptyQuery()) {
-      <button type="button" aria-label="submit query">
-        <svg icon="arrow-sharp"></svg>
+  <div class="layout">
+    <header role="presentation">
+      <button type="button" aria-label="Close search" (click)="dialog.close()">
+        <svg icon="chevron-left"></svg>
       </button>
-    }
-  </header>
-  <section class="results" aria-label="Search results">
-    @if (results().length) {
-      <search-suggestions class="wrapper" [comboBox]="combobox" />
-    }
-  </section>
+      <input
+        #field
+        #combobox="searchComboBox"
+        [searchComboBox]="results()"
+        (chosen)="chooseSuggestion($event)"
+        (removeFromHistory)="removeFromHistory($event)"
+        type="search"
+        name="dialog-search"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        [value]="query()"
+        (input)="query.set(field.value)"
+        placeholder="Search by name or style"
+        aria-label="Find a photographer"
+      />
+      @if (!isEmptyQuery()) {
+        <button type="button" aria-label="submit query">
+          <svg icon="arrow-sharp"></svg>
+        </button>
+      }
+    </header>
+    <section class="results" aria-label="Search results">
+      @if (results().length) {
+        <search-suggestions class="wrapper" [comboBox]="combobox" />
+      }
+    </section>
+  </div>
 </overlay-dialog>

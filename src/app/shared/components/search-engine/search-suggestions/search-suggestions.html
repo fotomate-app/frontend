@@ -6,7 +6,7 @@
       <div role="gridcell" [attr.aria-selected]="box.activeId() === box.cellId(row)">
         <button type="button" tabindex="-1" [id]="box.cellId(row)"
                 (click)="box.activate(row)">
-          <svg aria-hidden="true" [icon]="suggestion.fromHistory ? 'history' : 'search'"></svg>
+          <svg aria-hidden="true" [icon]="suggestion.fromHistory ? 'history' : 'magnifier'"></svg>
           {{ suggestion.text }}
         </button>
       </div>

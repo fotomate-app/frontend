@@ -1,8 +1,8 @@
 :host {
   display: block;
 
-  --explore-p-x: max(1rem, 5%);
-  --width: calc(min(105rem, 100%) - 2 * var(--explore-p-x));
+  --p-x: max(1rem, 5%);
+  --width: calc(min(105rem, 100%) - 2 * var(--p-x));
 
   max-width: var(--page-max-width);
   margin-inline: auto;
@@ -76,9 +76,10 @@ div.cta {
   }
 
   .explore {
+    font-weight: 600;
     align-self: flex-start;
-    background-color: var(--color-brown);
     color: var(--color-white);
+    background-color: var(--color-accent);
   }
 }
 
@@ -211,7 +212,7 @@ svg[icon="triangle"] {
   top: 1%;
   left: 0;
 
-  color: var(--color-brown);
+  color: var(--color-accent);
 }
 
 
@@ -295,7 +296,7 @@ section.immersion {
   display: grid;
   place-items: center;
   min-height: 100vh;
-  padding-inline: var(--explore-p-x);
+  padding-inline: var(--p-x);
   text-align: center;
   font-weight: 700;
 }

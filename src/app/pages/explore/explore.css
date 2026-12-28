@@ -3,7 +3,7 @@
 
   overflow-x: clip;
 
-  --explore-p-x: max(1rem, 5%);
+  --p-x: max(1rem, 5%);
   --options-bar-padding: 1rem;
   --options-bar-content-height: 2.5rem;
   --options-bar-height: calc(2 * var(--options-bar-padding) + var(--options-bar-content-height));
@@ -30,7 +30,7 @@
   display: flex;
   justify-content: space-between;
 
-  padding-inline: max(var(--explore-p-x), (100% - 90rem) / 2);
+  padding-inline: max(var(--p-x), (100% - 90rem) / 2);
   padding-block-start: calc(var(--nav-bar-height) + var(--options-bar-padding));
   padding-block-end: var(--options-bar-padding);
 
@@ -46,7 +46,7 @@
   font-weight: 600;
 
   svg {
-    fill: var(--color-blue-active);
+    fill: var(--color-blue);
 
     --icon-size: 1.25rem;
   }
@@ -77,7 +77,7 @@
 .cards-section {
   isolation: isolate;
   padding-block: min(2rem, 2vh);
-  padding-inline: max(var(--explore-p-x), (100% - 90rem) / 2);
+  padding-inline: max(var(--p-x), (100% - 90rem) / 2);
 }
 
 .cards-wrapper {
