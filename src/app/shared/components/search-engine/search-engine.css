@@ -126,9 +126,14 @@ button.submit {
   inset-inline: var(--search-engine-anchored-inset-inline);
   z-index: 1;
   box-sizing: border-box;
-  overflow: clip;
+  overflow: hidden;
   border: inherit;
   border-radius: 24px;
+}
+
+.anchored > search-suggestions {
+  /* fixes a visual artifact when hovering first and last rows on safari */
+  transform: translateZ(0);
 }
 
 visual-search.anchored {

@@ -87,8 +87,7 @@
 
 
 .nav-brand,
-.actions,
-.user {
+.actions {
   display: flex;
   align-items: center;
 }
@@ -103,7 +102,7 @@
 .actions {
   gap: clamp(2rem, 10vw, 4rem);
 
-  @media (width < 40rem) {
+  @media (width < 45rem) {
     display: none;
   }
 }
@@ -128,17 +127,20 @@ draggable-sheet {
 }
 
 .popover {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
   position-anchor: --popover-anchor;
   inset: auto;
   top: anchor(bottom);
   right: calc(anchor(right) + var(--inset, 0px));
 
-  width: clamp(288px, 100vw - 2rem, 20rem);
+  width: 25rem;
   margin-block-start: .75rem;
   padding: 1rem;
 
   border: 1px solid #ffffff33;
-  border-radius: 24px;
+  border-radius: 1.5rem;
   background-color: oklch(from var(--color-canvas) l c h / 50%);
   backdrop-filter: blur(24px);
   box-shadow:
@@ -150,43 +152,40 @@ draggable-sheet {
   }
 }
 
-.panel-content:not([hidden]),
-.link,
-.account {
+.view-content:not([hidden]) {
   display: flex;
   flex-direction: column;
 }
 
-.title,
-.user {
-  margin-bottom: 2rem;
-}
-
-.title,
-.name {
-  font-size: var(--text-md);
-}
-
 .title {
   font-weight: 600;
+  font-size: var(--text-lg);
+  padding-block-start: 1rem;
+  padding-inline: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .links,
 .tools {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2rem;
+  gap: 1rem;
+
+  > * {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
 }
 
 .links {
-  margin-bottom: 2.5rem;
-}
+  margin-bottom: 1.5rem;
 
-.link {
-  --icon-size: 1.75rem;
-
-  align-items: center;
-  gap: .375rem;
+  .link {
+    --icon-size: 1.75rem;
+    align-content: center;
+    gap: 1rem;
+  }
 }
 
 .tools {
@@ -195,15 +194,12 @@ draggable-sheet {
 
   position: relative;
 
-  place-items: center;
-  padding-block: 1.5rem 1rem;
-
   &::before {
     content: '';
 
     position: absolute;
-    top: 0;
     inset-inline: 3rem;
+    top: 0;
 
     justify-self: stretch;
     height: 1px;
@@ -212,45 +208,91 @@ draggable-sheet {
   }
 }
 
-.user {
-  gap: .5rem;
+.guest,
+.authenticated {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-inline: 1rem;
+  padding-block-end: 1.5rem;
 }
 
-.avatar {
-  width: 4.5rem;
+.guest-details,
+.user-details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+.guest-details .avatar,
+.user-details .avatar {
+  width: 4rem;
   aspect-ratio: 1;
   overflow: clip;
 
   border-radius: 50%;
+
+  svg {
+    height: 100%;
+    width: 100%;
+  }
 
   img {
     object-fit: cover;
   }
 }
 
-.email {
-  color: var(--color-smoke);
+.guest-details .info,
+.guest-details .info {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-color-secondary);
+
+  .name {
+    color: var(--text-color-primary);
+    font-size: var(--text-lg);
+    font-weight: 500;
+  }
 }
 
-.account {
-  gap: .75rem;
+.guest-actions {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 1rem;
 }
 
-.action {
-  padding-block: .5rem;
+.acc-action {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
 
-  border: .0625rem solid var(--color-smoke);
+  width: 100%;
+  min-height: 44px;
+  padding: .75rem 1rem;
+  border: 0;
   border-radius: 9999px;
-  text-align: center;
-}
-
-.action--sign-out {
-  margin-bottom: 1rem;
-
-  color: var(--color-background);
   background-color: var(--color-foreground);
-  border-color: var(--color-foreground);
+  color: var(--color-background);
+  font-weight: 500;
+  text-align: center;
+
+  &.external {
+    border: 1px solid currentColor;
+    color: var(--color-foreground);
+    background-color: transparent;
+  }
+
+  > svg {
+    --icon-size: 1.5rem;
+  }
 }
+
+
+
+
+
 
 .menu-trigger {
   position: relative;
@@ -286,7 +328,7 @@ draggable-sheet {
   place-items: center;
 
   svg {
-    --icon-size: 32px;
+    --icon-size: 2rem;
   }
 }
 
@@ -417,16 +459,5 @@ draggable-sheet {
 .sheet-footer {
   padding-block: 1rem;
   padding-inline: 2rem;
-
-  .sign-in {
-    width: 100%;
-    min-height: 44px;
-    padding: .75rem 1rem;
-    border: 0;
-    border-radius: 9999px;
-    background-color: var(--color-foreground);
-    color: var(--color-background);
-    font-weight: 600;
-    text-align: center;
-  }
+  display: flex;
 }

@@ -67,6 +67,15 @@ export class NavBar {
 
   protected readonly useSheetMenu = signal(false);
 
+  protected onPopoverWheel(event: WheelEvent): void {
+    if (event.ctrlKey || !event.deltaY || !event.cancelable) return;
+
+    const panel = event.currentTarget as HTMLElement;
+    const limit = panel.scrollHeight - panel.clientHeight;
+    const atEdge = event.deltaY < 0 ? panel.scrollTop <= 0 : panel.scrollTop >= limit - 1;
+    if (limit <= 0 || atEdge) event.preventDefault();
+  }
+
   constructor() {
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => {

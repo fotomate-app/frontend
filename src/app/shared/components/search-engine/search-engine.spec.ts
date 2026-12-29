@@ -174,9 +174,9 @@ it('renders the search field without a dialog on an initially wide viewport', as
   expect(host.querySelector('dialog, .launcher, .anchored')).toBeNull();
 });
 
-it('switches at 50rem and preserves the query and history across variants', () => {
+it('switches at 45rem and preserves the query and history across variants', () => {
   const { host, fixture, resize, open, dialog } = setup();
-  expect(window.matchMedia).toHaveBeenCalledWith('(width < 50rem)');
+  expect(window.matchMedia).toHaveBeenCalledWith('(width < 45rem)');
   expect(host.querySelector('.anchored')).toBeNull();
   const original = host.querySelector('input')!;
   expect(original.readOnly).toBe(true);
@@ -472,16 +472,8 @@ it('shows accepted formats inline and clears the error after a valid selection',
   input.dispatchEvent(new Event('change'));
   fixture.detectChanges();
   expect(message()).toBe('');
-  const preview = () => host.querySelector('button.preview img')?.getAttribute('src');
-  const original = preview();
-  expect(original).toMatch(/^blob:/);
-  host.querySelector<HTMLButtonElement>('button.swap')!.click();
-  files[0] = new File([], 'replacement.png', { type: 'image/png' });
-  Object.defineProperty(files[0], 'size', { value: 5_120_001 });
-  input.dispatchEvent(new Event('change'));
-  fixture.detectChanges();
-  expect(message()).toContain('File too large');
-  expect(preview()).toBe(original);
+  expect(host.querySelector('button.preview img')?.getAttribute('src')).toMatch(/^blob:/);
+  expect(host.querySelector('button.submit')).toBeTruthy();
   expect(alert).not.toHaveBeenCalled();
 });
 
@@ -504,6 +496,11 @@ it('replaces the visual search photo only after a valid drop', () => {
   drop(new File([], 'invalid.txt', { type: 'text/plain' }));
   expect(preview()).toBe(original);
   expect(message()).toContain('JPEG, PNG');
+  const oversized = new File([], 'replacement.png', { type: 'image/png' });
+  Object.defineProperty(oversized, 'size', { value: 5_120_001 });
+  drop(oversized);
+  expect(message()).toContain('File too large');
+  expect(preview()).toBe(original);
   drop(new File([], 'next.jpg', { type: 'image/jpeg' }));
   expect(preview()).toMatch(/^blob:/);
   expect(preview()).not.toBe(original);

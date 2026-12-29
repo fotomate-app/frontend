@@ -13,7 +13,7 @@ describe('NavBar', () => {
     TestBed.configureTestingModule({ providers: [provideRouter(labelRoutes)] });
   });
 
-  it('opens both panels from the right below 40rem and removes the sheet on desktop', async () => {
+  it('opens both panels from the right below 45rem and removes the sheet on desktop', async () => {
     const media = Object.assign(new EventTarget(), { matches: true });
     const matchMedia = vi.fn(() => media);
     vi.stubGlobal('matchMedia', matchMedia);
@@ -22,7 +22,7 @@ describe('NavBar', () => {
       fixture.componentRef.setInput('state', defaultState);
       fixture.detectChanges();
       fixture.detectChanges();
-      expect(matchMedia).toHaveBeenCalledWith('(width < 40rem)');
+      expect(matchMedia).toHaveBeenCalledWith('(width < 45rem)');
       const host = fixture.nativeElement as HTMLElement;
       expect(host.querySelector('#nav-popover')).toBeNull();
       const menu = host.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')!;
@@ -218,6 +218,32 @@ describe('NavBar', () => {
     }
   });
 
+  it('blocks wheel scrolling outside the menu limits while preserving scrolling and zoom', () => {
+    const fixture = TestBed.createComponent(NavBar);
+    fixture.componentRef.setInput('state', defaultState);
+    fixture.detectChanges();
+    const panel = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#nav-popover')!;
+    const wheel = (deltaY: number, ctrlKey = false) => {
+      const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY, ctrlKey });
+      panel.querySelector('.shortcuts-view')!.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    expect(panel.hasAttribute('data-lenis-prevent')).toBe(true);
+    Object.defineProperty(panel, 'clientHeight', { value: 200 });
+    Object.defineProperty(panel, 'scrollHeight', { configurable: true, value: 200 });
+    expect(wheel(20)).toBe(true);
+    expect(wheel(-20)).toBe(true);
+    expect(wheel(-20, true)).toBe(false);
+
+    Object.defineProperty(panel, 'scrollHeight', { value: 400 });
+    expect(wheel(-20)).toBe(true);
+    expect(wheel(20)).toBe(false);
+    panel.scrollTop = 200;
+    expect(wheel(20)).toBe(true);
+    expect(wheel(-20)).toBe(false);
+  });
+
   it('keeps the glass visible while switching and returns focus to the latest trigger', () => {
     const fixture = TestBed.createComponent(NavBar);
     fixture.componentRef.setInput('state', defaultState);
@@ -225,8 +251,8 @@ describe('NavBar', () => {
     const host = fixture.nativeElement as HTMLElement;
     const [shortcuts, account] = host.querySelectorAll<HTMLButtonElement>('[popovertarget]');
     const panel = host.querySelector<HTMLElement>('#nav-popover')!;
-    const [quickMenu, accountMenu] = panel.querySelectorAll<HTMLElement>('.panel-content');
-    const visibleMenu = () => panel.querySelector('.panel-content:not([hidden])');
+    const [quickMenu, accountMenu] = panel.querySelectorAll<HTMLElement>('.view-content');
+    const visibleMenu = () => panel.querySelector('.view-content:not([hidden])');
     const showPopover = vi.fn();
     const hidePopover = vi.fn();
     const animate = vi.fn(() => ({ cancel: vi.fn() }));
@@ -244,6 +270,7 @@ describe('NavBar', () => {
       expect(visibleMenu()).toBe(accountMenu);
       expect(quickMenu.hidden).toBe(true);
       expect(panel.getAttribute('aria-labelledby')).toBe('account-title');
+      expect(accountMenu.querySelector('#account-title')?.textContent).toBe('Account');
       expect(showPopover).toHaveBeenCalledTimes(1);
       expect(hidePopover).not.toHaveBeenCalled();
       expect(animate).toHaveBeenCalledTimes(2);
@@ -256,6 +283,7 @@ describe('NavBar', () => {
       expect(visibleMenu()).toBe(quickMenu);
       expect(accountMenu.hidden).toBe(true);
       expect(panel.getAttribute('aria-labelledby')).toBe('shortcuts-title');
+      expect(quickMenu.querySelector('#shortcuts-title')?.textContent).toBe('Quick Menu');
       expect(fadeContent).not.toHaveBeenCalled();
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       expect(document.activeElement).toBe(shortcuts);
@@ -285,7 +313,7 @@ describe('NavBar', () => {
       account.click();
       fixture.detectChanges();
       expect([...open]).toEqual([host.querySelector('#nav-popover')]);
-      expect(host.querySelector('.panel-content:not([hidden]) .title')?.textContent).toBe('Account');
+      expect(host.querySelector('.view-content:not([hidden]) .title')?.textContent).toBe('Account');
       expect(shortcuts.getAttribute('aria-expanded')).toBe('false');
       expect(account.getAttribute('aria-expanded')).toBe('true');
       document.dispatchEvent(new Event('scroll'));

@@ -65,11 +65,17 @@ div[selected] {
 div[selected] {
   container-type: size;
   min-block-size: calc(4lh + 6rem);
-  grid-template-columns: 25% 50% 25%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
 
-  > button, > .preview-frame {
+  .alert {
     grid-row: 2;
+    min-block-size: 0;
+  }
+
+  .alert:empty {
+    display: none;
   }
 
   button {
@@ -83,33 +89,42 @@ div[selected] {
 
   .preview {
     display: block;
-    max-width: 100%;
-    margin-inline: auto;
+    width: 100%;
+    height: 100%;
     cursor: zoom-in;
   }
 }
 
-button.swap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .5rem;
-}
-
 button.submit {
-  background-color: var(--color-accent);
-  padding-block: .4375rem;
-  padding-inline: 1rem;
+  padding-block: .5rem;
+  padding-inline: 2rem;
   border-radius: 9999px;
 
-  > svg {
-    color: var(--color-white);
-  }
+  font-weight: 500;
+  color: var(--color-white);
+  background-color: var(--color-accent);
+}
+
+.preview-area {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  place-self: stretch;
+  margin: 4px;
 }
 
 .preview-frame {
   position: relative;
-  max-width: 100%;
+  width: min(100cqw, 100cqh * var(--photo-ratio, 1));
+  aspect-ratio: var(--photo-ratio, 1);
+}
+
+.preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--file-dropzone-border-radius);
+  object-fit: contain;
 }
 
 .remove {
@@ -128,27 +143,6 @@ button.submit {
   line-height: 1;
 }
 
-.remove:focus-visible {
-  outline: 2px solid white;
-  outline-offset: -4px;
-}
-
-.preview img {
-  display: block;
-  max-width: 100%;
-  /* Leave two lines on each side of the preview and both row gaps. */
-  max-height: min(15rem, 100cqh - 4lh - 1rem);
-  margin-inline: auto;
-}
-
-
-.preview:focus-visible,
-.submit button:focus-visible,
-.actions button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
 dialog {
   margin: auto;
   max-width: none;
@@ -162,7 +156,7 @@ dialog::backdrop {
 
 .zoom-out {
   width: 100vw;
-  height: 100dvh;
+  height: 100svh;
   padding: 4.5rem clamp(0.5rem, 3vw, 3rem);
   cursor: zoom-out;
 }
@@ -181,11 +175,6 @@ dialog::backdrop {
   background: #222;
   color: white;
   cursor: pointer;
-  outline: 2px solid white;
-  outline-offset: -4px;
-}
-
-.zoom-out:focus-visible {
-  outline: 2px solid white;
+  outline: 1px solid white;
   outline-offset: -4px;
 }

@@ -120,11 +120,13 @@ export class FileDropZone {
     this.select(files, target);
   }
 
-  removeFile(file: File) {
+  removeFile(file: File, event?: MouseEvent) {
     const index = this.files().indexOf(file);
     if (index < 0) return;
     const remaining = this.files().filter((_, i) => i !== index);
     this.files.set(remaining);
+
+    if (event && event.detail > 0) return;
 
     if (!remaining.length && this.pickerDisabled()) {
       // The parent re-enables the picker on the next render.

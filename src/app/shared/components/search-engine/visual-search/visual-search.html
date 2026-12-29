@@ -24,26 +24,28 @@
     </div>
     <p class="alert" role="alert">{{ errorMessage() }}</p>
   </div>
-  <span dragging>Drop here</span>
+  <span dragging>
+    Drop here
+  </span>
   <div selected>
     @if (url && img) {
-      <button class="swap" (click)="dropzone.replaceFile(img)">
-        <svg icon="swap" viewBox="0 0 36 24"/>
-        <span>Replace</span>
-      </button>
-      <div class="preview-frame">
-        <button class="preview" type="button"
-                aria-label="Enlarge photo" aria-haspopup="dialog"
-                (click)="viewer.showModal()">
-          <img [src]="url" alt="Selected reference photo" />
-        </button>
-        <button class="remove" type="button" aria-label="Remove photo"
-                (click)="dropzone.removeFile(img)">
-          <span aria-hidden="true">×</span>
-        </button>
+      <div class="preview-area">
+        <div class="preview-frame" [style.--photo-ratio]="photoRatio()">
+          <button class="preview" type="button"
+                  aria-label="Enlarge photo" aria-haspopup="dialog"
+                  (click)="viewer.showModal()">
+            <img #photo [src]="url" alt="Selected reference photo"
+                   (load)="measurePhoto(photo)" />
+          </button>
+          <button class="remove" type="button" aria-label="Remove photo"
+                  [style.top.%]="corner().top" [style.right.%]="corner().right"
+                  (click)="dropzone.removeFile(img, $event)">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
       </div>
       <button class="submit" type="button" aria-label="submit image">
-        <svg icon="arrow-sharp"/>
+        Search
       </button>
     }
     <p class="alert" role="alert">{{ errorMessage() }}</p>

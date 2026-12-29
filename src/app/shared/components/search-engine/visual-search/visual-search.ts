@@ -1,11 +1,10 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, effect, model, signal } from '@angular/core';
 import { FileDropZone, FileSelectionError } from '../../file-dropzone/file-dropzone';
-import { SpriteSvgIcon } from '../../sprite-svg-icon/sprite-svg-icon';
 
 @Component({
   selector: 'visual-search',
-  imports: [FileDropZone, NgOptimizedImage, SpriteSvgIcon],
+  imports: [FileDropZone, NgOptimizedImage],
   templateUrl: './visual-search.html',
   styleUrl: './visual-search.css',
   host: {
@@ -15,11 +14,15 @@ import { SpriteSvgIcon } from '../../sprite-svg-icon/sprite-svg-icon';
 })
 export class VisualSearch {
   readonly image = model<File | null>(null);
+  protected readonly corner = signal({ top: 0, right: 0 });
+  protected readonly photoRatio = signal<number | null>(null);
   protected readonly previewUrl = signal<string | null>(null);
 
   protected readonly maxSizeBytes = 5120000;
   private readonly acceptedFormats = ['jpeg', 'png'] as const;
-  protected readonly acceptedMimeTypes = this.acceptedFormats.map(format => `image/${format}`).join(', ');
+  protected readonly acceptedMimeTypes = this.acceptedFormats
+    .map((format) => `image/${format}`)
+    .join(', ');
 
   private readonly error = signal<FileSelectionError | undefined>(undefined);
   protected readonly errorMessage = computed(() => {
@@ -36,7 +39,6 @@ export class VisualSearch {
 
   constructor() {
     effect((onCleanup) => {
-
       const file = this.image();
       if (!file) {
         this.previewUrl.set(null);
@@ -49,6 +51,13 @@ export class VisualSearch {
     });
   }
 
+  protected measurePhoto(photo: HTMLImageElement) {
+    this.photoRatio.set(photo.naturalWidth / photo.naturalHeight);
+    this.corner.set(
+      this.image()?.type === 'image/png' ? visibleCorner(photo) : { top: 0, right: 0 },
+    );
+  }
+
   protected handle(errors: readonly FileSelectionError[]) {
     this.error.set(errors[0]);
   }
@@ -57,4 +66,29 @@ export class VisualSearch {
     this.error.set(undefined);
     this.image.set(files[0] ?? null);
   }
+}
+
+// Sample once per PNG, ignoring transparent margins and faint window shadows.
+function visibleCorner(photo: HTMLImageElement) {
+  const scale = Math.min(1, 512 / Math.max(photo.naturalWidth, photo.naturalHeight));
+  const canvas = document.createElement('canvas');
+  const width = canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
+  const height = canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
+  const context = canvas.getContext('2d');
+  if (!context) return { top: 0, right: 0 };
+
+  context.drawImage(photo, 0, 0, width, height);
+  const { data } = context.getImageData(0, 0, width, height);
+  let top = height;
+  let right = width;
+  for (let y = 0; y < height; y++) {
+    for (let x = width - 1; x >= width - right; x--) {
+      if (data[4 * (y * width + x) + 3] < 128) continue;
+      top = Math.min(top, y);
+      right = width - 1 - x;
+      break;
+    }
+    if (right === 0) break;
+  }
+  return top === height ? { top: 0, right: 0 } : { top: 100 * top / height, right: 100 * right / width };
 }

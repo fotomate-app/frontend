@@ -215,6 +215,22 @@ it('keeps the first valid files in order and reports only the latest batch of re
   expect(host.batches).toHaveLength(2);
 });
 
+it.each([false, true])('does not focus the picker after a pointer removal (disabled: %s)', disabled => {
+  const fixture = TestBed.createComponent(FileDropZone);
+  fixture.componentRef.setInput('pickerDisabled', disabled);
+  fixture.componentRef.setInput('files', [new File([], 'photo.jpg')]);
+  fixture.detectChanges();
+  const host = fixture.nativeElement as HTMLElement;
+  const focus = vi.spyOn(host.querySelector<HTMLButtonElement>('.picker')!, 'focus');
+
+  host.querySelector('.remove')!.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+  fixture.componentRef.setInput('pickerDisabled', false);
+  fixture.detectChanges();
+
+  expect(fixture.componentInstance.files()).toEqual([]);
+  expect(focus).not.toHaveBeenCalled();
+});
+
 it('disables the picker and restores focus when re-enabled after removal', () => {
   const fixture = TestBed.createComponent(FileDropZone);
   fixture.componentRef.setInput('pickerDisabled', true);

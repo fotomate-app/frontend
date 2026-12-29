@@ -107,19 +107,7 @@
         </details>
       </div>
       <div class="sheet-footer">
-        <!--
-        <div>
-          <div class="user">
-            <span class="avatar">
-              <img draggable="false" src="https://images.pexels.com/photos/39977023/pexels-photo-39977023.jpeg" alt="">
-            </span>
-            <span>
-              <p class="name">Paul </p>
-            </span>
-          </div>
-        </div>
-        -->
-        <button type="button" class="sign-in">Sign in</button>
+        <button type="button" class="acc-action">Sign in</button>
       </div>
     </div>
   </draggable-sheet>
@@ -128,18 +116,21 @@
     @if (state().type === 'default') {
       <span class="route">{{ activeRouteName() }}</span>
     }
-    <button aria-label="Shortcuts" #shortcutsTrigger popovertarget="nav-popover"
+    <button aria-label="Shortcuts" #shortcutsViewTrigger popovertarget="nav-popover"
             [attr.aria-expanded]="activeView() === 'shortcuts'"
-            (click)="togglePopover($event, 'shortcuts', shortcutsTrigger)">
+            (click)="togglePopover($event, 'shortcuts', shortcutsViewTrigger)">
       <svg icon="menu-outline"></svg>
     </button>
-    <button aria-label="Account" #accountTrigger popovertarget="nav-popover"
+    <button aria-label="User account" #accountViewTrigger popovertarget="nav-popover"
             [attr.aria-expanded]="activeView() === 'account'"
-            (click)="togglePopover($event, 'account', accountTrigger)">
+            (click)="togglePopover($event, 'account', accountViewTrigger)">
       <svg icon="user"></svg>
     </button>
-    <div animatedPopover class="popover" id="nav-popover" [attr.aria-labelledby]="viewContent() + '-title'">
-      <div class="panel-content" [hidden]="viewContent() !== 'shortcuts'">
+    <div animatedPopover data-lenis-prevent id="nav-popover" class="popover"
+         (wheel)="onPopoverWheel($event)"
+         [attr.aria-labelledby]="viewContent() + '-title'"
+    >
+      <div class="view-content shortcuts-view" [hidden]="viewContent() !== 'shortcuts'">
         <span id="shortcuts-title" class="title">Quick Menu</span>
         <div class="links">
           <a class="link">
@@ -182,21 +173,46 @@
           </span>
         </div>
       </div>
-      <div class="panel-content" [hidden]="viewContent() !== 'account'">
+      <div class="view-content account-view" [hidden]="viewContent() !== 'account'">
         <span id="account-title" class="title">Account</span>
-        <div class="user">
-          <span class="avatar">
+        <div class="guest">
+          <div class="guest-details">
+            <span class="avatar">
+              <svg icon="guest-user"/>
+            </span>
+            <span class="info">
+              <span class="name">Guest User</span>
+              <span>Sign in for full access.</span>
+            </span>
+          </div>
+          <div class="guest-actions">
+            <button type="button" class="acc-action">Sign in</button>
+            <a class="acc-action external">
+              <svg icon="apple-logo"/>
+              Continue with Apple
+            </a>
+            <a class="acc-action external">
+              <svg icon="google-logo"/>
+              Continue with Google
+            </a>
+          </div>
+        </div>
+
+        <div hidden class="authenticated">
+          <div class="user-details">
+            <span class="avatar">
             <img draggable="false" src="https://images.pexels.com/photos/39977023/pexels-photo-39977023.jpeg" alt="">
           </span>
-          <span>
+            <span class="info">
             <p class="name">Paul Vernier</p>
-            <p class="email">paul.vernier&#64;gmail.com</p>
+            <p class="email">paul.vernier&#64;example.com</p>
           </span>
-        </div>
-        <div class="account">
-          <button class="action">Favorites</button>
-          <button class="action">Manage my account</button>
-          <button class="action action--sign-out">Sign out</button>
+          </div>
+          <div class="account-actions">
+            <a>Manage my account</a>
+            <a>Payments and billing</a>
+            <button>Sign out</button>
+          </div>
         </div>
       </div>
     </div>
