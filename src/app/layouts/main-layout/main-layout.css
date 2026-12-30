@@ -1,4 +1,5 @@
 :host {
+  display: block;
   --nav-bar-height: 3.25rem;
   --nav-offset: calc(var(--nav-bar-height) + .5rem);
 }

@@ -1,18 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
-
-import { defaultState, NavBar, NavBarState } from './shared/components/nav-bar/nav-bar';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SmoothScrollService } from './services/smooth-scroll-service';
 
 @Component({
-  imports: [NavBar, RouterOutlet],
+  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  template: '<router-outlet />',
 })
 export class App {
-  navBarState = signal<NavBarState>(defaultState);
-
   constructor() {
     inject(SmoothScrollService);
   }

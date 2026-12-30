@@ -27,7 +27,7 @@
       <div class="sheet-header">
       </div>
       <div #sheetMain class="sheet-main">
-        <a>
+        <a routerLink="/explore">
           <svg icon="compass"></svg>
           <span>Explore</span>
         </a>
@@ -107,7 +107,9 @@
         </details>
       </div>
       <div class="sheet-footer">
-        <button type="button" class="acc-action">Sign in</button>
+        <a type="button" class="acc-action"
+                routerLink="/auth"
+        >Sign in</a>
       </div>
     </div>
   </draggable-sheet>
@@ -133,29 +135,29 @@
       <div class="view-content shortcuts-view" [hidden]="viewContent() !== 'shortcuts'">
         <span id="shortcuts-title" class="title">Quick Menu</span>
         <div class="links">
-          <a class="link">
+          <a class="link" routerLink="/explore">
             <svg icon="compass"></svg>
-            <p>Explore</p>
+            <span>Explore</span>
           </a>
           <a class="link">
             <svg icon="scheduled-filled"></svg>
-            <p>Bookings</p>
+            <span>Bookings</span>
           </a>
           <a class="link">
             <svg icon="messages"></svg>
-            <p>Messages</p>
+            <span>Messages</span>
           </a>
           <a class="link">
             <svg icon="bookmark-filled"></svg>
-            <p>Favorites</p>
+            <span>Favorites</span>
           </a>
           <a class="link">
             <svg icon="book"></svg>
-            <p>Resources</p>
+            <span>Resources</span>
           </a>
           <a class="link">
             <svg icon="question-mark"></svg>
-            <p>Support</p>
+            <span>Support</span>
           </a>
         </div>
         <div class="tools">
@@ -186,7 +188,9 @@
             </span>
           </div>
           <div class="guest-actions">
-            <button type="button" class="acc-action">Sign in</button>
+            <a type="button" class="acc-action"
+               routerLink="/auth"
+            >Sign in</a>
             <a class="acc-action external">
               <svg icon="apple-logo"/>
               Continue with Apple

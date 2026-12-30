@@ -12,10 +12,12 @@ import {
 import { gsap } from 'gsap';
 import { AnimatedPopover } from '../../directives/animated-popover';
 import { ThemeService } from '../../../services/theme-service';
-import { Router, ROUTER_OUTLET_DATA, RouterLink } from '@angular/router';
+import { NavigationStart, Router, ROUTER_OUTLET_DATA, RouterLink } from '@angular/router';
 import { SpriteSvgIcon } from '../sprite-svg-icon/sprite-svg-icon';
 import { IconToggleButton } from '../icon-toggle-button/icon-toggle-button';
 import { DraggableSheet } from '../draggable-sheet/draggable-sheet';
+import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 export type NavBarState = NavBarBaseState & NavBarAppearance;
 
@@ -94,11 +96,23 @@ export class NavBar {
       sheetMenuQuery.addEventListener('change', updateMenuLayout);
       destroyRef.onDestroy(() => sheetMenuQuery.removeEventListener('change', updateMenuLayout));
     });
+
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationStart),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        this.closePopover();
+        void this.sheet()?.close();
+      });
   }
 
   protected readonly activeRouteName = computed<string>(() => {
     if (!this.router.lastSuccessfulNavigation()) return '';
-    return this.router.routerState.snapshot.root.firstChild?.data['label'] ?? '';
+    let route = this.router.routerState.snapshot.root;
+    while (route.firstChild) route = route.firstChild;
+    return route.data['label'] ?? '';
   });
 
   activeTheme = this.themeService.active;
@@ -121,6 +135,9 @@ export class NavBar {
   });
 
   private readonly popover = viewChild(AnimatedPopover);
+  private readonly sheet = viewChild(DraggableSheet);
+
+
   // Keep the last content mounted during the closing fade.
   protected readonly viewContent = signal<NavView>('shortcuts');
   protected readonly activeView = computed(() =>
@@ -136,11 +153,17 @@ export class NavBar {
     group?: HTMLUListElement,
   ): void {
     event.preventDefault();
-    const opening = !settings.open || settings.querySelector<HTMLUListElement>(':scope > ul')!.inert;
+    const opening =
+      !settings.open || settings.querySelector<HTMLUListElement>(':scope > ul')!.inert;
     // Native details grouping would hide the previous section before its exit animation.
     if (opening && group) {
-      for (const sibling of group.querySelectorAll<HTMLDetailsElement>(':scope > li > details[open]')) {
-        if (sibling !== settings && !sibling.querySelector<HTMLUListElement>(':scope > ul')!.inert) {
+      for (const sibling of group.querySelectorAll<HTMLDetailsElement>(
+        ':scope > li > details[open]',
+      )) {
+        if (
+          sibling !== settings &&
+          !sibling.querySelector<HTMLUListElement>(':scope > ul')!.inert
+        ) {
           this.animateSettings(container, sibling, false);
         }
       }
@@ -148,12 +171,21 @@ export class NavBar {
     this.animateSettings(container, settings, opening);
   }
 
-  private animateSettings(container: HTMLElement, settings: HTMLDetailsElement, opening: boolean): void {
+  private animateSettings(
+    container: HTMLElement,
+    settings: HTMLDetailsElement,
+    opening: boolean,
+  ): void {
     this.settingsTimelines.get(settings)?.kill();
     const list = settings.querySelector<HTMLUListElement>(':scope > ul')!;
-    const scrollTarget = () => settings.classList.contains('settings')
-      ? container.scrollHeight - container.clientHeight
-      : container.scrollTop + Math.max(0, list.getBoundingClientRect().bottom - container.getBoundingClientRect().bottom);
+    const scrollTarget = () =>
+      settings.classList.contains('settings')
+        ? container.scrollHeight - container.clientHeight
+        : container.scrollTop +
+          Math.max(
+            0,
+            list.getBoundingClientRect().bottom - container.getBoundingClientRect().bottom,
+          );
     const chevronAngle = opening ? '225deg' : '45deg';
     const items = Array.from(list.children);
     const duration = items.length * 0.1;
@@ -176,15 +208,28 @@ export class NavBar {
 
     const timeline = gsap.timeline({ defaults: { ease: 'power2.out' } });
     this.settingsTimelines.set(settings, timeline);
-    timeline.to(settings, {
-      '--settings-chevron-angle': chevronAngle,
-      duration,
-      ease: opening ? 'power2.out' : 'power2.inOut',
-    }, 0);
+    timeline.to(
+      settings,
+      {
+        '--settings-chevron-angle': chevronAngle,
+        duration,
+        ease: opening ? 'power2.out' : 'power2.inOut',
+      },
+      0,
+    );
     if (!opening) {
       list.inert = true;
       timeline
-        .to(items, { y: -16, opacity: 0, duration: itemDuration, stagger: { amount: staggerDuration, from: 'end' } }, 0)
+        .to(
+          items,
+          {
+            y: -16,
+            opacity: 0,
+            duration: itemDuration,
+            stagger: { amount: staggerDuration, from: 'end' },
+          },
+          0,
+        )
         .to(list, { height: 0, overflow: 'clip', duration, ease: 'power2.inOut' }, 0)
         .eventCallback('onComplete', () => {
           settings.open = false;
@@ -199,7 +244,11 @@ export class NavBar {
     gsap.set(list, { clearProps: 'height,overflow' });
     timeline
       .to(container, { scrollTop: scrollTarget(), duration: staggerDuration, overwrite: 'auto' }, 0)
-      .to(items, { x: 0, y: 0, opacity: 1, duration: itemDuration, stagger: { amount: staggerDuration } }, 0)
+      .to(
+        items,
+        { x: 0, y: 0, opacity: 1, duration: itemDuration, stagger: { amount: staggerDuration } },
+        0,
+      )
       .eventCallback('onComplete', reset);
   }
 

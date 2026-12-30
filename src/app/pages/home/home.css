@@ -134,6 +134,9 @@ div.cta {
 }
 
 .hero-collage {
+  container-type: inline-size;
+  --corner-radius: 4cqw;
+
   position: relative;
 
   display: flex;
@@ -170,6 +173,9 @@ div.cta {
   width: 28%;
   aspect-ratio: 1;
 
+  border-radius: var(--corner-radius) var(--corner-radius) 0 var(--corner-radius) ;
+  overflow: hidden;
+
   img {
     object-position: center top;
   }
@@ -183,11 +189,17 @@ div.cta {
 .bottom-left {
   bottom: 1%;
   left: 0;
+
+  border-radius: var(--corner-radius) 0 var(--corner-radius) var(--corner-radius) ;
+  overflow: hidden;
 }
 
 .top-right {
   top: 1%;
   right: 16%;
+
+  border-radius: var(--corner-radius) var(--corner-radius) var(--corner-radius) 0;
+  overflow: hidden;
 }
 
 .bottom-right {
@@ -196,6 +208,9 @@ div.cta {
 
   width: 60%;
   aspect-ratio: 3 / 2;
+
+  border-radius: 0 var(--corner-radius) var(--corner-radius) var(--corner-radius);
+  overflow: hidden;
 }
 
 svg[icon="square"] {

@@ -1,3 +1,5 @@
+import { By } from '@angular/platform-browser';
+import { MainLayout } from './layouts/main-layout/main-layout';
 import { filter, firstValueFrom } from 'rxjs';
 import { PhotographerService } from './webservices/photographer-service';
 import { TestBed } from '@angular/core/testing';
@@ -28,7 +30,7 @@ describe('App', () => {
   });
 
   it('removes the backdrop when the navigation popover closes', async () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(MainLayout);
     const host = fixture.nativeElement as HTMLElement;
     const state = fixture.componentInstance.navBarState;
     await fixture.whenStable();
@@ -46,15 +48,32 @@ describe('App', () => {
   it('resets the navbar when returning from Explore to Home', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
-    const state = fixture.componentInstance.navBarState;
     await fixture.whenStable();
     await router.navigateByUrl('/explore');
     await fixture.whenStable();
+    const layout = () => fixture.debugElement.query(By.directive(MainLayout)).injector.get(MainLayout);
+    const state = layout().navBarState;
     state.update(value => ({ ...value, isHidden: true, isHovered: true }));
 
     await router.navigateByUrl('/');
     await fixture.whenStable();
+    expect(layout().navBarState).toBe(state);
     expect(state()).toEqual(defaultState);
+  });
+
+  it('renders Auth outside the main layout', async () => {
+    const fixture = TestBed.createComponent(App);
+    const host = fixture.nativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+    expect(host.querySelector('nav-bar')).not.toBeNull();
+
+    await router.navigateByUrl('/auth');
+    await fixture.whenStable();
+    expect(host.querySelector('app-auth')).not.toBeNull();
+    expect(host.querySelector('nav-bar')).toBeNull();
+    expect(host.querySelector('.nav-popover-backdrop')).toBeNull();
   });
 
   it('should mount PhotoStack when navigating to Explore', async () => {

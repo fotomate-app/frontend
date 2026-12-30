@@ -8,6 +8,7 @@ import { defaultState, minimalState, NavBar, NavBarState } from './nav-bar';
 describe('NavBar', () => {
   beforeEach(() => {
     const labelRoutes = routes
+      .flatMap(route => route.children ?? [])
       .filter(route => route.data)
       .map(({ path, pathMatch, data }) => ({ path, pathMatch, data, children: [] }));
     TestBed.configureTestingModule({ providers: [provideRouter(labelRoutes)] });
@@ -38,7 +39,7 @@ describe('NavBar', () => {
       menu.click();
       expect(dialog.open).toBe(true);
       expect(dialog.querySelector('.sheet-main')?.textContent).toContain('Explore');
-      expect(dialog.querySelector('.sheet-footer button')?.textContent).toBe('Sign in');
+      expect(dialog.querySelector('.sheet-footer a[href="/auth"]')?.textContent).toBe('Sign in');
       const settings = dialog.querySelector<HTMLDetailsElement>('details.settings')!;
       const summary = settings.querySelector('summary')!;
       expect(settings.open).toBe(false);

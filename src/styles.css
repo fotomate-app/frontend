@@ -216,7 +216,9 @@ img {
 
   /************************* responsive font sizes *****************************/
 
-  --text-ui: clamp(0.875rem, 0.15625vw + 0.8125rem, 0.9375rem);
+  /*--text-ui: clamp(0.875rem, 0.15625vw + 0.8125rem, 0.9375rem);*/
+
+  --text-ui: 0.9375rem;
 
   --fluid-text-md: clamp(1rem, 0.5vw + 0.875rem, 1.25rem);
   --fluid-text-lg: clamp(1.25rem, 1vw + 1rem, 1.75rem);

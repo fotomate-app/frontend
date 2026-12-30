@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { inject, Service, signal } from '@angular/core';
+import { DestroyRef, inject, Service, signal } from '@angular/core';
 
 export type Theme = 'light' | 'dark';
 
@@ -13,6 +13,34 @@ export class ThemeService {
 
   constructor() {
     this.applyTheme(this.active());
+
+    const view = this.document.defaultView;
+    if (!view) return;
+
+    const syncTheme = () => {
+      this._active.set(this.readTheme());
+      this.applyTheme(this.active());
+    }
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === THEME_KEY || event.key === null)
+        syncTheme()
+    }
+
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        this._active.set(this.readTheme());
+        this.applyTheme(this.active());
+      }
+    };
+
+    view.addEventListener('storage', onStorage);
+    view.addEventListener('pageshow', onPageShow);
+
+    inject(DestroyRef).onDestroy(() => {
+      view.removeEventListener('storage', onStorage);
+      view.removeEventListener('pageshow', onPageShow);
+    });
   }
 
   readonly toggleTheme = () => {
