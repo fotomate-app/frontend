@@ -1,11 +1,12 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, input, signal, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   mockFeatured,
   mockHistory,
   SearchService,
 } from '../../../services/search-service';
-import { BottomSheet } from '../bottom-sheet/bottom-sheet';
-import { SpriteSvgIcon } from '../sprite-svg-icon/sprite-svg-icon';
+import { BottomSheet } from '../overlays/bottom-sheet/bottom-sheet';
+import { SpriteSvgIcon } from '../basics/sprite-svg-icon/sprite-svg-icon';
 import { SearchDialog } from './search-dialog/search-dialog';
 import { SearchCombobox } from './search-suggestions/search-combobox';
 import { SearchSuggestions } from './search-suggestions/search-suggestions';
@@ -29,6 +30,7 @@ export class SearchEngine {
   readonly remoteMatches = input<string[]>([]);
   protected selectedImage = signal<File | null>(null);
 
+  private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly search = inject(SearchService).createSearch(this);
 
@@ -95,9 +97,13 @@ export class SearchEngine {
     });
   }
 
-  protected chooseSuggestion(text: string) {
-    this.query.set(text);
+  protected submitQuery(text: string) {
+    const q = text.trim();
+    if (!q) return;
+
+    this.query.set(q);
     this.anchored.set(null);
+    void this.router.navigate(['/search'], { queryParams: { q } });
   }
 
   protected openSearch(event: Event) {

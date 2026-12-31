@@ -76,10 +76,7 @@ div.cta {
   }
 
   .explore {
-    font-weight: 600;
     align-self: flex-start;
-    color: var(--color-white);
-    background-color: var(--color-accent);
   }
 }
 

@@ -1,0 +1,59 @@
+@property --rating-selector-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #555;
+}
+@property --rating-selector-filled-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #9c5000;
+}
+@property --rating-selector-focus-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: blue;
+}
+@property --rating-selector-size {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 24px;
+}
+@property --rating-selector-gap {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 2px;
+}
+
+:host, div { display: inline-flex; }
+div { gap: var(--rating-selector-gap); }
+
+label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 2.75rem;
+  color: var(--rating-selector-color);
+  --icon-size: var(--rating-selector-size);
+}
+
+input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+label:has(:disabled) { opacity: .55; }
+input:disabled { cursor: default; }
+.filled { color: var(--rating-selector-filled-color); }
+label:has(:focus-visible) {
+  outline: 2px solid var(--rating-selector-focus-color);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .filled { color: Highlight; }
+}

@@ -1,0 +1,96 @@
+@if (isOpen()) {
+  @if (useSheet()) {
+    <bottom-sheet ariaLabel="Filters"
+                  [title]="'Filters'"
+                  (dismissed)="isOpen.set(false)"
+    >
+      <ng-container [ngTemplateOutlet]="filters" />
+    </bottom-sheet>
+  } @else {
+    <overlay-dialog ariaLabel="Filters" [layout]="'centered'"
+                    (closed)="isOpen.set(false)"
+    >
+      <header>
+        <span class="title">Filters</span>
+        <button type="button" class="close-btn" aria-label="Close filters" (click)="close()">
+          <svg icon="cross"></svg>
+        </button>
+      </header>
+      <ng-container [ngTemplateOutlet]="filters" />
+    </overlay-dialog>
+  }
+}
+
+<ng-template #filters>
+  <form (submit)="apply($event)">
+    <label class="field">
+      <span>Location</span>
+      <input-field>
+        <svg prefix icon="location" />
+        <input type="text" [formField]="fields.location" placeholder="City or area"
+               enterkeyhint="done" (keydown)="onFieldKeyDown($event)"
+               [style.--value-length]="fields.location().value().length" />
+      </input-field>
+    </label>
+
+    <fieldset>
+      <legend>Date</legend>
+      <input-field>
+        <svg prefix icon="calendar" />
+        <button type="button" aria-haspopup="dialog" [attr.aria-expanded]="picker.isOpen()"
+                (click)="picker.open($event)">
+          {{ picker.dateLabel() ?? (fields.useRange().value() ? 'Enter a date range' : 'Enter a date') }}
+        </button>
+      </input-field>
+      <label class="option">
+        <input fCheckbox type="checkbox" [formField]="fields.flexible" />
+        Flexible dates
+      </label>
+      <label class="option">
+        <input fCheckbox type="checkbox" [formField]="fields.useRange" />
+        I want a date range
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Budget</legend>
+      <div class="budget">
+        <input-field>
+          <span prefix>Min</span>
+          <input type="number" inputmode="decimal" step="0.01" aria-label="Minimum budget in euros"
+                 enterkeyhint="done" (keydown)="onFieldKeyDown($event)"
+                 [style.--value-length]="fields.minimum().value()?.toString()?.length ?? 0"
+                 [formField]="fields.minimum" />
+          <span suffix>€</span>
+        </input-field>
+        <input-field>
+          <span prefix>Max</span>
+          <input type="number" inputmode="decimal" step="0.01" aria-label="Maximum budget in euros"
+                 enterkeyhint="done" (keydown)="onFieldKeyDown($event)"
+                 [attr.aria-invalid]="budgetError() ? 'true' : null"
+                 [attr.aria-describedby]="budgetError() ? 'budget-error' : null"
+                 [style.--value-length]="fields.maximum().value()?.toString()?.length ?? 0"
+                 [formField]="fields.maximum" />
+          <span suffix>€</span>
+        </input-field>
+      </div>
+      <p role="alert" id="budget-error">{{ budgetError() }}</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Average rating</legend>
+      <div class="rating">
+        <rating-selector ariaLabel="Minimum average rating"
+                         [maxStars]="4" [clearable]="true" [(value)]="fields.rating().value" />
+        <span>or more</span>
+      </div>
+    </fieldset>
+
+    <div class="actions">
+      <button fButton type="submit" [disabled]="!!budgetError()">Apply filters</button>
+      <button fButton type="button" class="clear-filters" variant="action" (click)="reset()">Clear filters</button>
+    </div>
+  </form>
+  <date-picker #picker [selectionMode]="fields.useRange().value() ? 'range' : 'single'"
+               [(date)]="fields.date().value" [(range)]="fields.range().value" />
+</ng-template>

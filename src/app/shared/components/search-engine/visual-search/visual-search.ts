@@ -1,10 +1,11 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, computed, effect, model, signal } from '@angular/core';
-import { FileDropZone, FileSelectionError } from '../../file-dropzone/file-dropzone';
+import { Component, computed, effect, input, model, signal } from '@angular/core';
+import { Button } from '../../basics/button/button';
+import { FileDropZone, FileSelectionError } from '../file-dropzone/file-dropzone';
 
 @Component({
   selector: 'visual-search',
-  imports: [FileDropZone, NgOptimizedImage],
+  imports: [Button, FileDropZone, NgOptimizedImage],
   templateUrl: './visual-search.html',
   styleUrl: './visual-search.css',
   host: {
@@ -13,6 +14,7 @@ import { FileDropZone, FileSelectionError } from '../../file-dropzone/file-dropz
   },
 })
 export class VisualSearch {
+  readonly showTitle = input(true);
   readonly image = model<File | null>(null);
   protected readonly corner = signal({ top: 0, right: 0 });
   protected readonly photoRatio = signal<number | null>(null);

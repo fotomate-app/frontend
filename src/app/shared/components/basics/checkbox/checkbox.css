@@ -1,0 +1,72 @@
+@property --checkbox-size {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 20px;
+}
+@property --checkbox-background-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+@property --checkbox-checked-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+@property --checkbox-mark-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+@property --checkbox-border-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #666;
+}
+@property --checkbox-focus-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: blue;
+}
+
+:host {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  border: 1px solid var(--checkbox-border-color);
+  border-radius: .3rem;
+  background: var(--checkbox-background-color);
+  cursor: pointer;
+}
+
+:host(:hover:enabled) { border-color: var(--checkbox-checked-color); }
+:host(:disabled) { opacity: .55; cursor: default; }
+:host(:focus-visible) {
+  outline: 3px solid var(--checkbox-focus-color);
+  outline-offset: 3px;
+}
+
+:host(:checked), :host(:indeterminate) {
+  background: var(--checkbox-checked-color);
+  border-color: var(--checkbox-checked-color);
+}
+
+:host(:checked)::before, :host(:indeterminate)::before {
+  content: '';
+  width: 60%;
+  border-bottom: 2px solid var(--checkbox-mark-color);
+}
+
+:host(:checked:not(:indeterminate))::before {
+  height: 34%;
+  border-left: 2px solid var(--checkbox-mark-color);
+  transform: translateY(-15%) rotate(-45deg);
+}
+
+@media (forced-colors: active) {
+  :host { appearance: auto; }
+  :host::before { display: none; }
+}

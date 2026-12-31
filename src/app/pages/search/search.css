@@ -1,0 +1,79 @@
+:host {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+.search-toolbar {
+  --search-bar-max-width: 37.5rem;
+
+  position: sticky;
+  top: 0;
+  z-index: 1;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--search-bar-max-width)) minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: 2rem;
+
+  padding-inline: 1rem;
+  padding-block-start: calc(var(--nav-bar-height) + 1rem);
+  padding-block-end: 1rem;
+
+  background-color: var(--color-canvas);
+
+  > button {
+    max-width: min(100%, 12rem);
+    overflow-wrap: anywhere;
+  }
+
+  /* Safari may show a focus ring when a dialog restores focus after a tap. */
+  .pointer-return:focus-visible {
+    outline: none;
+  }
+
+  > button:first-child {
+    justify-self: end;
+
+    > span {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+
+  > button:last-child {
+    justify-self: start;
+  }
+
+  @media (width < 68rem) {
+    --toolbar-gap: 1rem;
+
+    grid-template-columns: repeat(2, minmax(0, calc((var(--search-bar-max-width) - var(--toolbar-gap)) / 2)));
+    justify-content: center;
+    gap: var(--toolbar-gap);
+
+    search-engine {
+      grid-area: 1 / 1 / 2 / -1;
+    }
+
+    > button:first-child {
+      justify-self: start;
+    }
+
+    > button:last-child {
+      justify-self: end;
+    }
+  }
+}
+
+search-engine {
+  --search-engine-anchored-inset-inline: -2px;
+  max-width: var(--search-bar-max-width);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 12%),
+    0 6px 16px rgb(0 0 0 / 16%);
+}

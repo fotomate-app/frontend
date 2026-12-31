@@ -8,7 +8,7 @@
         #field
         #combobox="searchComboBox"
         [searchComboBox]="results()"
-        (chosen)="chooseSuggestion($event)"
+        (chosen)="submitQuery($event)"
         (removeFromHistory)="removeFromHistory($event)"
         type="search"
         name="dialog-search"
@@ -23,7 +23,7 @@
         aria-label="Find a photographer"
       />
       @if (!isEmptyQuery()) {
-        <button type="button" aria-label="submit query">
+        <button type="button" aria-label="submit query" (click)="submitQuery(query())">
           <svg icon="arrow-sharp"></svg>
         </button>
       }

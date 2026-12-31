@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { onTestFinished, vi } from 'vitest';
 import { SearchEngine } from './search-engine';
 
@@ -12,6 +13,7 @@ function setup() {
   vi.stubGlobal('visualViewport', viewport);
   vi.stubGlobal('scrollTo', vi.fn());
   const fixture = TestBed.createComponent(SearchEngine);
+  const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   fixture.detectChanges();
   const host = fixture.nativeElement as HTMLElement;
   const dialog = host.querySelector('dialog')!;
@@ -32,7 +34,7 @@ function setup() {
     media.dispatchEvent(new Event('change'));
     fixture.detectChanges();
   };
-  return { fixture, resize, bottomSheetQuery, host, dialog, field, viewport, open };
+  return { navigate, fixture, resize, bottomSheetQuery, host, dialog, field, viewport, open };
 }
 
 it('shows image search when the empty dialog returns focus to the read-only trigger', () => {
@@ -525,7 +527,9 @@ it('lets the mobile sheet finish closing before removing visual search', async (
   fixture.detectChanges();
   const sheet = host.querySelector<HTMLDialogElement>('bottom-sheet > dialog')!;
   expect(sheet.open).toBe(true);
-  expect(sheet.querySelector('visual-search')).not.toBeNull();
+  expect(sheet.querySelector('h3')?.textContent).toBe('Search by image');
+  expect(sheet.querySelector('visual-search h1')).toBeNull();
+  expect(sheet.querySelector('visual-search header')?.textContent).toContain('Find photographers with a similar style');
   expect(host.querySelector('.anchored.visual')).toBeNull();
   sheet.getAnimations = () => [];
   sheet.close = () => { sheet.open = false; };
@@ -597,4 +601,29 @@ it('clears the active cell on filtering and reopens the grid with an arrow after
   fixture.detectChanges();
   expect(host.querySelector('.anchored')).toBeNull();
   expect(document.activeElement).toBe(input);
+});
+
+describe.each([true, false])('search navigation with wide layout %s', wide => {
+  it.each(['Enter', 'submit', 'suggestion'])('opens search via %s', action => {
+    const { navigate, fixture, host, resize, open, field, dialog } = setup();
+    if (wide) resize(true);
+    else open();
+    const container = wide ? host : dialog;
+    const input = wide ? host.querySelector('input')! : field;
+    input.focus();
+    input.value = action === 'suggestion' ? 'polar' : ' street photography ';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    if (action === 'Enter') {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    } else {
+      const selector = action === 'submit' ? '[aria-label="submit query"]' : '[role="gridcell"] button';
+      container.querySelector<HTMLButtonElement>(selector)!.click();
+    }
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/search'], {
+      queryParams: { q: action === 'suggestion' ? 'polaroid' : 'street photography' },
+    });
+  });
 });

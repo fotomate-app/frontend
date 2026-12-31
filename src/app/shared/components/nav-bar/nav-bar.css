@@ -128,7 +128,8 @@ draggable-sheet {
 
 .popover {
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-inline: none;
+  overscroll-behavior-block: contain;
 
   position-anchor: --popover-anchor;
   inset: auto;
@@ -261,27 +262,11 @@ draggable-sheet {
   gap: 1rem;
 }
 
-.acc-action {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  justify-content: center;
-
+.btn {
   width: 100%;
-  min-height: 44px;
+  gap: 1rem;
   padding: .75rem 1rem;
-  border: 0;
-  border-radius: 9999px;
-  background-color: var(--color-foreground);
-  color: var(--color-background);
   font-weight: 500;
-  text-align: center;
-
-  &.external {
-    border: 1px solid currentColor;
-    color: var(--color-foreground);
-    background-color: transparent;
-  }
 
   > svg {
     --icon-size: 1.5rem;
@@ -298,7 +283,7 @@ draggable-sheet {
   z-index: 21;
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--control-min-height);
   --icon-size: 1.5rem;
 }
 
@@ -332,7 +317,7 @@ draggable-sheet {
 }
 
 .sheet-header {
-  min-height: calc(44px + 1rem);
+  min-height: calc(var(--control-min-height) + 1rem);
 }
 
 .sheet-main {
@@ -345,7 +330,7 @@ draggable-sheet {
 
   scrollbar-width: none;
 
-  > a, summary, button, li:not(:has(> details, > button)) {
+  > a, button, li:not(:has(> details, > button)) {
     padding-block: var(--row-padding);
   }
 
@@ -368,37 +353,8 @@ draggable-sheet {
 }
 
 .settings {
-  &, details {
-    --settings-chevron-angle: 45deg;
-  }
-
-  summary {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    cursor: pointer;
-    list-style: none;
-  }
-
-  > summary {
-    justify-content: space-between;
-  }
-
-  summary::after {
-    margin-inline-start: auto;
-    content: '';
-    flex-shrink: 0;
-    width: .625rem;
-    height: .625rem;
-    margin-inline-end: .25rem;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: rotate(var(--settings-chevron-angle));
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
+  --accordion-header-padding: var(--row-padding) 0;
+  --accordion-gap: .75rem;
 
   ul {
     position: relative;

@@ -1,6 +1,8 @@
 <header>
-  <h1>Search by image</h1>
-  <h3>Find photographers with a similar style</h3>
+  @if (showTitle()) {
+    <h1>Search by image</h1>
+  }
+  <p>Find photographers with a similar style</p>
 </header>
 
 @let img = image();
@@ -44,7 +46,7 @@
           </button>
         </div>
       </div>
-      <button class="submit" type="button" aria-label="submit image">
+      <button fButton [variant]="'accent'" class="submit" type="button">
         Search
       </button>
     }

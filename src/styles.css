@@ -76,6 +76,38 @@ file-dropzone {
   --file-dropzone-remove-hover-background-color: var(--color-brown-hover);
 }
 
+input {
+  font-size: max(1rem, 16px);
+}
+
+input-field {
+  --input-field-color: var(--color-foreground);
+  --input-field-background-color: var(--color-raised);
+  --input-field-prefix-background-color: var(--color-gray-dark-1);
+  --input-field-prefix-color: var(--color-white);
+  --input-field-border-color: var(--color-smoke);
+  --input-field-focus-color: var(--color-focus);
+  --input-field-invalid-color: var(--color-pink);
+}
+
+input[fCheckbox] {
+  --checkbox-background-color: var(--color-raised);
+  --checkbox-checked-color: var(--color-foreground);
+  --checkbox-mark-color: var(--color-background);
+  --checkbox-border-color: var(--color-smoke);
+  --checkbox-focus-color: var(--color-focus);
+}
+
+rating-selector {
+  --rating-selector-color: var(--color-foreground);
+  --rating-selector-filled-color: var(--color-yellow-light-1);
+  --rating-selector-focus-color: var(--color-focus);
+}
+
+details[fAccordionItem] {
+  --accordion-focus-color: var(--color-focus);
+}
+
 segmented-control {
   --segmented-control-color: var(--color-foreground);
   --segmented-control-selected-color: var(--color-background);
@@ -85,13 +117,33 @@ segmented-control {
 
 
 [fButton][data-variant="primary"] {
+  --button-background-color: var(--color-foreground);
+  --button-color: var(--color-background);
   --button-outline-color: var(--color-foreground);
   --button-outline-contrast: var(--color-background);
 }
 
 [fButton][data-variant="secondary"] {
+  --button-background-color: var(--color-black);
+  --button-color: var(--color-white);
   --button-outline-color: var(--color-background);
   --button-outline-contrast: var(--color-foreground);
+}
+
+[fButton][data-variant="accent"] {
+  --button-background-color: var(--color-accent);
+  --button-color: var(--color-white);
+  --button-outline-color: var(--color-accent);
+  --button-outline-contrast: var(--color-white);
+}
+
+[fButton][data-variant="action"] {
+  --button-active-color: var(--color-accent);
+  --button-background-color: var(--color-raised);
+  --button-color: var(--color-foreground);
+  --button-border-color: var(--color-subtle);
+  --button-outline-color: var(--color-foreground);
+  --button-outline-contrast: var(--color-background);
 }
 
 icon-toggle-button {
@@ -100,8 +152,16 @@ icon-toggle-button {
 }
 
 /* min-inline-size to set the min-width since full-width fixed dialogs size themselves against the viewport, independently of body. */
-:is(bottom-sheet, overlay-dialog, draggable-sheet:is([data-side="top"], [data-side="bottom"])) > dialog {
+overlay-dialog > dialog:not(.centered),
+:is(bottom-sheet, draggable-sheet:is([data-side="top"], [data-side="bottom"])) > dialog {
   min-inline-size: var(--page-min-width);
+}
+
+overlay-dialog {
+  --overlay-dialog-color: var(--color-foreground);
+  --overlay-dialog-background-color: var(--color-canvas);
+  --overlay-dialog-focus-visible-color: var(--color-focus);
+  --overlay-dialog-backdrop-filter: var(--overlay-backdrop-filter);
 }
 
 bottom-sheet {
@@ -120,10 +180,16 @@ draggable-sheet {
 }
 
 
+date-picker {
+  --date-picker-background: var(--color-raised);
+  --date-picker-color: var(--color-foreground);
+  --date-picker-accent: var(--color-accent);
+  --date-picker-focus: var(--color-focus);
+}
+
 search-engine {
   background-color: var(--color-raised);
-  /* light-dark(var(--color-canvas), var(--color-raised)); */
-  border: 1px solid var(--color-subtle-border);
+  border: 1px solid var(--color-subtle);
   --search-engine-anchored-box-shadow:
     0 2px 4px rgb(0 0 0 / 12%),
     0 6px 16px rgb(0 0 0 / 16%);
@@ -149,6 +215,11 @@ html:has(photo-stack:hover) {
 
 :root {
   --overlay-backdrop-filter: brightness(40%) saturate(50%) grayscale(70%);
+}
+
+:root {
+  --control-min-height: max(44px, 2.75rem);
+  --button-min-height: max(40px, 2.5rem);
 }
 
 body {
@@ -201,7 +272,7 @@ img {
   --color-accent: oklch(from var(--color-brown) calc(l + .07) calc(c + .025) h);
   --color-blue: rgba(0, 122, 255, 1);
   --color-accent-hover: var(--color-brown-hover);
-  --color-subtle-border: light-dark(rgba(0, 0, 0, .1), rgba(255, 255, 255, 0.1));
+  --color-subtle: light-dark(rgba(0, 0, 0, .1), rgba(255, 255, 255, 0.1));
   --color-handle: light-dark(rgb(0 0 0 / 0.5), rgb(255 255 255 / 0.5));
 
 

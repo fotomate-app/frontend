@@ -58,13 +58,17 @@ describe('Auth slideshow', () => {
 
   it('starts at a random photo and keeps the previous image under the next loaded one', () => {
     const { host, photos, tick } = setup();
-    expect(photos[0].src).toContain('29594710');
+    const backgrounds = () => Array.from(
+      host.querySelectorAll<HTMLImageElement>('.image-wrapper img:is(.current, .previous)'), image => image.src,
+    );
+    expect(backgrounds()).toEqual([photos[0].src]);
     photos[0].dispatchEvent(new Event('load'));
     photos[2].dispatchEvent(new Event('load'));
     tick(4999);
     expect(host.querySelector('.current')).toBe(photos[0]);
     tick(1);
     expect(host.querySelector('.previous')).toBe(photos[0]);
+    expect(backgrounds()).toEqual([photos[0].src, photos[2].src]);
     expect(host.querySelector('.current')).toBe(photos[2]);
     tick(5000);
     expect(host.querySelector('.current')).toBe(photos[0]);

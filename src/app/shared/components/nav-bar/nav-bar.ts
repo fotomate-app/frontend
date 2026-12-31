@@ -9,15 +9,19 @@ import {
   viewChild,
   type WritableSignal,
 } from '@angular/core';
-import { gsap } from 'gsap';
+import { Accordion } from '../basics/accordion/accordion';
+import { AccordionItem } from '../basics/accordion/accordion-item';
 import { AnimatedPopover } from '../../directives/animated-popover';
 import { ThemeService } from '../../../services/theme-service';
-import { NavigationStart, Router, ROUTER_OUTLET_DATA, RouterLink } from '@angular/router';
-import { SpriteSvgIcon } from '../sprite-svg-icon/sprite-svg-icon';
-import { IconToggleButton } from '../icon-toggle-button/icon-toggle-button';
-import { DraggableSheet } from '../draggable-sheet/draggable-sheet';
+import {
+  NavigationSkipped, NavigationSkippedCode, NavigationStart, Router, ROUTER_OUTLET_DATA, RouterLink,
+} from '@angular/router';
+import { SpriteSvgIcon } from '../basics/sprite-svg-icon/sprite-svg-icon';
+import { IconToggleButton } from '../basics/icon-toggle-button/icon-toggle-button';
+import { DraggableSheet } from '../overlays/draggable-sheet/draggable-sheet';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Button } from '../basics/button/button';
 
 export type NavBarState = NavBarBaseState & NavBarAppearance;
 
@@ -43,7 +47,7 @@ type NavBarAppearance =
 type NavView = 'shortcuts' | 'account';
 
 @Component({
-  imports: [AnimatedPopover, SpriteSvgIcon, RouterLink, IconToggleButton, DraggableSheet],
+  imports: [Accordion, AccordionItem, AnimatedPopover, SpriteSvgIcon, RouterLink, IconToggleButton, DraggableSheet, Button],
   selector: 'nav-bar',
   host: {
     role: 'navigation',
@@ -80,10 +84,6 @@ export class NavBar {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => {
-      for (const timeline of this.settingsTimelines.values()) timeline.kill();
-    });
-
     afterNextRender(() => {
       const sheetMenuQuery = window.matchMedia('(width < 45rem)');
 
@@ -99,11 +99,12 @@ export class NavBar {
 
     this.router.events
       .pipe(
-        filter((event) => event instanceof NavigationStart),
+        filter(event => event instanceof NavigationStart ||
+          (event instanceof NavigationSkipped && event.code === NavigationSkippedCode.IgnoredSameUrlNavigation)),
         takeUntilDestroyed(),
       )
-      .subscribe(() => {
-        this.closePopover();
+      .subscribe(event => {
+        this.closePopover(event instanceof NavigationSkipped);
         void this.sheet()?.close();
       });
   }
@@ -137,120 +138,11 @@ export class NavBar {
   private readonly popover = viewChild(AnimatedPopover);
   private readonly sheet = viewChild(DraggableSheet);
 
-
   // Keep the last content mounted during the closing fade.
   protected readonly viewContent = signal<NavView>('shortcuts');
   protected readonly activeView = computed(() =>
     this.state().hasOpenPopover ? this.viewContent() : null,
   );
-
-  private readonly settingsTimelines = new Map<HTMLDetailsElement, gsap.core.Timeline>();
-
-  protected toggleSettings(
-    event: MouseEvent,
-    container: HTMLElement,
-    settings: HTMLDetailsElement,
-    group?: HTMLUListElement,
-  ): void {
-    event.preventDefault();
-    const opening =
-      !settings.open || settings.querySelector<HTMLUListElement>(':scope > ul')!.inert;
-    // Native details grouping would hide the previous section before its exit animation.
-    if (opening && group) {
-      for (const sibling of group.querySelectorAll<HTMLDetailsElement>(
-        ':scope > li > details[open]',
-      )) {
-        if (
-          sibling !== settings &&
-          !sibling.querySelector<HTMLUListElement>(':scope > ul')!.inert
-        ) {
-          this.animateSettings(container, sibling, false);
-        }
-      }
-    }
-    this.animateSettings(container, settings, opening);
-  }
-
-  private animateSettings(
-    container: HTMLElement,
-    settings: HTMLDetailsElement,
-    opening: boolean,
-  ): void {
-    this.settingsTimelines.get(settings)?.kill();
-    const list = settings.querySelector<HTMLUListElement>(':scope > ul')!;
-    const scrollTarget = () =>
-      settings.classList.contains('settings')
-        ? container.scrollHeight - container.clientHeight
-        : container.scrollTop +
-          Math.max(
-            0,
-            list.getBoundingClientRect().bottom - container.getBoundingClientRect().bottom,
-          );
-    const chevronAngle = opening ? '225deg' : '45deg';
-    const items = Array.from(list.children);
-    const duration = items.length * 0.1;
-    const staggerDuration = duration * 0.4;
-    const itemDuration = duration - staggerDuration;
-    const reset = () => {
-      list.inert = false;
-      gsap.set(list, { clearProps: 'height,overflow' });
-      gsap.set(items, { clearProps: 'transform,opacity' });
-      this.settingsTimelines.delete(settings);
-    };
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      reset();
-      settings.open = opening;
-      settings.style.setProperty('--settings-chevron-angle', chevronAngle);
-      if (opening) container.scrollTop = scrollTarget();
-      return;
-    }
-
-    const timeline = gsap.timeline({ defaults: { ease: 'power2.out' } });
-    this.settingsTimelines.set(settings, timeline);
-    timeline.to(
-      settings,
-      {
-        '--settings-chevron-angle': chevronAngle,
-        duration,
-        ease: opening ? 'power2.out' : 'power2.inOut',
-      },
-      0,
-    );
-    if (!opening) {
-      list.inert = true;
-      timeline
-        .to(
-          items,
-          {
-            y: -16,
-            opacity: 0,
-            duration: itemDuration,
-            stagger: { amount: staggerDuration, from: 'end' },
-          },
-          0,
-        )
-        .to(list, { height: 0, overflow: 'clip', duration, ease: 'power2.inOut' }, 0)
-        .eventCallback('onComplete', () => {
-          settings.open = false;
-          reset();
-        });
-      return;
-    }
-
-    if (!list.inert) gsap.set(items, { x: 12, opacity: 0 });
-    list.inert = false;
-    settings.open = true;
-    gsap.set(list, { clearProps: 'height,overflow' });
-    timeline
-      .to(container, { scrollTop: scrollTarget(), duration: staggerDuration, overwrite: 'auto' }, 0)
-      .to(
-        items,
-        { x: 0, y: 0, opacity: 1, duration: itemDuration, stagger: { amount: staggerDuration } },
-        0,
-      )
-      .eventCallback('onComplete', reset);
-  }
 
   protected togglePopover(event: MouseEvent, view: NavView, trigger: HTMLButtonElement): void {
     event.preventDefault();

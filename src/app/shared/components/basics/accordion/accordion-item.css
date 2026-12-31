@@ -1,0 +1,54 @@
+@property --accordion-header-padding {
+  syntax: '*';
+  inherits: true;
+  initial-value: 12px 0;
+}
+@property --accordion-gap {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 12px;
+}
+@property --accordion-focus-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: blue;
+}
+
+:host {
+  --accordion-chevron-angle: 45deg;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  gap: var(--accordion-gap);
+  padding: var(--accordion-header-padding);
+  cursor: pointer;
+  list-style: none;
+}
+
+summary:focus-visible {
+  outline: 4px solid var(--accordion-focus-color);
+  outline-offset: 4px;
+}
+
+summary[aria-disabled] {
+  cursor: default;
+  opacity: .6;
+}
+
+summary::after {
+  margin-inline-start: auto;
+  content: '';
+  flex-shrink: 0;
+  width: .625rem;
+  height: .625rem;
+  margin-inline-end: .25rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(var(--accordion-chevron-angle));
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}

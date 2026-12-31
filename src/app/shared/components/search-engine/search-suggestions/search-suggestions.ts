@@ -1,5 +1,5 @@
 import { afterRenderEffect, Component, ElementRef, inject, input } from '@angular/core';
-import { SpriteSvgIcon } from '../../sprite-svg-icon/sprite-svg-icon';
+import { SpriteSvgIcon } from '../../basics/sprite-svg-icon/sprite-svg-icon';
 import { SearchCombobox } from './search-combobox';
 
 @Component({

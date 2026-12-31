@@ -1,17 +1,17 @@
 import { WheelTrace } from '../../shared/directives/wheel-trace';
 import { WheelPanel } from './wheel-panel';
 import { afterNextRender, Component, inject, isDevMode } from '@angular/core';
-import { ExploreCard } from '../../shared/components/explore-card/explore-card';
-import { Button } from '../../shared/components/button/button';
+import { ExploreGrid } from '../../shared/components/explore-grid/explore-grid';
+import { Button } from '../../shared/components/basics/button/button';
 import { injectNavBarState, setDefaultNavBar } from '../../shared/components/nav-bar/nav-bar';
-import { SpriteSvgIcon } from '../../shared/components/sprite-svg-icon/sprite-svg-icon';
+import { SpriteSvgIcon } from '../../shared/components/basics/sprite-svg-icon/sprite-svg-icon';
 import { PhotographerService } from '../../webservices/photographer-service';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   providers: [WheelTrace],
-  imports: [WheelPanel, SpriteSvgIcon, ExploreCard, Button],
-  selector: 'app-explore',
+  imports: [WheelPanel, SpriteSvgIcon, ExploreGrid, Button],
+  selector: 'explore',
   styleUrl: './explore.css',
   templateUrl: './explore.html',
 })

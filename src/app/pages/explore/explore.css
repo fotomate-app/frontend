@@ -5,7 +5,7 @@
 
   --p-x: max(1rem, 5%);
   --options-bar-padding: 1rem;
-  --options-bar-content-height: 2.5rem;
+  --options-bar-content-height: var(--button-min-height);
   --options-bar-height: calc(2 * var(--options-bar-padding) + var(--options-bar-content-height));
   --card-bottom-space: 2rem;
 
@@ -49,48 +49,5 @@
     fill: var(--color-blue);
 
     --icon-size: 1.25rem;
-  }
-}
-
-.filters-button {
-  min-height: var(--options-bar-content-height);
-  gap: .5rem;
-  padding: .5rem 1rem;
-
-  font-weight: 600;
-
-  border-width: .0625rem;
-  border-color: var(--color-smoke);
-
-  color: var(--color-foreground);
-  background-color: var(--color-raised);
-
-  svg {
-    fill: currentColor;
-
-    --icon-size: 1rem;
-  }
-}
-
-
-
-.cards-section {
-  isolation: isolate;
-  padding-block: min(2rem, 2vh);
-  padding-inline: max(var(--p-x), (100% - 90rem) / 2);
-}
-
-.cards-wrapper {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 4rem 4rem;
-
-  padding-block-end: 4rem;
-
-  --available-height: calc(100svh - var(--nav-bar-height) - var(--options-bar-height) - var(--card-bottom-space));
-
-  @media (40rem <= width < 80rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

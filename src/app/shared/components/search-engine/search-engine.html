@@ -17,12 +17,12 @@
        [comboBoxEnabled]="!useDialog()"
        [suggestionsVisible]="anchored() === 'search-suggestions'"
        (openRequested)="openSearch($event)"
-       (chosen)="chooseSuggestion($event)"
+       (chosen)="submitQuery($event)"
        (removeFromHistory)="search.removeFromHistory($event)"
        placeholder="Find a photographer" aria-label="Find a photographer"
        [value]="query()" (input)="query.set(field.value); anchored.set('search-suggestions')" />
 @if (query()) {
-  <button class="submit" type="button" aria-label="submit query">
+  <button class="submit" type="button" aria-label="submit query" (click)="submitQuery(query())">
     <svg icon="arrow-sharp" />
   </button>
 } @else {
@@ -44,10 +44,11 @@
 @switch (anchored()) {
   @case ('visual-search') {
     @if (useBottomSheet()) {
-      <bottom-sheet [resizable]="false"
+      <bottom-sheet title="Search by image"
+                    [resizable]="false"
                     (dismissed)="dismissBottomSheet()"
       >
-        <visual-search [(image)]="selectedImage" />
+        <visual-search [showTitle]="false" [(image)]="selectedImage" />
       </bottom-sheet>
     } @else {
       <visual-search class="anchored visual" [(image)]="selectedImage" />
@@ -65,6 +66,7 @@
 
 @if (useDialog()) {
   <search-dialog [(query)]="query"
+                 (submitted)="submitQuery($event)"
                  [(history)]="history"
                  [featured]="featured()"
                  [remoteMatches]="remoteMatches()" />

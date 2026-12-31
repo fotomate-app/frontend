@@ -1,0 +1,70 @@
+@if (displayMode() === 'sheet') {
+  <bottom-sheet [ariaLabel]="dialogLabel()" (dismissed)="dismissed()">
+    <ng-container [ngTemplateOutlet]="calendar" />
+  </bottom-sheet>
+} @else if (displayMode() === 'panel') {
+  <dialog #panel [style.--panel-offset-x]="offsetX()" [style.--panel-offset-y]="offsetY()"
+          [attr.aria-label]="dialogLabel()" data-lenis-prevent (close)="dismissed()"
+          (pointerdown)="onBackdropPointerDown($event)">
+    <ng-container [ngTemplateOutlet]="calendar" />
+  </dialog>
+}
+
+<ng-template #calendar>
+  <div #surface class="calendar" tabindex="-1">
+    <header>
+      <h2 [attr.lang]="locale()" aria-live="polite">{{ monthLabel() }}</h2>
+      <button type="button" aria-label="Previous month" [disabled]="previousDisabled()" (click)="changeMonth(-1)">
+        <svg icon="chevron-left" />
+      </button>
+      <button type="button" aria-label="Next month" [disabled]="nextDisabled()" (click)="changeMonth(1)">
+        <svg icon="chevron-right" />
+      </button>
+    </header>
+    @if (rangeMode()) {
+      <p class="range-status" role="status" [attr.lang]="locale()">{{ draftLabel() }}</p>
+    }
+    <table #grid role="grid" [attr.lang]="locale()" [attr.aria-label]="monthLabel()"
+           [attr.aria-multiselectable]="rangeMode() || null" [class.previewing]="pendingEnd()">
+      <thead>
+        <tr>
+          @for (name of weekdays(); track $index) {
+            <th scope="col" [attr.aria-label]="name.long">{{ name.short }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (week of weeks(); track $index) {
+          <tr>
+            @for (cell of week; track $index) {
+              <td [attr.aria-selected]="cell?.selected ?? null" [attr.data-range]="cell?.state">
+                @if (cell) {
+                  @let day = cell.day;
+                  <button type="button" [disabled]="cell.disabled"
+                          [attr.aria-label]="fullDate().format(day)"
+                          [attr.aria-current]="day.getTime() === today().getTime() ? 'date' : null"
+                          [tabIndex]="day.getTime() === cursor()?.getTime() ? 0 : -1"
+                          (pointerenter)="pendingEnd() && preview.set(day)"
+                          (pointerleave)="preview.set(null)"
+                          (keydown)="navigate($event)" (click)="choose(day)">
+                    {{ day.getDate() }}
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    <footer>
+      <button type="button" (click)="choose(null)">Any date</button>
+      @if (rangeMode()) {
+        <button type="button" (click)="close()">Cancel</button>
+        <button type="button" class="apply" [disabled]="!canApply()" (click)="applyRange()">Apply</button>
+      } @else {
+        <button type="button" [disabled]="todayDisabled()" (click)="choose(today())">Today</button>
+        <button type="button" (click)="close()">Cancel</button>
+      }
+    </footer>
+  </div>
+</ng-template>

@@ -74,6 +74,11 @@ export class SearchCombobox {
       if (!event.repeat) this.activate(cell.row, cell.remove);
       return;
     }
+    if (key === 'Enter' && this.comboBoxEnabled()) {
+      event.preventDefault();
+      if (!event.repeat) this.chosen.emit(this.field.value);
+      return;
+    }
     if (key === 'Enter' || key === ' ') {
       this.openRequested.emit(event);
       return;

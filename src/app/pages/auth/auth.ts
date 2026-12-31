@@ -2,10 +2,11 @@ import { CdkMonitorFocus } from '@angular/cdk/a11y';
 import { NgOptimizedImage } from '@angular/common';
 import { afterNextRender, Component, DestroyRef, inject, signal } from '@angular/core';
 import { ThemeService } from '../../services/theme-service';
-import { SpriteSvgIcon } from '../../shared/components/sprite-svg-icon/sprite-svg-icon';
+import { SpriteSvgIcon } from '../../shared/components/basics/sprite-svg-icon/sprite-svg-icon';
+import { Button } from '../../shared/components/basics/button/button';
 
 @Component({
-  imports: [CdkMonitorFocus, NgOptimizedImage, SpriteSvgIcon],
+  imports: [CdkMonitorFocus, NgOptimizedImage, SpriteSvgIcon, Button],
   selector: 'app-auth',
   styleUrl: './auth.css',
   templateUrl: './auth.html',
@@ -19,22 +20,17 @@ export class Auth {
     'https://images.pexels.com/photos/7596769/pexels-photo-7596769.jpeg',
     'https://images.pexels.com/photos/7596764/pexels-photo-7596764.jpeg',
     'https://images.pexels.com/photos/34609672/pexels-photo-34609672.jpeg',
-    'https://images.pexels.com/photos/34628719/pexels-photo-34628719.jpeg',
     'https://images.pexels.com/photos/20212665/pexels-photo-20212665.jpeg',
     'https://images.pexels.com/photos/14913406/pexels-photo-14913406.jpeg',
     'https://images.pexels.com/photos/32830088/pexels-photo-32830088.jpeg',
     'https://images.pexels.com/photos/8540629/pexels-photo-8540629.jpeg',
-    'https://images.pexels.com/photos/13065912/pexels-photo-13065912.jpeg',
     'https://images.pexels.com/photos/19274820/pexels-photo-19274820.jpeg',
     'https://images.pexels.com/photos/7171337/pexels-photo-7171337.jpeg',
-    'https://images.pexels.com/photos/33507826/pexels-photo-33507826.jpeg',
     'https://images.pexels.com/photos/32032746/pexels-photo-32032746.jpeg',
-    'https://images.pexels.com/photos/6487145/pexels-photo-6487145.jpeg',
     'https://images.pexels.com/photos/40546167/pexels-photo-40546167.jpeg',
     'https://images.pexels.com/photos/16152996/pexels-photo-16152996.jpeg',
     'https://images.pexels.com/photos/12056632/pexels-photo-12056632.jpeg',
-    'https://images.pexels.com/photos/29594710/pexels-photo-29594710.jpeg',
-  ].map(url => url + '?auto=compress&cs=tinysrgb&w=1152');
+  ].map((url) => url + '?auto=compress&cs=tinysrgb&w=1152');
 
   protected readonly photos = signal<string[]>([]);
   protected readonly current = signal(0);
@@ -81,16 +77,16 @@ export class Auth {
   }
 
   protected togglePlayback() {
-    this.paused.update(value => !value);
+    this.paused.update((value) => !value);
   }
 
   private advance() {
     const current = this.current();
-    const available = [...this.loaded].filter(index => index !== current);
+    const available = [...this.loaded].filter((index) => index !== current);
     if (!available.length) return;
 
     // Drawing without replacement keeps the DOM stable while photos load.
-    let remaining = available.filter(index => !this.shown.has(index));
+    let remaining = available.filter((index) => !this.shown.has(index));
     if (!remaining.length) {
       this.shown.clear();
       remaining = available;

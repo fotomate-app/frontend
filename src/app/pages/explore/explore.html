@@ -3,22 +3,12 @@
     <svg icon="arrow-location"></svg>
     <span>Nearby</span>
   </span>
-  <button fButton class="filters-button">
+  <button fButton [variant]="'action'" [raised]="true">
     <svg icon="sliders"></svg>
     Filters
   </button>
 </section>
-<section class="cards-section">
-  <div class="cards-wrapper">
-    @for (photographer of photographers(); track photographer.id) {
-      <explore-card [data]="photographer"/>
-    }
-  </div>
-  <div class="placeholder"></div>
-</section>
-
-
-
+<explore-grid [photographers]="photographers()" />
 
 @if (trace.enabled()) {
   <app-wheel-panel />

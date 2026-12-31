@@ -1,0 +1,8 @@
+<section class="cards-section">
+  <div class="cards-wrapper">
+    @for (photographer of photographers(); track photographer.id) {
+      <explore-card [data]="photographer"/>
+    }
+  </div>
+  <div class="placeholder"></div>
+</section>

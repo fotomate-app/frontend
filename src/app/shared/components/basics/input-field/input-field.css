@@ -1,0 +1,90 @@
+@property --input-field-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+@property --input-field-background-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+@property --input-field-prefix-background-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #444;
+}
+@property --input-field-prefix-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+@property --input-field-border-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #666;
+}
+@property --input-field-focus-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: blue;
+}
+@property --input-field-invalid-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #b00020;
+}
+@property --input-field-border-radius {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 999px;
+}
+
+input-field {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--input-field-border-color);
+  border-radius: var(--input-field-border-radius);
+  overflow: hidden;
+  color: var(--input-field-color);
+  background: var(--input-field-background-color);
+
+  > .prefix, > .suffix {
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    padding-inline: .875rem;
+
+    &:empty { display: none; }
+  }
+
+  > .prefix {
+    background: var(--input-field-prefix-background-color);
+    color: var(--input-field-prefix-color);
+  }
+
+  > input, > button {
+    flex: 1;
+    min-width: 0;
+    padding-inline: .875rem;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    text-align: start;
+    outline: none;
+  }
+
+  > input::placeholder {
+    color: currentColor;
+    opacity: .7;
+  }
+
+  &:has(> :disabled) { opacity: .6; }
+  &:has(> [aria-invalid="true"], > :user-invalid) { border-color: var(--input-field-invalid-color); }
+
+  &:focus-within {
+    outline: 3px solid var(--input-field-focus-color);
+    outline-offset: 2px;
+  }
+}

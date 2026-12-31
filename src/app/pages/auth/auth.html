@@ -14,15 +14,15 @@
                placeholder="name@example.com"
         >
       </form>
-      <button class="btn">
+      <button fButton class="btn">
         Continue
       </button>
       <span class="separator">or</span>
-      <button class="btn external">
+      <button fButton [outline]="true" class="btn">
         <svg icon="apple-logo"/>
         Continue with Apple
       </button>
-      <button class="btn external">
+      <button fButton [outline]="true" class="btn">
         <svg icon="google-logo"/>
         Continue with Google
       </button>
@@ -30,7 +30,7 @@
   </div>
   <div class="image-wrapper">
     @for (photo of photos(); track photo) {
-      <img [ngSrc]="photo" alt="" fill [priority]="$first"
+      <img [ngSrc]="photo" alt="" [fill]="true" [priority]="$first"
            [class.current]="$index === current()"
            [class.previous]="$index === previous()"
            (load)="markLoaded($index)">

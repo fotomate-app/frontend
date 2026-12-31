@@ -15,6 +15,7 @@ describe('NavBar', () => {
   });
 
   it('opens both panels from the right below 45rem and removes the sheet on desktop', async () => {
+    await TestBed.inject(Router).navigateByUrl('/explore');
     const media = Object.assign(new EventTarget(), { matches: true });
     const matchMedia = vi.fn(() => media);
     vi.stubGlobal('matchMedia', matchMedia);
@@ -31,11 +32,14 @@ describe('NavBar', () => {
       expect(sheet.getAttribute('data-side')).toBe('right');
       const dialog = sheet.querySelector('dialog')!;
       Object.assign(sheet.querySelector('.sheet-backdrop')!, {
-        showPopover: vi.fn(), hidePopover: vi.fn(), getAnimations: () => [],
+        showPopover: vi.fn(), hidePopover: vi.fn(), getAnimations: () => [], matches: () => false,
       });
       dialog.getAnimations = () => [];
       dialog.showModal = () => { dialog.open = true; };
-      dialog.close = () => { dialog.open = false; };
+      dialog.close = () => {
+        dialog.open = false;
+        dialog.dispatchEvent(new Event('close'));
+      };
       menu.click();
       expect(dialog.open).toBe(true);
       expect(dialog.querySelector('.sheet-main')?.textContent).toContain('Explore');
@@ -51,14 +55,14 @@ describe('NavBar', () => {
       summary.click();
       expect(main.scrollTop).toBe(150);
 
-      const items = settings.querySelectorAll<HTMLElement>(':scope > ul > li');
+      const items = settings.querySelectorAll<HTMLElement>(':scope > div > ul > li');
       summary.click();
       media.matches = false;
       main.scrollTop = 0;
       summary.click();
       const timeline = gsap.getTweensOf(main)[0].parent as gsap.core.Timeline;
       expect(timeline.duration()).toBeCloseTo(0.3);
-      const angle = () => parseFloat(settings.style.getPropertyValue('--settings-chevron-angle'));
+      const angle = () => parseFloat(settings.style.getPropertyValue('--accordion-chevron-angle'));
       timeline.pause(0.12);
       expect(angle()).toBeGreaterThan(45);
       expect(angle()).toBeLessThan(225);
@@ -66,7 +70,7 @@ describe('NavBar', () => {
       expect(Number(items[0].style.opacity)).toBeGreaterThan(Number(items[1].style.opacity));
       expect(items[2].style.opacity).toBe('0');
       summary.click();
-      const list = settings.querySelector('ul')!;
+      const list = settings.querySelector(':scope > div') as HTMLElement;
       const closing = gsap.getTweensOf(list)[0].parent as gsap.core.Timeline;
       expect(closing.duration()).toBeCloseTo(0.3);
       const startAngle = angle();
@@ -91,19 +95,20 @@ describe('NavBar', () => {
         const reveal = gsap.getTweensOf(section)[0].parent as gsap.core.Timeline;
         expect(reveal.duration()).toBeCloseTo(submenu.children.length * 0.1);
         reveal.progress(1);
-        expect(section.style.getPropertyValue('--settings-chevron-angle')).toBe('225deg');
+        expect(section.style.getPropertyValue('--accordion-chevron-angle')).toBe('225deg');
         section.querySelector('summary')!.click();
-        expect(submenu.inert).toBe(true);
-        const hide = gsap.getTweensOf(submenu)[0].parent as gsap.core.Timeline;
+        const panel = submenu.parentElement!;
+        expect(panel.inert).toBe(true);
+        const hide = gsap.getTweensOf(panel)[0].parent as gsap.core.Timeline;
         expect(hide.duration()).toBeCloseTo(submenu.children.length * 0.1);
         hide.progress(1);
-        expect(section.style.getPropertyValue('--settings-chevron-angle')).toBe('45deg');
+        expect(section.style.getPropertyValue('--accordion-chevron-angle')).toBe('45deg');
         expect(section.open).toBe(false);
       }
       const [appearance, language] = sections;
       appearance.querySelector('summary')!.click();
       language.querySelector('summary')!.click();
-      expect(appearance.querySelector('ul')!.inert).toBe(true);
+      expect(appearance.querySelector('div')!.inert).toBe(true);
       expect(language.open).toBe(true);
       gsap.getTweensOf(appearance)[0].parent!.progress(1);
       expect(appearance.open).toBe(false);
@@ -127,11 +132,21 @@ describe('NavBar', () => {
       });
       summary.click();
       expect(settings.open).toBe(false);
+      expect(settings.querySelector('details[open]')).toBeNull();
+      summary.click();
+      language.querySelector('summary')!.click();
+      expect(language.open).toBe(true);
       dialog.querySelector<HTMLButtonElement>('[aria-label="Close menu"]')!.click();
       await fixture.whenStable();
       expect(dialog.open).toBe(false);
 
       menu.click();
+      expect(dialog.open).toBe(true);
+      expect(settings.open).toBe(false);
+      expect(settings.querySelector('details[open]')).toBeNull();
+      dialog.querySelector<HTMLAnchorElement>('a[href="/explore"]')!.click();
+      await fixture.whenStable();
+      expect(dialog.open).toBe(false);
       media.matches = false;
       media.dispatchEvent(new Event('change'));
       fixture.detectChanges();
@@ -293,7 +308,10 @@ describe('NavBar', () => {
     }
   });
 
-  it('switches panels and closes on scroll immediately with reduced motion', () => {
+  it('switches panels and closes on scroll or current route selection with reduced motion', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/explore');
+    const navigation = router.lastSuccessfulNavigation();
     const fixture = TestBed.createComponent(NavBar);
     fixture.componentRef.setInput('state', defaultState);
     fixture.detectChanges();
@@ -320,6 +338,13 @@ describe('NavBar', () => {
       document.dispatchEvent(new Event('scroll'));
       expect(open.size).toBe(0);
       expect(fixture.componentInstance.state().hasOpenPopover).toBe(false);
+      shortcuts.click();
+      fixture.detectChanges();
+      expect(open.size).toBe(1);
+      host.querySelector<HTMLAnchorElement>('a[href="/explore"]')!.click();
+      await fixture.whenStable();
+      expect(open.size).toBe(0);
+      expect(router.lastSuccessfulNavigation()).toBe(navigation);
     } finally {
       vi.unstubAllGlobals();
     }

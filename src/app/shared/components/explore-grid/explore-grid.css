@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+.cards-section {
+  isolation: isolate;
+  padding-block: min(2rem, 2vh);
+  padding-inline: max(var(--p-x), (100% - 90rem) / 2);
+}
+
+.cards-wrapper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 4rem 4rem;
+
+  padding-block-end: 4rem;
+
+  --available-height: calc(100svh - var(--nav-bar-height) - var(--options-bar-height) - var(--card-bottom-space));
+
+  @media (40rem <= width < 80rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

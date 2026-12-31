@@ -1,0 +1,224 @@
+@property --date-picker-background {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: white;
+}
+
+@property --date-picker-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@property --date-picker-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b3442e;
+}
+
+@property --date-picker-focus {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: blue;
+}
+
+:host {
+  display: contents;
+  --hover: color-mix(in srgb, var(--date-picker-color) 8%, transparent);
+}
+
+dialog {
+  --panel-left: 0px;
+  --anchor-bottom: 0px;
+  --panel-height: 0px;
+  --panel-offset-x: 0px;
+  --panel-offset-y: .625rem;
+
+  /* Scroll the overlay when the full calendar cannot fit in the viewport. */
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: .75rem;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+dialog, dialog::backdrop {
+  background: transparent;
+}
+
+.calendar {
+  width: min(100%, 23rem);
+  margin-inline: auto;
+  padding: 1rem;
+  color: var(--date-picker-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar:focus {
+  outline: none;
+}
+
+dialog .calendar {
+  min-height: max-content;
+  margin-left: clamp(0px, var(--panel-left) + var(--panel-offset-x) - .75rem, 100% - 23rem);
+  margin-right: 0;
+  margin-top: clamp(0px, var(--anchor-bottom) + var(--panel-offset-y) - .75rem, 100dvh - var(--panel-height) - 1.5rem);
+  border-radius: 1.5rem;
+  background: var(--date-picker-background);
+  box-shadow: 0 2px 6px #0002, 0 12px 40px #0003;
+}
+
+header, footer {
+  display: flex;
+  align-items: center;
+}
+
+h2 {
+  margin-inline: .5rem auto;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  min-height: 2.5rem;
+  border-radius: 999px;
+  font-weight: 500;
+  --icon-size: 1rem;
+
+  &:disabled {
+    opacity: .35;
+    cursor: default;
+  }
+
+  &:enabled:hover {
+    background: var(--hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--date-picker-focus);
+    outline-offset: 1px;
+  }
+}
+
+header button {
+  width: 2.5rem;
+}
+
+table {
+  border-collapse: collapse;
+  margin-block: .5rem;
+  table-layout: fixed;
+  width: 100%;
+}
+
+th {
+  font-size: .8125rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--date-picker-color) 72%, var(--date-picker-background));
+}
+
+th, td {
+  height: 2.75rem;
+  text-align: center;
+}
+
+td button {
+  position: relative;
+  margin-inline: auto;
+  width: min(100%, 2.5rem);
+}
+
+[aria-current="date"]::after {
+  content: '';
+  position: absolute;
+  bottom: .2rem;
+  width: .3rem;
+  height: .3rem;
+  border-radius: 50%;
+  background: var(--date-picker-accent);
+}
+
+td[aria-selected="true"] button {
+  background: color-mix(in srgb, var(--date-picker-accent) 15%, transparent);
+  box-shadow: inset 0 0 0 2px var(--date-picker-accent);
+  font-weight: 700;
+}
+
+footer {
+  padding-top: .75rem;
+  border-top: 1px solid var(--hover);
+  flex-wrap: wrap;
+
+  button {
+    padding-inline: 1.25rem;
+    font-weight: 600;
+  }
+
+  button:last-child {
+    margin-inline-start: auto;
+    background: var(--hover);
+  }
+}
+
+.range-status {
+  min-height: 2lh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: .875rem;
+}
+
+.previewing td[data-range]::before {
+  background: color-mix(in srgb, var(--date-picker-accent) 10%, transparent);
+}
+
+td[data-range] {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: .125rem 0;
+    background: color-mix(in srgb, var(--date-picker-accent) 20%, transparent);
+  }
+
+  &[data-range="only"]::before {
+    content: none;
+  }
+
+  &[data-range="start"]::before {
+    inset-inline-start: 50%;
+  }
+
+  &[data-range$="end"]::before {
+    inset-inline-end: 50%;
+  }
+
+  &[data-range="middle"] button {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  &[data-range="preview-end"] button {
+    box-shadow: inset 0 0 0 1px var(--date-picker-accent);
+  }
+}
+
+td:is([data-range="start"], [data-range="end"], [data-range="only"]) button,
+footer button.apply {
+  background: color-mix(in srgb, var(--date-picker-accent) 74%, black);
+  color: white;
+  font-weight: 600;
+}
+
+[data-range] [aria-current="date"]::after {
+  background: currentColor;
+}

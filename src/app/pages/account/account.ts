@@ -6,4 +6,6 @@ import { Component } from '@angular/core';
   styleUrl: './account.css',
   templateUrl: './account.html',
 })
-export class Account {}
+export class Account {
+
+}

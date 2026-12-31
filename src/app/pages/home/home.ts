@@ -7,12 +7,12 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SearchEngine } from '../../shared/components/search-engine/search-engine';
-import { Button } from '../../shared/components/button/button';
+import { Button } from '../../shared/components/basics/button/button';
 import { NgOptimizedImage } from '@angular/common';
 import { gsap } from 'gsap';
 import { HomeNavBar } from './home-nav-bar';
 import { animateHero, animateGallery } from './home-animations';
-import { SpriteSvgIcon } from '../../shared/components/sprite-svg-icon/sprite-svg-icon';
+import { SpriteSvgIcon } from '../../shared/components/basics/sprite-svg-icon/sprite-svg-icon';
 
 function image(path: string, center = false) {
   const url = `https://images.pexels.com/photos/${path}?auto=compress&cs=tinysrgb&w=`;

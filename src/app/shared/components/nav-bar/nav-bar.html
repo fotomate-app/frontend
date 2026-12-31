@@ -16,6 +16,7 @@
   <draggable-sheet #menu
                    [trigger]="menuTrigger" [side]="'right'" ariaLabel="Menu"
                    [showHandle]="false" size="100vw" [edgeSize]="40"
+                   (dismissed)="settings.collapseAll()"
   >
     <div class="sheet-menu">
       <button type="button" aria-label="Close menu"
@@ -51,65 +52,56 @@
           <svg icon="question-mark"></svg>
           <span>Support</span>
         </a>
-        <details #settings class="settings">
-          <summary (click)="toggleSettings($event, sheetMain, settings)">
-            <span class="settings-label">
+        <accordion #settings [scrollContainer]="sheetMain" [stagger]="true"
+                   [collapseDescendants]="true"
+        >
+          <details fAccordionItem class="settings" [scrollToEnd]="true">
+            <span accordionLabel class="settings-label">
               <svg icon="settings" aria-hidden="true"/>
               <span>Settings</span>
             </span>
-          </summary>
-          <ul #settingsList>
-            <li>
-              <details #appearance>
-                <summary (click)="toggleSettings($event, sheetMain, appearance, settingsList)">
-                  <svg icon="light-dark" aria-hidden="true"/>
-                  Appearance
-                </summary>
-                <ul>
-                  <li>
-                    <button type="button" [attr.aria-pressed]="isDarkTheme()"
-                            (click)="!isDarkTheme() && toggleTheme()">Dark</button>
-                  </li>
-                  <li>
-                    <button type="button" [attr.aria-pressed]="!isDarkTheme()"
-                            (click)="isDarkTheme() && toggleTheme()">Light</button>
-                  </li>
-                </ul>
-              </details>
-            </li>
-            <li>
-              <details #language>
-                <summary (click)="toggleSettings($event, sheetMain, language, settingsList)">
-                  <svg icon="translate" aria-hidden="true"/>
-                  Language
-                </summary>
-                <ul>
-                  <li>English</li>
-                  <li>French</li>
-                  <li>Spanish</li>
-                  <li>German</li>
-                </ul>
-              </details>
-            </li>
-            <li>
-              <details #accessibility>
-                <summary (click)="toggleSettings($event, sheetMain, accessibility, settingsList)">
-                  <svg icon="accessibility" aria-hidden="true"/>
-                  Accessibility
-                </summary>
-                <ul>
-                  <li>Reduce motion</li>
-                  <li>High contrast</li>
-                </ul>
-              </details>
-            </li>
-          </ul>
-        </details>
+            <ul fAccordion [stagger]="true">
+              <li>
+                <details fAccordionItem label="Appearance">
+                  <svg accordionLabel icon="light-dark" aria-hidden="true"/>
+                  <ul>
+                    <li>
+                      <button type="button" [attr.aria-pressed]="isDarkTheme()"
+                              (click)="!isDarkTheme() && toggleTheme()">Dark</button>
+                    </li>
+                    <li>
+                      <button type="button" [attr.aria-pressed]="!isDarkTheme()"
+                              (click)="isDarkTheme() && toggleTheme()">Light</button>
+                    </li>
+                  </ul>
+                </details>
+              </li>
+              <li>
+                <details fAccordionItem label="Language">
+                  <svg accordionLabel icon="translate" aria-hidden="true"/>
+                  <ul>
+                    <li>English</li>
+                    <li>French</li>
+                    <li>Spanish</li>
+                    <li>German</li>
+                  </ul>
+                </details>
+              </li>
+              <li>
+                <details fAccordionItem label="Accessibility">
+                  <svg accordionLabel icon="accessibility" aria-hidden="true"/>
+                  <ul>
+                    <li>Reduce motion</li>
+                    <li>High contrast</li>
+                  </ul>
+                </details>
+              </li>
+            </ul>
+          </details>
+        </accordion>
       </div>
       <div class="sheet-footer">
-        <a type="button" class="acc-action"
-                routerLink="/auth"
-        >Sign in</a>
+        <a fButton class="btn" routerLink="/auth">Sign in</a>
       </div>
     </div>
   </draggable-sheet>
@@ -188,17 +180,15 @@
             </span>
           </div>
           <div class="guest-actions">
-            <a type="button" class="acc-action"
-               routerLink="/auth"
-            >Sign in</a>
-            <a class="acc-action external">
+            <a fButton class="btn" routerLink="/auth">Sign in</a>
+            <button fButton [outline]="true" class="btn" type="button">
               <svg icon="apple-logo"/>
               Continue with Apple
-            </a>
-            <a class="acc-action external">
+            </button>
+            <button fButton [outline]="true" class="btn" type="button">
               <svg icon="google-logo"/>
               Continue with Google
-            </a>
+            </button>
           </div>
         </div>
 

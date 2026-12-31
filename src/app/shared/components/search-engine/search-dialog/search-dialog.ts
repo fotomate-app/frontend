@@ -5,11 +5,12 @@ import {
   inject,
   input,
   model,
+  output,
   viewChild,
 } from '@angular/core';
 import { mockFeatured, mockHistory, SearchService } from '../../../../services/search-service';
-import { OverlayDialog } from '../../overlay-dialog/overlay-dialog';
-import { SpriteSvgIcon } from '../../sprite-svg-icon/sprite-svg-icon';
+import { OverlayDialog } from '../../overlays/overlay-dialog/overlay-dialog';
+import { SpriteSvgIcon } from '../../basics/sprite-svg-icon/sprite-svg-icon';
 import { SearchCombobox } from '../search-suggestions/search-combobox';
 import { SearchSuggestions } from '../search-suggestions/search-suggestions';
 
@@ -20,6 +21,7 @@ import { SearchSuggestions } from '../search-suggestions/search-suggestions';
   templateUrl: './search-dialog.html',
 })
 export class SearchDialog {
+  readonly submitted = output<string>();
   query = model<string>('');
   remoteMatches = input<string[]>([]);
   featured = input<string[]>(mockFeatured);
@@ -40,9 +42,10 @@ export class SearchDialog {
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('field');
   private readonly input = computed(() => this.inputRef().nativeElement);
 
-  protected chooseSuggestion(text: string) {
-    this.query.set(text);
+  protected submitQuery(text: string) {
+    if (!text.trim()) return;
     this.dialogRef().close();
+    this.submitted.emit(text);
   }
 
   clearInput() {

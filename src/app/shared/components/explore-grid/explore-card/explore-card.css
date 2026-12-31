@@ -1,0 +1,232 @@
+:host {
+  display: flex;
+  align-items: center;
+
+  @media (width >= 80rem) {
+    --min-card-height: 600px;
+    --photo-stack-width: 0.58;
+    --photo-stack-aspect-ratio: 2/3;
+    --card-height: max(var(--min-card-height), var(--available-height));
+
+    display: grid;
+    grid-template-columns: minmax(0, 0.464fr) minmax(0, 1fr) auto;
+    /* 0.464 ==> 0.8 × --photo-stack-width */
+
+    min-height: var(--min-card-height);
+    gap: 24px;
+  }
+}
+
+
+
+profile-card {
+  @media (width < 80rem) {
+    display: none;
+  }
+
+  @media (width >= 80rem) {
+    justify-self: center;
+    max-width: calc(var(--card-height) * 2 / 3 * 0.8);
+  }
+}
+
+
+.content {
+  --controls-gap: 1.5rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--controls-gap);
+
+  width: 100%;
+
+  @media (width < 80rem) {
+    --footer-height: var(--button-min-height);
+
+    position: relative;
+    anchor-scope: --photo;
+
+    container-type: inline-size;
+    justify-content: center;
+
+    min-height: 480px;
+    max-height: var(--available-height);
+    padding-bottom: calc(var(--controls-gap) + var(--footer-height));
+  }
+
+  @media (width < 80rem) and (height < 30rem) {
+    --controls-gap: 0.5rem;
+  }
+
+  @media (width >= 80rem) {
+    justify-self: center;
+    max-width: calc(var(--card-height) * var(--photo-stack-aspect-ratio) / var(--photo-stack-width));
+  }
+}
+
+.header,
+.footer {
+  display: flex;
+
+  @media (width >= 80rem) {
+    display: none;
+  }
+}
+
+.header > svg,
+.footer > a {
+  transition: scale 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.header > svg:active,
+.footer > a:active {
+  scale: 1.05;
+}
+
+@media (hover: hover) {
+  .header > svg:hover,
+  .footer > a:hover {
+    cursor: pointer;
+    scale: 1.05;
+  }
+}
+
+.header {
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.profile {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar {
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+}
+
+.avatar img {
+  object-fit: cover;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+
+  font-weight: 600;
+}
+
+.location {
+  color: var(--text-color-muted);
+}
+
+svg {
+  fill: currentColor;
+}
+
+.header svg {
+  --icon-size: 1.75rem;
+}
+
+photo-stack {
+  @media (width < 80rem) {
+    --stack-share: 0.74;
+
+    anchor-name: --photo;
+
+    /* Center the full stack, including the tilted preview on the right. */
+    left: 50%;
+    translate: calc(-50% / var(--stack-share));
+
+    /* Start at 74% width in 2:3, then shrink to fit between the controls. */
+    flex: 0 1 calc(100cqw * var(--stack-share) * 3 / 2);
+    align-self: flex-start;
+
+    width: auto;
+    min-height: 6rem;
+  }
+}
+
+.footer {
+  position: absolute;
+  bottom: 0;
+  left: anchor(--photo left);
+
+  align-items: center;
+  gap: 1rem;
+
+  height: var(--footer-height);
+
+  font-weight: 600;
+
+  svg {
+    --icon-size: 1.5rem;
+  }
+}
+
+.folio-btn svg {
+    --icon-size: 1.125rem;
+}
+
+
+.folio-link {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+
+  font-weight: 600;
+  cursor: pointer;
+
+  @media (width >= 80rem) {
+    display: flex;
+  }
+
+  svg {
+    --icon-size: 2rem;
+  }
+}
+
+.folio-label {
+  position: relative;
+}
+
+.folio-label::after {
+  content: '';
+
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.25rem;
+
+  height: 0.125rem;
+  background-color: currentColor;
+
+  transform-origin: left;
+  transform: scaleX(0);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+.folio-link:active .folio-label::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .folio-link:hover .folio-label::after {
+    transform: scaleX(1);
+  }
+}

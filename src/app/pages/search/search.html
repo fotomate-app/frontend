@@ -1,1 +1,36 @@
-<p>search works!</p>
+<section #toolbar class="search-toolbar">
+
+  <button fButton type="button"
+          [variant]="'action'" [raised]="true"
+          [active]="picker.dateLabel() !== null" aria-haspopup="dialog" [attr.aria-expanded]="picker.isOpen()"
+          [class.pointer-return]="picker.pointerInteraction()"
+          (blur)="picker.pointerInteraction.set(false)"
+          (keydown)="picker.pointerInteraction.set(false)"
+          (click)="picker.open($event)">
+    <svg icon="calendar" />
+    @if (picker.dateLabel(); as label) {
+      <span [attr.lang]="picker.locale()">{{ label }}</span>
+    } @else {
+      Any date
+    }
+  </button>
+  <search-engine/>
+  <button fButton type="button"
+          [variant]="'action'"
+          [raised]="true"
+          aria-haspopup="dialog"
+          [active]="hasFilters()"
+          (click)="filters.open($event)"
+  >
+    <svg icon="sliders"></svg>
+    Filters
+  </button>
+</section>
+
+<date-picker #picker [selectionMode]="criteria().useRange ? 'range' : 'single'"
+             [date]="criteria().date" (dateChange)="setDate($event)"
+             [range]="criteria().range" (rangeChange)="setRange($event)" />
+<search-filters #filters [(criteria)]="criteria"
+                [style.--search-toolbar-bottom.px]="toolbarBottom()" />
+
+<search-grid/>
