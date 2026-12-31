@@ -20,7 +20,7 @@ export const mockPhotographers: PhotographerExplore[] = [
       preview('31261862', 'portrait of a woman against a yellow background'),
       preview('28871475', 'man sat on a chair reading a news paper'),
       preview('7904389', 'man taking picture with a camera'),
-      preview('40153813', 'confident woman in beige blazer'),
+      preview('5480694', 'confident woman in beige blazer'),
     ],
   },
   {

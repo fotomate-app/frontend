@@ -9,7 +9,7 @@
   border-width: 1px;
   border-radius: 24px;
   aspect-ratio: calc(2/3);
-  border-color: var(--color-smoke);
+  border-color: var(--color-subtle);
   background-color: var(--color-raised);
 
   box-shadow:

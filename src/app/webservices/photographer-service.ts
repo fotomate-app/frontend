@@ -29,6 +29,12 @@ export interface PhotographerExplore extends PhotographerSummary {
   featuredPhotos: PhotoPreview[];
 }
 
+export interface PhotographerSearch extends PhotographerSummary {
+  yearsOfExperience: number;
+  reviewCount: number;
+  featuredPhoto: PhotoPreview | null;
+}
+
 @Service()
 export class PhotographerService {
   private readonly photographersSubject = new BehaviorSubject<PhotographerExplore[]>([]);
